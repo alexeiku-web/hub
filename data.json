@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-25",
+  "updated": "2026-11-30",
   "workoutGoal": "Eight weeks toward Red Rock Canyon in February",
   "mantras": [
     {
@@ -97,15 +97,154 @@
   ],
   "projects": [
     {
-      "id": "bavisit",
-      "name": "Ba's Visit",
+      "id": "bengal",
+      "name": "Bengal kitten",
       "urgency": 1,
-      "until": "2026-11-24",
-      "status": "Ba is in Portland from Friday evening, Nov 20, until Tuesday morning, Nov 24. Time with the kids and relaxing together in between the plans below. Tick each one off, then tap clear.",
-      "next": [],
-      "think": [],
-      "refs": [],
-      "checklist": true
+      "status": "Brown rosetted male, born Sept 21. Pickup is Dec 19 to 20, when he will be just under 13 weeks old. Before then: get the house and a base-camp room ready, buy the gear, and book his first vet visit.",
+      "next": [
+        {
+          "id": "bg-n1",
+          "text": "Book a vet visit for within 3 to 5 days of pickup (check what the breeder contract requires)"
+        },
+        {
+          "id": "bg-n2",
+          "text": "Ask the breeder for: vaccine and deworming records, the exact food and feeding schedule, a week's supply of that food, microchip details, and the parents' health screening (HCM heart scans, PRA-b and PK-deficiency DNA results)"
+        },
+        {
+          "id": "bg-n3",
+          "text": "Choose and set up the base-camp room: litter box, food, water, bed, scratcher, hiding spot"
+        },
+        {
+          "id": "bg-n4",
+          "text": "Buy: hard-sided carrier, two large uncovered litter boxes, the breeder's litter and food"
+        },
+        {
+          "id": "bg-n5",
+          "text": "Buy: floor-to-ceiling or 6-foot cat tree, tall sturdy scratching post, horizontal scratcher"
+        },
+        {
+          "id": "bg-n6",
+          "text": "Buy: wand toys, puzzle feeders, water fountain, nail clippers, cat toothbrush"
+        },
+        {
+          "id": "bg-n7",
+          "text": "Buy training gear from the training guide: clicker, target stick, small treats, kitten-size harness, light leash"
+        },
+        {
+          "id": "bg-n8",
+          "text": "Kitten-proof: put away string, hair ties, rubber bands, thread and floss; secure blind cords and chargers"
+        },
+        {
+          "id": "bg-n9",
+          "text": "Kitten-proof: remove lilies and check the other houseplants against the ASPCA toxic plant list"
+        },
+        {
+          "id": "bg-n10",
+          "text": "Kitten-proof: block gaps behind appliances, check window screens, screen the fireplace, latch the hot tub cover"
+        },
+        {
+          "id": "bg-n11",
+          "text": "Kitten-proof: lock up cleaners, medications and brewing sanitizers"
+        },
+        {
+          "id": "bg-n12",
+          "text": "Go over the house rules with the kids: wand toys only, never hands; let him come to you; leave him alone when he is sleeping or eating"
+        }
+      ],
+      "think": [
+        {
+          "by": "claude",
+          "text": "A cat wheel is worth considering for this breed. Under-exercised Bengals get destructive and loud."
+        },
+        {
+          "by": "claude",
+          "text": "If a second kitten joins: separate rooms at first, swap scents for a few days, then short supervised meetings."
+        },
+        {
+          "by": "claude",
+          "text": "Start harness training indoors in his first or second week home. He should not go on the ground outdoors until the vet clears him, usually after the 16-week vaccines."
+        },
+        {
+          "by": "claude",
+          "text": "Ask the vet whether your county requires a cat license and proof of rabies vaccination."
+        }
+      ],
+      "links": [
+        {
+          "title": "Training",
+          "items": [
+            {
+              "title": "Bengal kitten training guide: tricks, harness and leash (PDF)",
+              "url": "https://alexeiku-web.github.io/hub/docs/bengal-kitten-training-guide.pdf",
+              "note": "10 pages, printable"
+            }
+          ]
+        }
+      ],
+      "refs": [
+        {
+          "title": "Vaccines and vet care, typical schedule",
+          "body": [
+            "12 to 13 weeks (pickup): FVRCP booster if due, first FeLV dose, exam, fecal test, deworming.",
+            "16 weeks (about Jan 11): final kitten FVRCP, second FeLV, rabies.",
+            "About 5 months: neuter, if the breeder has not already done it.",
+            "6 months (about Mar 21): optional extra FVRCP.",
+            "One year after the kitten series: FVRCP, FeLV and rabies boosters.",
+            "FVRCP is repeated every 3 to 4 weeks until at least 16 weeks, because the mother's antibodies can block earlier doses.",
+            "The leukemia (FeLV) vaccine is advised even for indoor kittens.",
+            "Ask about flea prevention and bring a fresh stool sample. Bengals are prone to loose stools from parasites such as Giardia and Tritrichomonas.",
+            "This is the general guideline schedule. The vet will adjust it to what the breeder has already given."
+          ]
+        },
+        {
+          "title": "First week at home",
+          "body": [
+            "Keep him in the base-camp room for the first 3 to 7 days.",
+            "Open the rest of the house gradually once he is eating, using the box and coming to you.",
+            "Keep the breeder's food for two weeks, then switch over 7 to 10 days. Sudden changes upset Bengal stomachs.",
+            "Leave the carrier out with a blanket in it and feed treats inside, so it becomes a normal place."
+          ]
+        },
+        {
+          "title": "Kitten-proofing, Bengal level",
+          "body": [
+            "Swallowable items cause the most serious emergencies: string, hair ties, rubber bands, thread, floss, small toy parts.",
+            "Lilies must go entirely. Even the pollen can cause kidney failure.",
+            "Check the washer, dryer, dishwasher and recliners before use.",
+            "Keep toilet lids down and the hot tub cover latched. Bengals seek out water.",
+            "Do not leave candles unattended, and assume any shelf is reachable."
+          ]
+        },
+        {
+          "title": "Daily needs",
+          "body": [
+            "Food: three to four meals a day until 6 months, then two to three. Complete kitten food, mostly wet, until about 12 months.",
+            "Water: a fountain placed away from the food. Expect him to play in it.",
+            "Litter: scoop daily and keep the boxes away from his food.",
+            "Play: at least two or three 15-minute wand sessions a day, each ending with a catch and a meal.",
+            "Sleep: a play session and a meal before bedtime makes for a quieter night."
+          ]
+        },
+        {
+          "title": "Raising him well",
+          "body": [
+            "Hands are never toys. Redirect biting to a toy and end the game if he persists.",
+            "Handle his paws, ears and mouth daily with treats, so nail trims, tooth brushing and vet exams stay easy.",
+            "Train him: Bengals take to clicker training quickly. The training guide has the steps.",
+            "Give him height and legal scratching in the rooms where the family spends time.",
+            "Keep him indoors, with a harness or catio for outside time."
+          ]
+        },
+        {
+          "title": "Call the vet promptly if",
+          "body": [
+            "He skips food for more than a day.",
+            "He has diarrhea for more than a day or two.",
+            "He vomits repeatedly or is lethargic.",
+            "Kittens go downhill quickly, so do not wait."
+          ]
+        }
+      ]
     },
     {
       "id": "santa",
@@ -598,41 +737,6 @@
       "id": "tvc-04",
       "cat": "p:tvc",
       "text": "Update DEA and other licenses by December"
-    },
-    {
-      "id": "ba-01",
-      "cat": "p:bavisit",
-      "text": "Fri evening: Ba arrives, easy dinner at home with the kids"
-    },
-    {
-      "id": "ba-02",
-      "cat": "p:bavisit",
-      "text": "Sat, about 12:30: Portland Art Museum, The Stars We Do Not See (see it first, closes at 5)"
-    },
-    {
-      "id": "ba-03",
-      "cat": "p:bavisit",
-      "text": "Sat: Bizarre Bazaar in the same building, free, 12 to 5"
-    },
-    {
-      "id": "ba-04",
-      "cat": "p:bavisit",
-      "text": "Sun 2:00: Station to Station film, 2 tickets, Whitsell Auditorium at the Portland Art Museum"
-    },
-    {
-      "id": "ba-05",
-      "cat": "p:bavisit",
-      "text": "Sun 6:00: dinner for two at OK Chicken and Khao Soi, SE Division"
-    },
-    {
-      "id": "ba-06",
-      "cat": "p:bavisit",
-      "text": "Mon: low-key day together, family dinner"
-    },
-    {
-      "id": "ba-07",
-      "cat": "p:bavisit",
-      "text": "Tue morning: Ba leaves"
     }
   ],
   "other": [
