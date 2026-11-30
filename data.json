@@ -171,6 +171,16 @@
       ],
       "links": [
         {
+          "title": "Naming",
+          "items": [
+            {
+              "title": "Cat Name Vote",
+              "url": "https://claude.ai/artifact/Mh2HpnHvb28cnK3x2ZSm6F",
+              "note": "Pass one device around the table. Opens only when signed in to Claude."
+            }
+          ]
+        },
+        {
           "title": "Training",
           "items": [
             {
