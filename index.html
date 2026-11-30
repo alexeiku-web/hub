@@ -397,7 +397,7 @@ function mantraOfDay(){
 }
 function sinceBlurb(){
   var c = S.since; if(!c || !c.date || !(c.stages||[]).length){ return null; }
-  var n = Math.round((today - parseIso(c.date))/864e5); if(!(n>=0)){ return null; }
+  var d0 = parseIso(c.date), n = Math.round((Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - Date.UTC(d0.getFullYear(), d0.getMonth(), d0.getDate()))/864e5); if(!(n>=0)){ return null; }
   var st = null; c.stages.slice().sort(function(a,b){ return a.from-b.from; }).forEach(function(x){ if(n>=x.from){ st = x; } });
   if(!st){ return null; }
   return el("section",{class:"card","aria-label":"Daily reminder"},[ el("h3",{text:(n===0 ? "Today" : n + (n===1 ? " day " : " days ") + c.label) + (st.title ? " \u00b7 " + st.title : "")}), el("p",{text:st.text}) ]);
