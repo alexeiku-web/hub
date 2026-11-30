@@ -29,5 +29,8 @@ Alexei's personal dashboard, served by GitHub Pages from the default branch root
 ## Checking a change
 Serve the folder (`python3 -m http.server`) and open it; `?date=YYYY-MM-DD` previews another day. Bump `VERSION` in `sw.js` only when `index.html` changes in a way that must replace cached copies.
 
+## Weather
+The line under the date and the `#weather` page show a Portland, Oregon forecast fetched in the browser from Open-Meteo (`WX_URL` in `index.html`, city-level coordinates, no key). The last forecast is cached on the phone and shown with its time when it is over 3 hours old. Keep the Open-Meteo credit on the weather page.
+
 ## Workout schedule
 The 8-week plan, the trip-prep phase after week 8 (two rope days, one board day) and the 7-day taper before the trip are built into `index.html` (`DAYS`, `PREP`, `TAPER`). The start date and trip date are set by Alexei in the app and stored on his phone, not in this repo.

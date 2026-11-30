@@ -52,6 +52,12 @@ p{margin:0}
 .mantra.small p{font-size:15px;font-weight:500;line-height:1.35}
 .mantra footer{font-size:13px;color:var(--muted)}
 .small{font-size:13px;color:var(--muted)}
+.wx{display:block;font-size:15px;font-weight:500;color:var(--ink);text-decoration:none;margin-top:4px}
+.wx span{color:var(--muted);font-weight:400}
+.wxday{display:grid;grid-template-columns:5.5em 1fr auto;gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line)}
+.wxday:first-of-type{border-top:0}
+.wxday strong{font-weight:600}
+.wxday .t{font-variant-numeric:tabular-nums;white-space:nowrap}
 a{color:var(--accent)}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -402,8 +408,53 @@ function sinceBlurb(){
   if(!st){ return null; }
   return el("section",{class:"card","aria-label":"Daily reminder"},[ el("h3",{text:(n===0 ? "Today" : n + (n===1 ? " day " : " days ") + c.label) + (st.title ? " \u00b7 " + st.title : "")}), el("p",{text:st.text}) ]);
 }
+/* ================= Weather (Portland, from Open-Meteo, cached on the device) ================= */
+var WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=45.52&longitude=-122.68&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&timezone=America%2FLos_Angeles&forecast_days=6";
+var WX = null;
+(function(){ try{ WX = JSON.parse(localStorage.getItem(LS+"-wx")||"null"); }catch(e){ WX = null; } })();
+function wxWord(c){
+  if(c===0){ return "Clear"; } if(c===1){ return "Mostly clear"; } if(c===2){ return "Partly cloudy"; } if(c===3){ return "Cloudy"; }
+  if(c===45||c===48){ return "Fog"; } if(c>=51&&c<=55){ return "Drizzle"; } if(c===56||c===57){ return "Freezing drizzle"; }
+  if(c===61){ return "Light rain"; } if(c===63){ return "Rain"; } if(c===65){ return "Heavy rain"; } if(c===66||c===67){ return "Freezing rain"; }
+  if(c>=71&&c<=77){ return "Snow"; } if(c===80||c===81){ return "Showers"; } if(c===82){ return "Heavy showers"; } if(c===85||c===86){ return "Snow showers"; }
+  if(c>=95){ return "Thunderstorms"; } return "";
+}
+function wxDays(){
+  var d = WX && WX.j && WX.j.daily, out = [];
+  if(!d || !Array.isArray(d.time)){ return out; }
+  d.time.forEach(function(t,i){ if(String(t) >= todayKey){ out.push({date:String(t), code:(d.weather_code||[])[i], hi:(d.temperature_2m_max||[])[i], lo:(d.temperature_2m_min||[])[i], pop:(d.precipitation_probability_max||[])[i]}); } });
+  return out;
+}
+function deg(v){ return (typeof v==="number" && isFinite(v)) ? Math.round(v) + "\u00b0" : "\u2013"; }
+function wxAge(){ return WX && WX.at ? Date.now() - WX.at : Infinity; }
+function wxStamp(){ return new Date(WX.at).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"}); }
+function wxLine(){
+  var days = wxDays(); if(!days.length){ return null; }
+  var t = days[0], fresh = wxAge() < 3*36e5, cur = WX.j.current, parts = ["Portland"];
+  if(fresh && cur && typeof cur.temperature_2m==="number"){ parts.push(deg(cur.temperature_2m)); }
+  var word = wxWord(fresh && cur && cur.weather_code!=null ? cur.weather_code : t.code); if(word){ parts.push(word); }
+  parts.push("High " + deg(t.hi) + " / Low " + deg(t.lo));
+  return el("a",{class:"wx",href:"#weather"},[ parts.join(" \u00b7 "), fresh ? null : el("span",{text:" \u00b7 as of " + wxStamp()}) ]);
+}
+function viewWeather(){
+  var out = [ backLink(), el("header",null,[ el("h1",{text:"Portland weather"}), WX && WX.at ? el("p",{class:"sub",text:"Updated " + wxStamp()}) : null ]) ];
+  var days = wxDays();
+  if(!days.length){ out.push(el("section",{class:"card"},[ el("p",{class:"sub",text:"No forecast yet. It loads when the hub is opened with a connection."}) ])); return out; }
+  out.push(el("section",{class:"card"}, days.map(function(d,i){
+    var dt = parseIso(d.date), rain = (typeof d.pop==="number" && d.pop>=10) ? " \u00b7 " + Math.round(d.pop) + "% chance" : "";
+    return el("div",{class:"wxday"},[ el("strong",{text: i===0 && d.date===todayKey ? "Today" : dt.toLocaleDateString(undefined,{weekday:"short",month:"numeric",day:"numeric"})}), el("span",{text:(wxWord(d.code)||"\u2013") + rain}), el("span",{class:"t",text:deg(d.hi) + " / " + deg(d.lo)}) ]);
+  })));
+  out.push(el("p",{class:"small"},[ "Weather data by ", el("a",{href:"https://open-meteo.com/",target:"_blank",rel:"noopener",text:"Open-Meteo.com"}) ]));
+  return out;
+}
+function loadWeather(){
+  if(wxAge() < 30*6e4){ return; }
+  fetch(WX_URL).then(function(r){ if(!r.ok){ throw new Error("bad"); } return r.json(); })
+    .then(function(j){ if(!j || !j.daily || !Array.isArray(j.daily.time)){ return; } WX = {at:Date.now(), j:j}; try{ localStorage.setItem(LS+"-wx", JSON.stringify(WX)); }catch(e){} if(D){ render(); } })
+    .catch(function(){});
+}
 function viewHome(){
-  var out = [ el("header",null,[ el("h1",{text:"ALEXEI KU\u2019S HUB"}), el("p",{class:"sub",text:fmtDate(today) + (D.workoutGoal ? " · " + D.workoutGoal : "")}) ]) ];
+  var out = [ el("header",null,[ el("h1",{text:"ALEXEI KU\u2019S HUB"}), el("p",{class:"sub",text:fmtDate(today) + (D.workoutGoal ? " · " + D.workoutGoal : "")}), wxLine() ]) ];
   var mq = mantraOfDay(); if(mq){ out.push(mq); }
   var sb = sinceBlurb(); if(sb){ out.push(sb); }
   if(UI.saveErr){ out.push(el("p",{class:"warn",text:"This browser is blocking on-device storage, so ticks won't be kept. Private browsing does this."})); }
@@ -592,6 +643,7 @@ function currentView(){
   if(h==="other"){ return viewOther(); }
   if(h==="lists"){ return viewLists(); }
   if(h==="files"){ return viewFiles(); }
+  if(h==="weather"){ return viewWeather(); }
   return viewHome();
 }
 function render(){
@@ -611,6 +663,8 @@ function loadData(){
     .catch(function(){ try{ D = JSON.parse(localStorage.getItem(LS+"-data")||"null"); }catch(e){ D = null; } if(!D){ UI.dataErr = true; } });
 }
 loadData().then(render);
+loadWeather();
+document.addEventListener("visibilitychange", function(){ if(!document.hidden){ loadWeather(); } });
 openIdb().then(function(d){ idb = d; return tx("readonly",function(s){ return s.getAll(); }); }).then(function(r){ files = r||[]; filesState="ready"; if(D){ render(); } if(navigator.storage && navigator.storage.persist){ navigator.storage.persist().catch(function(){}); } }).catch(function(){ filesState="none"; if(D){ render(); } });
 if("serviceWorker" in navigator){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
