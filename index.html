@@ -205,7 +205,7 @@ var today = testDate ? parseIso(testDate) : new Date();
 var todayKey = iso(today), todayIdx = (today.getDay()+6)%7, thisMonday = mondayOf(today);
 var D = null;                       // data.json
 var LS = "hub-v1";
-var S = { start:null, ticks:{}, my:[], myList:[], gone:{}, daily:[], trip:null };
+var S = { start:null, ticks:{}, my:[], myList:[], gone:{}, daily:[], trip:null, since:null };
 var UI = { msg:"", form:null, confirmDel:null, openNote:{}, cmeUndo:false, dataErr:false };
 (function(){ try{ var s = JSON.parse(localStorage.getItem(LS)||"null"); if(s){ for(var k in S){ if(s[k]!=null){ S[k]=s[k]; } } } }catch(e){} })();
 S.daily = (S.daily||[]).filter(function(d){ return d.date>=todayKey || !S.ticks["t:"+d.id]; });
@@ -380,6 +380,9 @@ function importBox(){
         (j.todos||[]).forEach(function(t){ if(t && t.text){ S.my.push({id:newId("i"), cat:String(t.cat||"General"), text:String(t.text)}); n++; } });
         Object.keys(j.checklists||{}).forEach(function(pid){ (j.checklists[pid]||[]).forEach(function(t){ S.my.push({id:newId("i"), cat:"p:"+pid, text:String(t)}); n++; }); });
         (j.lists||[]).forEach(function(t){ if(t && t.title){ S.myList.push({id:newId("l"), list:String(t.list||"books"), title:String(t.title), by:t.by?String(t.by):""}); n++; } });
+        if(j.since===null && S.since){ S.since = null; n++; }
+        else if(j.since && /^\d{4}-\d{2}-\d{2}$/.test(String(j.since.date||"")) && Array.isArray(j.since.stages)){
+          S.since = { date:String(j.since.date), label:String(j.since.label||"since the start"), stages:j.since.stages.filter(function(x){ return x && x.text; }).map(function(x){ return {from:+x.from||0, title:String(x.title||""), text:String(x.text)}; }) }; n++; }
         save(); UI.msg = n ? "Added " + n + " item" + (n>1?"s":"") + "." : "That block had nothing to add.";
       }catch(err){ UI.msg = "That text isn't a valid update block. Copy the whole block from Claude, from the first { to the last }."; }
       render();
@@ -392,9 +395,17 @@ function mantraOfDay(){
   var m = ms[dayNo % ms.length];
   return el("blockquote",{class:"mantra" + (m.small ? " small" : "")},[ el("p",{text:m.text}), m.by ? el("footer",{text:m.by}) : null ]);
 }
+function sinceBlurb(){
+  var c = S.since; if(!c || !c.date || !(c.stages||[]).length){ return null; }
+  var n = Math.round((today - parseIso(c.date))/864e5); if(!(n>=0)){ return null; }
+  var st = null; c.stages.slice().sort(function(a,b){ return a.from-b.from; }).forEach(function(x){ if(n>=x.from){ st = x; } });
+  if(!st){ return null; }
+  return el("section",{class:"card","aria-label":"Daily reminder"},[ el("h3",{text:(n===0 ? "Today" : n + (n===1 ? " day " : " days ") + c.label) + (st.title ? " \u00b7 " + st.title : "")}), el("p",{text:st.text}) ]);
+}
 function viewHome(){
   var out = [ el("header",null,[ el("h1",{text:"ALEXEI KU\u2019S HUB"}), el("p",{class:"sub",text:fmtDate(today) + (D.workoutGoal ? " · " + D.workoutGoal : "")}) ]) ];
   var mq = mantraOfDay(); if(mq){ out.push(mq); }
+  var sb = sinceBlurb(); if(sb){ out.push(sb); }
   if(UI.saveErr){ out.push(el("p",{class:"warn",text:"This browser is blocking on-device storage, so ticks won't be kept. Private browsing does this."})); }
   if(UI.msg){ out.push(el("p",{class:"warn",role:"status",text:UI.msg})); }
   out.push(workoutTile()); out.push(habits()); out.push(projectList()); out.push(todoSection());
