@@ -15,6 +15,7 @@ Alexei's personal dashboard, served by GitHub Pages from the default branch root
 
 ## data.json shape
 - `mantras`: `{id,text,by?,small?}` daily mantras or quotes (`small:true` shows the text smaller). The front page shows one under the title and moves to the next each day, in order, looping. Add new ones to the end.
+- `math`: `{id,q,a?}` Henry's math problem of the day, shown as the last card on the front page. Advanced 4th grade level, one or two short lines each (he copies them onto a small dry erase board), `a` is the answer behind a "Show answer" link. The app moves on one problem each day and on "Next problem", looping; the place is kept on his phone. Add new ones to the end.
 - `habits`: `{id,label,days:[0-6, Sunday is 0],period:"day"|"week",hideWhenDone}`
 - `projects`: `{id,name,urgency,status,next:[{id,text}],think:[{by,text}],refs:[{title,body:[...]}|{title,url}],checklist:true?}`
 - `projects[].until` (optional): `"YYYY-MM-DD"` last day the card shows on the front page; after that date the app hides it. Remove the project and its `p:<id>` todos from `data.json` once it has passed.

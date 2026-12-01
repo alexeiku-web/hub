@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30",
+  "updated": "2026-12-01",
   "workoutGoal": "Eight weeks toward Red Rock Canyon in February",
   "mantras": [
     {
@@ -973,6 +973,233 @@
       "id": "dt-01",
       "date": "2026-11-19",
       "text": "Chill one keg in the keezer and start carbonating it for Thanksgiving (12 to 14 psi, about a week)"
+    }
+  ],
+  "math": [
+    {
+      "id": "mp-01",
+      "q": "A cricket jumps 3 ft forward, then slips 1 ft back, every jump. How many jumps to reach 10 ft?",
+      "a": "5 jumps. After 4 it sits at 8 ft, and the 5th jump reaches 11."
+    },
+    {
+      "id": "mp-02",
+      "q": "What is 1 + 2 + 3 + ... + 20? Find a shortcut.",
+      "a": "210. Ten pairs that each make 21."
+    },
+    {
+      "id": "mp-03",
+      "q": "I'm a 2-digit number. My digits add to 9. Reversed, I'm 27 bigger. Who am I?",
+      "a": "36"
+    },
+    {
+      "id": "mp-04",
+      "q": "A kitten sleeps 16 hours a day. How many hours is it awake in a week?",
+      "a": "56 hours"
+    },
+    {
+      "id": "mp-05",
+      "q": "Chickens and goats: 10 heads, 28 legs. How many of each?",
+      "a": "6 chickens, 4 goats"
+    },
+    {
+      "id": "mp-06",
+      "q": "Which is bigger: 3/4 of 48 or 2/3 of 57?",
+      "a": "2/3 of 57 (38 beats 36)"
+    },
+    {
+      "id": "mp-07",
+      "q": "Do 25 x 36 in your head. Hint: 25 is 100 ÷ 4.",
+      "a": "900"
+    },
+    {
+      "id": "mp-08",
+      "q": "40 lb of apples makes 3 gallons of cider. How many lb for 12 gallons?",
+      "a": "160 lb"
+    },
+    {
+      "id": "mp-09",
+      "q": "What comes next? 1, 1, 2, 3, 5, 8, 13, __, __",
+      "a": "21, 34. Each is the sum of the two before."
+    },
+    {
+      "id": "mp-10",
+      "q": "A rectangle's perimeter is 30. Its length is twice its width. What is its area?",
+      "a": "50 (5 by 10)"
+    },
+    {
+      "id": "mp-11",
+      "q": "How many seconds are in one day?",
+      "a": "86,400"
+    },
+    {
+      "id": "mp-12",
+      "q": "Use four 4s and any signs to make 1, 2, 3 and 4.",
+      "a": "One way: 44÷44, 4÷4+4÷4, (4+4+4)÷4, 4+(4-4)x4"
+    },
+    {
+      "id": "mp-13",
+      "q": "A mantis lays 150 eggs. 2/5 hatch. Half of those survive. How many survive?",
+      "a": "30"
+    },
+    {
+      "id": "mp-14",
+      "q": "Find two numbers: their sum is 20, their product is 96.",
+      "a": "8 and 12"
+    },
+    {
+      "id": "mp-15",
+      "q": "5 friends each high-five every other friend once. How many high fives?",
+      "a": "10"
+    },
+    {
+      "id": "mp-16",
+      "q": "A 240-page book, 15 pages a day, starting Monday. What day do you finish?",
+      "a": "Tuesday (day 16)"
+    },
+    {
+      "id": "mp-17",
+      "q": "What is 99 x 7? Then try 99 x 99.",
+      "a": "693 and 9,801. Think 100 times, minus one lot."
+    },
+    {
+      "id": "mp-18",
+      "q": "A climber goes up 60 ft in 4 minutes. At that speed, how long for 210 ft?",
+      "a": "14 minutes"
+    },
+    {
+      "id": "mp-19",
+      "q": "Which numbers from 1 to 50 are both even and a perfect square?",
+      "a": "4, 16, 36"
+    },
+    {
+      "id": "mp-20",
+      "q": "0.25 + 1/2 + 3/4 = ?  Give a decimal and a fraction.",
+      "a": "1.5 or 1 1/2"
+    },
+    {
+      "id": "mp-21",
+      "q": "I double a number, add 6, and get 40. What if I tripled it and subtracted 6?",
+      "a": "45 (the number is 17)"
+    },
+    {
+      "id": "mp-22",
+      "q": "List all the factors of 36. How many are there?",
+      "a": "9: 1, 2, 3, 4, 6, 9, 12, 18, 36"
+    },
+    {
+      "id": "mp-23",
+      "q": "A team scores 86 points on 34 baskets, only 2s and 3s. How many 3s?",
+      "a": "18 threes (and 16 twos)"
+    },
+    {
+      "id": "mp-24",
+      "q": "It's 10:45 am. What time is it 200 minutes later?",
+      "a": "2:05 pm"
+    },
+    {
+      "id": "mp-25",
+      "q": "A square has area 81. What is its perimeter?",
+      "a": "36"
+    },
+    {
+      "id": "mp-26",
+      "q": "Prime hunt: find every prime between 50 and 70.",
+      "a": "53, 59, 61, 67"
+    },
+    {
+      "id": "mp-27",
+      "q": "Estimate first, then solve: 498 x 6",
+      "a": "2,988 (3,000 minus 12)"
+    },
+    {
+      "id": "mp-28",
+      "q": "3 snakes eat 3 mice in 3 days. How many mice do 9 snakes eat in 9 days?",
+      "a": "27"
+    },
+    {
+      "id": "mp-29",
+      "q": "Fill in the blank: 7 x __ - 15 = 48",
+      "a": "9"
+    },
+    {
+      "id": "mp-30",
+      "q": "A fish tank is 20 in long, 10 in wide, 12 in tall. How many cubic inches?",
+      "a": "2,400"
+    },
+    {
+      "id": "mp-31",
+      "q": "9 coins, all quarters and dimes, worth $1.50. How many of each?",
+      "a": "4 quarters, 5 dimes"
+    },
+    {
+      "id": "mp-32",
+      "q": "What is half of a quarter of 400?",
+      "a": "50"
+    },
+    {
+      "id": "mp-33",
+      "q": "Round 47,368 to the nearest ten, hundred and thousand.",
+      "a": "47,370 / 47,400 / 47,000"
+    },
+    {
+      "id": "mp-34",
+      "q": "Order smallest to largest: 0.6, 5/8, 0.58, 2/3",
+      "a": "0.58, 0.6, 5/8, 2/3"
+    },
+    {
+      "id": "mp-35",
+      "q": "A pizza has 8 slices. You eat 3 slices, a friend eats 1/4 of it. What fraction is left?",
+      "a": "3/8"
+    },
+    {
+      "id": "mp-36",
+      "q": "Multiply me by myself, then add me, and you get 56. Who am I?",
+      "a": "7"
+    },
+    {
+      "id": "mp-37",
+      "q": "How many ways can you make 25 cents with dimes, nickels and pennies?",
+      "a": "12 ways"
+    },
+    {
+      "id": "mp-38",
+      "q": "1,000 - 387 in your head. Try counting up.",
+      "a": "613"
+    },
+    {
+      "id": "mp-39",
+      "q": "A train leaves at 8:15 and goes 150 miles at 60 mph. When does it arrive?",
+      "a": "10:45"
+    },
+    {
+      "id": "mp-40",
+      "q": "A triangle's angles add to 180. Two are 65 and 48. Find the third.",
+      "a": "67"
+    },
+    {
+      "id": "mp-41",
+      "q": "12 x 12 = 144. Use that to find 12 x 13 and 24 x 12.",
+      "a": "156 and 288"
+    },
+    {
+      "id": "mp-42",
+      "q": "Write 3/5 as a decimal and as a percent.",
+      "a": "0.6 and 60%"
+    },
+    {
+      "id": "mp-43",
+      "q": "Mystery rule: 2 -> 7, 5 -> 16, 10 -> 31. What does 8 give?",
+      "a": "25 (times 3, plus 1)"
+    },
+    {
+      "id": "mp-44",
+      "q": "A year has 365 days. How many full weeks, and how many days left over?",
+      "a": "52 weeks, 1 day"
+    },
+    {
+      "id": "mp-45",
+      "q": "Divide 1,001 by 7, then divide the answer by 11. What's left?",
+      "a": "13"
     }
   ]
 }
