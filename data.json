@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01",
+  "updated": "2026-12-03",
   "workoutGoal": "Eight weeks toward Red Rock Canyon in February",
   "mantras": [
     {
@@ -686,6 +686,90 @@
         ],
         "note": "A full 0.75 mL syringe counts as 33 drops (22 drops per 0.5 mL). That is 610 drops in all, about 14 mL. The recipe per 100 mL of cider is 30 cinnamon, 22 allspice, 5 anise and 4 clove drops. Full steps are under Reference, in the Spiced bottles sections."
       }
+    },
+    {
+      "id": "cme",
+      "name": "Informatics and AI training",
+      "urgency": 3,
+      "status": "Choosing an online course to spend CME money on. Two options: the AMIA 10x10 with OHSU (broad clinical informatics, $2,395, 10 units over about 15 weeks, next run starts January 2027) and the RSNA Imaging AI Certificate (radiology AI, $725 a course, self-paced, 18 hours or less, no CME credit). The 10x10 plus one RSNA course fits a $3,500 ceiling. The 10-page comparison is under Reference.",
+      "feature": {
+        "title": "The two options",
+        "items": [
+          {
+            "value": "$2,395",
+            "label": "AMIA 10x10 with OHSU",
+            "sub": "About 60 hours over 15 weeks. 44 to 46.5 CME credits."
+          },
+          {
+            "value": "$725",
+            "label": "RSNA Foundational AI",
+            "sub": "18 hours or less, any time. No CME credit."
+          }
+        ],
+        "note": "Non-member prices. Both together come to $3,120."
+      },
+      "next": [
+        {
+          "id": "cme-n1",
+          "text": "Ask whether the CME allowance can pay for a course with no CME credit (decides the RSNA option)"
+        },
+        {
+          "id": "cme-n2",
+          "text": "Get the exact January 2027 start date and registration deadline for the 10x10 from AMIA"
+        },
+        {
+          "id": "cme-n3",
+          "text": "Check which RSNA membership package I hold, if any (Standard or Full Access takes $150 off each course)"
+        },
+        {
+          "id": "cme-n4",
+          "text": "Confirm all six RSNA Foundational V2.0 modules are released and how long access lasts"
+        },
+        {
+          "id": "cme-n5",
+          "text": "Decide: 10x10 alone, RSNA alone, or both"
+        }
+      ],
+      "think": [
+        {
+          "by": "claude",
+          "text": "The two barely overlap. The 10x10 is the one for informatics beyond radiology; the RSNA certificate is the one for AI within radiology."
+        },
+        {
+          "by": "claude",
+          "text": "RSNA has no start date, so it can be done before a January 10x10 start or in lighter weeks alongside it."
+        },
+        {
+          "by": "claude",
+          "text": "The 10x10 project is a 2 to 3 page write-up of an informatics problem at your own practice. Pick the problem before the course starts."
+        },
+        {
+          "by": "claude",
+          "text": "Neither course is a certification. Both count for more when attached to a named role or project."
+        }
+      ],
+      "links": [
+        {
+          "title": "Register",
+          "items": [
+            {
+              "title": "AMIA 10x10 with OHSU",
+              "url": "https://amia.org/education-events/10x10-virtual-courses/10x10-oregon-health-science-university",
+              "note": "Dates were not posted on Dec 3"
+            },
+            {
+              "title": "RSNA AI Certificate pricing and enrollment",
+              "url": "https://www.rsna.org/ai-certificate/pricing-and-enrollment"
+            }
+          ]
+        }
+      ],
+      "refs": [
+        {
+          "title": "Comparison of the two programs (PDF, 10 pages)",
+          "url": "https://alexeiku-web.github.io/hub/docs/informatics-ai-training-options.pdf"
+        }
+      ]
     },
     {
       "id": "grandmothers",
