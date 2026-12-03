@@ -772,6 +772,73 @@
       ]
     },
     {
+      "id": "rsna",
+      "name": "RSNA AI Certification Program",
+      "urgency": 3,
+      "status": "Getting started on the RSNA Imaging AI Certificate. Starting point is the Foundational Certificate V2.0: six self-paced modules, 18 hours or less, $725 ($575 with an RSNA Standard or Full Access membership). No CME credit and no refunds, so settle the payment question before enrolling.",
+      "next": [
+        {
+          "id": "rsna-n1",
+          "text": "Ask whether the CME allowance can pay for a course with no CME credit"
+        },
+        {
+          "id": "rsna-n2",
+          "text": "Check which RSNA membership package I hold, if any (sets the price)"
+        },
+        {
+          "id": "rsna-n3",
+          "text": "Confirm all six Foundational V2.0 modules are released and how long access lasts"
+        },
+        {
+          "id": "rsna-n4",
+          "text": "Create or sign in to my RSNA account"
+        },
+        {
+          "id": "rsna-n5",
+          "text": "Enroll in the Foundational Certificate V2.0 and save the receipt for reimbursement"
+        },
+        {
+          "id": "rsna-n6",
+          "text": "Block about 4 hours a week and start Module 1"
+        }
+      ],
+      "think": [
+        {
+          "by": "claude",
+          "text": "There is no start date or cohort, so this can begin any time and run before or alongside the 10x10."
+        },
+        {
+          "by": "claude",
+          "text": "RSNA publishes a justification letter for requesting budget support, linked from its pricing page."
+        }
+      ],
+      "links": [
+        {
+          "title": "RSNA pages",
+          "items": [
+            {
+              "title": "Pricing and enrollment",
+              "url": "https://www.rsna.org/ai-certificate/pricing-and-enrollment"
+            },
+            {
+              "title": "Foundational curriculum",
+              "url": "https://www.rsna.org/ai-certificate/program-curriculum/foundational-certificate"
+            },
+            {
+              "title": "FAQs",
+              "url": "https://www.rsna.org/ai-certificate/faqs"
+            }
+          ]
+        }
+      ],
+      "refs": [
+        {
+          "title": "Comparison of the two programs (PDF, pages 6 to 10 cover RSNA)",
+          "url": "https://alexeiku-web.github.io/hub/docs/informatics-ai-training-options.pdf"
+        }
+      ]
+    },
+    {
       "id": "grandmothers",
       "name": "Nine Hundred Grandmothers script",
       "urgency": 4,
