@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "workoutGoal": "Eight weeks toward Red Rock Canyon in February",
   "mantras": [
     {
@@ -436,100 +436,55 @@
     {
       "id": "cider",
       "name": "Cider making",
-      "urgency": 3,
-      "status": "As of Nov 25, the three fermenters are between halfway and two-thirds done. They are just past the point for a second nutrient dose, so that is being skipped. The Jonagold cider is aging in one and a half kegs, and a third keg is being poured at Thanksgiving.",
+      "urgency": 9,
+      "status": "Nearly done for 2026. The glass fermenter has finished; the two plastic fermenters are still going. Once they finish, the cider is racked into kegs, put under CO2 and stored for a gathering 6 to 12 months out. Everything for next year's run is under Reference, in process order.",
       "next": [
         {
-          "id": "cider-n8",
-          "text": "Thanksgiving: serve one keg with the picnic tap (arriving Nov 18)"
+          "id": "cider-n23",
+          "text": "Rack the finished glass fermenter into a keg"
         },
         {
-          "id": "cider-n18",
-          "text": "Spice the half keg for the holidays"
+          "id": "cider-n24",
+          "text": "Rack the two plastic fermenters once they finish (same reading three days apart)"
         },
         {
-          "id": "cider-n19",
-          "text": "Spiced bottles: measure a swing-top with water to confirm its volume"
-        },
-        {
-          "id": "cider-n20",
-          "text": "Spiced bottles: get tubing that fits snugly inside the picnic tap spout"
-        },
-        {
-          "id": "cider-n21",
-          "text": "Spiced bottles: hold the half keg cold at 14 to 15 psi for a week"
-        },
-        {
-          "id": "cider-n22",
-          "text": "Spiced bottles: bench trial the four tinctures in 50 mL samples (steps under Reference)"
-        },
-        {
-          "id": "cider-n9",
-          "text": "Keezer: order the tap"
-        },
-        {
-          "id": "cider-n10",
-          "text": "Keezer: find a tap handle"
-        },
-        {
-          "id": "cider-n11",
-          "text": "Keezer: get the extra tubing"
-        },
-        {
-          "id": "cider-n12",
-          "text": "Keezer: buy wood, fixtures and insulation"
-        },
-        {
-          "id": "cider-n13",
-          "text": "Keezer: build it out"
+          "id": "cider-n25",
+          "text": "Purge the kegs with CO2 and put them away for long-term storage"
         }
       ],
       "think": [
         {
           "by": "me",
-          "text": "Would like the keezer built out before the end of the year. The picnic tap covers Thanksgiving in the meantime."
-        },
-        {
-          "by": "me",
-          "text": "This yeast tends to throw sulfur at certain temperatures and when nitrogen is short, which is why the nutrient timing matters."
-        },
-        {
-          "by": "me",
-          "text": "Aiming for about 65 F, but no spot in the house holds a steady temperature."
+          "text": "These kegs are for a gathering 6 months to a year from now."
         },
         {
           "by": "claude",
-          "text": "A rotten-egg smell early on is the cue to add nutrient and hold the temperature steady. It is easier to prevent than to remove."
+          "text": "For long storage, hold the kegs at 10 to 15 psi, keep them cool, and check every month or so that the relief valve still hisses."
         },
         {
           "by": "claude",
-          "text": "A picnic tap has a short line, so it foams at keg pressure. Vent the keg and pour at about 2 to 4 psi, then put it back to serving pressure afterward."
-        },
-        {
-          "by": "claude",
-          "text": "The half-full keg got a double sulfite dose for its volume. Pour a full keg at Thanksgiving and give the half keg 2 to 3 more weeks."
-        },
-        {
-          "by": "claude",
-          "text": "Spice blend: clove tends to come forward after a few days in the bottle, so try the test bottle one drop of clove lighter per 100 mL. The blend is about 1.4 mL of vodka tincture per 100 mL, which adds roughly half a percentage point of alcohol."
+          "text": "Set aside, not lost: the keezer build (tap, handle, tubing, wood, fixtures, insulation) and spicing the half keg. Say the word to bring either back as to-dos."
         }
       ],
       "refs": [
         {
-          "title": "Racking day checklist, for next year",
+          "title": "1. Fermenting: yeast nutrient plan (M02 and Fermaid O)",
           "body": [
-            "Buy food-grade tubing at the brew shop",
-            "Clean the corny kegs with PBW, rinse, and replace all the O-rings",
-            "Sanitize the kegs with Star San",
-            "Rack the 16-gallon batch straight into the kegs",
-            "Purge the headspace with CO2 and pressurize the kegs for long-term aging",
-            "Add 1/4 tsp potassium metabisulfite per 5 gallons at racking; halve it for a half-full keg",
-            "Full detail for each step is in Racking into kegs, in order"
+            "Yeast is Mangrove Jack's M02. Fermaid O only; Go-Ferm is for rehydrating yeast before pitching, so it is not used here.",
+            "Dose 1: 3 g Fermaid O per fermenter at the first signs of active fermentation.",
+            "Dose 2: 3 g Fermaid O per fermenter at one-third sugar depletion.",
+            "2026 batch: the two plastic fermenters started at 17 Brix, so dose 2 goes in at about 11.5 Brix. The glass fermenter started at 14 Brix, so its dose 2 goes in at about 9.5 Brix.",
+            "Finding the one-third point: take a Brix reading at dose 1 and treat it as the starting Brix. Target = starting Brix x 2/3. Examples: 12 to 8, 13.5 to 9, 15 to 10.",
+            "Once the airlock is bubbling steadily, check Brix daily until dose 2 is in; at 65 F the one-third point usually comes 4 to 6 days into active fermentation. Use the hydrometer's Brix scale; a refractometer reads high once alcohol is present (about 13 Brix instead of 11.5, and about 11 instead of 9.5, at the one-third point).",
+            "To add: weigh on a gram scale, stir into about 1/2 cup of cider or non-chlorinated water, pour in slowly and swirl gently so it does not foam over.",
+            "Rotten-egg smell: add 3 g more per fermenter, once. Do not add nutrient once the Brix has dropped past halfway.",
+            "Hold the fermenters at 60 to 65 F. Below about 55 F this yeast stalls."
           ]
         },
         {
-          "title": "Racking into kegs, in order",
+          "title": "2. Racking: clean the kegs and rack, step by step",
           "body": [
+            "Before the day: buy food-grade tubing and a full set of new keg O-rings at the brew shop.",
             "Confirm fermentation is done: the same reading three days apart, usually 0 Brix or just below on the hydrometer (a refractometer still shows about 4 to 6 Brix).",
             "Release any pressure, then take each keg apart: lid, posts and dip tubes.",
             "Soak or scrub everything in hot PBW, then rinse until the water runs clear. Never bleach.",
@@ -541,11 +496,11 @@
             "Fermenter up high, keg on the floor. Give the keg a gentle stream of CO2 for 20 to 30 seconds just before filling.",
             "Siphon from just above the sediment with the tube resting on the keg bottom so it fills without splashing. Stop an inch or two below the bottom of the gas dip tube.",
             "Seal, pressurize to 30 psi and vent through the relief valve 5 or 6 times, then hold at 10 to 15 psi for aging.",
-            "Clean the 16-gallon fermenter the same day, before the yeast cake dries on."
+            "Clean the fermenter the same day, before the yeast cake dries on."
           ]
         },
         {
-          "title": "Keg pressures and force carbonation",
+          "title": "3. Kegs: aging, serving and carbonation pressures",
           "body": [
             "All pressures assume a cold keg at fridge temperature, about 38 F. Chill first: cold cider takes up CO2 far better than warm.",
             "Aging: purge the headspace (30 psi, vent 5 or 6 times), then hold at 10 to 15 psi. The keg can sit disconnected from the tank; it seals itself.",
@@ -559,21 +514,7 @@
           ]
         },
         {
-          "title": "Nutrient plan for the 7-gallon fermenters",
-          "body": [
-            "Yeast is Mangrove Jack's M02. Fermaid O only; Go-Ferm is for rehydrating yeast before pitching, so it is not used here.",
-            "Dose 1: 3 g Fermaid O per fermenter at the first signs of active fermentation.",
-            "Dose 2: 3 g Fermaid O per fermenter at one-third sugar depletion.",
-            "This batch: the two plastic fermenters started at 17 Brix, so dose 2 goes in at about 11.5 Brix. The glass fermenter started at 14 Brix, so its dose 2 goes in at about 9.5 Brix.",
-            "Finding the one-third point: take a Brix reading at dose 1 and treat it as the starting Brix. Target = starting Brix x 2/3. Examples: 12 to 8, 13.5 to 9, 15 to 10.",
-            "Once the airlock is bubbling steadily, check Brix daily until dose 2 is in; at 65 F the one-third point usually comes 4 to 6 days into active fermentation. Use the hydrometer's Brix scale; a refractometer reads high once alcohol is present (about 13 Brix instead of 11.5, and about 11 instead of 9.5, at the one-third point).",
-            "To add: weigh on a gram scale, stir into about 1/2 cup of cider or non-chlorinated water, pour in slowly and swirl gently so it does not foam over.",
-            "Rotten-egg smell: add 3 g more per fermenter, once. Do not add nutrient once the Brix has dropped past halfway.",
-            "Hold the fermenters at 60 to 65 F. Below about 55 F this yeast stalls."
-          ]
-        },
-        {
-          "title": "Spiced bottles: current blend (Nov 23)",
+          "title": "4. Spicing: the blend recipe, in drops and syringes",
           "body": [
             "Per 100 mL of cider, in drops from the dropper: cinnamon 30, allspice 22, anise 5, clove 4. That is 61 drops in all.",
             "Proportions for the premix: 30 parts cinnamon, 22 parts allspice, 5 parts anise, 4 parts clove.",
@@ -586,7 +527,7 @@
           ]
         },
         {
-          "title": "Spiced bottles 1: carbonate the keg for a medium sparkle",
+          "title": "5. Spicing: carbonate the keg for a medium sparkle",
           "body": [
             "1. Target: about 2.4 to 2.5 volumes of CO2 in the bottle. A picnic-tap fill loses a few tenths, so the keg needs about 2.8 volumes.",
             "2. Chill the keg to about 38 F.",
@@ -597,7 +538,7 @@
           ]
         },
         {
-          "title": "Spiced bottles 2: bench trial the four tinctures",
+          "title": "6. Spicing: bench trial the four tinctures",
           "body": [
             "1. Tinctures: allspice, cinnamon, cloves and anise seed, each in vodka. Strain each one through a coffee filter so no bits end up in the bottle (bits make a carbonated bottle gush).",
             "2. Gear: a 1 mL syringe or dropper, a measuring cylinder, five glasses, a notebook.",
@@ -610,7 +551,7 @@
           ]
         },
         {
-          "title": "Spiced bottles 3: scale the recipe up to the bottle",
+          "title": "7. Spicing: scale the recipe up to the bottle",
           "body": [
             "1. Measure the bottle first: fill one with water to an inch below the stopper and pour it into a measuring jug. Swing-tops of this shape are usually 500 mL or 1 L, so do not assume 750 mL.",
             "2. Multiply each dose by the bottle volume divided by 50: times 10 for 500 mL, times 15 for 750 mL, times 20 for 1 L.",
@@ -623,7 +564,7 @@
           ]
         },
         {
-          "title": "Spiced bottles 4: bottling day with the picnic tap and tubing",
+          "title": "8. Spicing: bottling day with the picnic tap",
           "body": [
             "1. Gear: picnic tap, a length of tubing that fits snugly inside the tap's spout (usually 3/8 inch outer diameter; take the tap to the brew shop) cut long enough to reach the bottom of the bottle, Star San, the syringe, the premixed blend, towels and a tray.",
             "2. Get the keg as cold as the fridge allows.",
@@ -638,6 +579,18 @@
             "11. Turn each bottle over once, gently, to mix in the spice. Label it with the blend and the date.",
             "12. Store the bottles cold and upright and drink them within a month or two.",
             "13. Put the keg back to its normal pressure and rinse the tap and tubing the same day."
+          ]
+        },
+        {
+          "title": "2026 notes for next year",
+          "body": [
+            "Batch 1: Jonagold pressed Oct 3, 16 gallons at 14 Brix, SafCider AB-1 yeast. Racked into kegs Nov 17.",
+            "Batch 2: three 7-gallon fermenters pitched Nov 15 with Mangrove Jack's M02: Golden Russet, Golden Russet with Reinette Simirenko, and Jonagold with Reinette Simirenko. Two started at 17 Brix, one at 14.",
+            "M02 took three days to start at 55 to 62 F, and one fermenter lagged a few days more before going on its own. No spot in the house held a steady 65 F.",
+            "The second nutrient dose was missed: by the Nov 25 check all three were already past the one-third point. Next year, check Brix daily once the airlock is going.",
+            "The hydrometer is hard to read dropped straight into the fermenter. Pull a sample into a test jar instead.",
+            "One fermenter had a slight rotten-egg smell early on; one extra 3 g of Fermaid O cleared it.",
+            "A half-full keg needs half the sulfite (1/8 tsp)."
           ]
         },
         {
@@ -659,33 +612,7 @@
             }
           ]
         }
-      ],
-      "feature": {
-        "title": "Spice blend per 1 L bottle: full 0.75 mL syringes + extra drops",
-        "items": [
-          {
-            "value": "9 + 3",
-            "label": "Cinnamon",
-            "sub": "300 drops"
-          },
-          {
-            "value": "6 + 22",
-            "label": "Allspice",
-            "sub": "220 drops"
-          },
-          {
-            "value": "1 + 17",
-            "label": "Anise",
-            "sub": "50 drops"
-          },
-          {
-            "value": "1 + 7",
-            "label": "Cloves",
-            "sub": "40 drops"
-          }
-        ],
-        "note": "A full 0.75 mL syringe counts as 33 drops (22 drops per 0.5 mL). That is 610 drops in all, about 14 mL. The recipe per 100 mL of cider is 30 cinnamon, 22 allspice, 5 anise and 4 clove drops. Full steps are under Reference, in the Spiced bottles sections."
-      }
+      ]
     },
     {
       "id": "cme",
