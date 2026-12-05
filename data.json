@@ -816,6 +816,18 @@
       "next": [],
       "think": [],
       "refs": [],
+      "links": [
+        {
+          "title": "Proposals",
+          "items": [
+            {
+              "title": "RN Contrast Coverage Stipend: Business Case",
+              "url": "https://claude.ai/artifact/G1kfeJHWb6ZxxmCwByM3Pj",
+              "note": "Editable Claude doc. Opens only when signed in to Claude."
+            }
+          ]
+        }
+      ],
       "checklist": true
     },
     {
