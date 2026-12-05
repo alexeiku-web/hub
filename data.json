@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04",
+  "updated": "2026-12-05",
   "workoutGoal": "Eight weeks toward Red Rock Canyon in February",
   "mantras": [
     {
@@ -64,10 +64,10 @@
       "id": "n-open-gym",
       "href": "#p-cyo",
       "byDay": {
-        "0": "Hoops with Henry: open gym today 8\u20139 a.m. and 12\u20135 p.m.",
-        "4": "Hoops with Henry: open gym tonight about 8\u20139 p.m.",
-        "5": "Hoops with Henry: open gym tonight 7\u20139 p.m.",
-        "6": "Hoops with Henry: open play today 12\u20132 and 4\u20135 p.m."
+        "0": "Hoops with Henry: open gym today 8–9 a.m. and 12–5 p.m.",
+        "4": "Hoops with Henry: open gym tonight about 8–9 p.m.",
+        "5": "Hoops with Henry: open gym tonight 7–9 p.m.",
+        "6": "Hoops with Henry: open play today 12–2 and 4–5 p.m."
       }
     }
   ],
@@ -641,7 +641,7 @@
       "id": "cme",
       "name": "Informatics and AI training",
       "urgency": 3,
-      "status": "Choosing an online course to spend CME money on. Two options: the AMIA 10x10 with OHSU (broad clinical informatics, $2,395, 10 units over about 15 weeks, next run starts January 2027) and the RSNA Imaging AI Certificate (radiology AI, $725 a course, self-paced, 18 hours or less, no CME credit). The 10x10 plus one RSNA course fits a $3,500 ceiling. The 10-page comparison is under Reference.",
+      "status": "Spending CME money on online informatics and AI training. Two options: the AMIA 10x10 with OHSU (broad clinical informatics, $2,395, 10 units over about 15 weeks, next run starts January 2027) and the RSNA Imaging AI Certificate (radiology AI, self-paced, no CME credit). Starting with the RSNA Foundational Certificate V2.0: six modules, 18 hours or less, $725 ($575 with an RSNA Standard or Full Access membership), no refunds, so settle the payment question before enrolling. The 10x10 plus one RSNA course fits a $3,500 ceiling. The 10-page comparison is under Reference.",
       "feature": {
         "title": "The two options",
         "items": [
@@ -676,6 +676,18 @@
           "text": "Confirm all six RSNA Foundational V2.0 modules are released and how long access lasts"
         },
         {
+          "id": "rsna-n4",
+          "text": "Create or sign in to my RSNA account"
+        },
+        {
+          "id": "rsna-n5",
+          "text": "Enroll in the Foundational Certificate V2.0 and save the receipt for reimbursement"
+        },
+        {
+          "id": "rsna-n6",
+          "text": "Block about 4 hours a week and start Module 1"
+        },
+        {
           "id": "cme-n5",
           "text": "Decide: 10x10 alone, RSNA alone, or both"
         }
@@ -696,6 +708,10 @@
         {
           "by": "claude",
           "text": "Neither course is a certification. Both count for more when attached to a named role or project."
+        },
+        {
+          "by": "claude",
+          "text": "RSNA publishes a justification letter for requesting budget support, linked from its pricing page."
         }
       ],
       "links": [
@@ -712,64 +728,10 @@
               "url": "https://www.rsna.org/ai-certificate/pricing-and-enrollment"
             }
           ]
-        }
-      ],
-      "refs": [
-        {
-          "title": "Comparison of the two programs (PDF, 10 pages)",
-          "url": "https://alexeiku-web.github.io/hub/docs/informatics-ai-training-options.pdf"
-        }
-      ]
-    },
-    {
-      "id": "rsna",
-      "name": "RSNA AI Certification Program",
-      "urgency": 3,
-      "status": "Getting started on the RSNA Imaging AI Certificate. Starting point is the Foundational Certificate V2.0: six self-paced modules, 18 hours or less, $725 ($575 with an RSNA Standard or Full Access membership). No CME credit and no refunds, so settle the payment question before enrolling.",
-      "next": [
-        {
-          "id": "rsna-n1",
-          "text": "Ask whether the CME allowance can pay for a course with no CME credit"
         },
-        {
-          "id": "rsna-n2",
-          "text": "Check which RSNA membership package I hold, if any (sets the price)"
-        },
-        {
-          "id": "rsna-n3",
-          "text": "Confirm all six Foundational V2.0 modules are released and how long access lasts"
-        },
-        {
-          "id": "rsna-n4",
-          "text": "Create or sign in to my RSNA account"
-        },
-        {
-          "id": "rsna-n5",
-          "text": "Enroll in the Foundational Certificate V2.0 and save the receipt for reimbursement"
-        },
-        {
-          "id": "rsna-n6",
-          "text": "Block about 4 hours a week and start Module 1"
-        }
-      ],
-      "think": [
-        {
-          "by": "claude",
-          "text": "There is no start date or cohort, so this can begin any time and run before or alongside the 10x10."
-        },
-        {
-          "by": "claude",
-          "text": "RSNA publishes a justification letter for requesting budget support, linked from its pricing page."
-        }
-      ],
-      "links": [
         {
           "title": "RSNA pages",
           "items": [
-            {
-              "title": "Pricing and enrollment",
-              "url": "https://www.rsna.org/ai-certificate/pricing-and-enrollment"
-            },
             {
               "title": "Foundational curriculum",
               "url": "https://www.rsna.org/ai-certificate/program-curriculum/foundational-certificate"
@@ -783,10 +745,49 @@
       ],
       "refs": [
         {
-          "title": "Comparison of the two programs (PDF, pages 6 to 10 cover RSNA)",
+          "title": "Comparison of the two programs (PDF, 10 pages)",
           "url": "https://alexeiku-web.github.io/hub/docs/informatics-ai-training-options.pdf"
+        },
+        {
+          "title": "Imaging informatics and AI as a career direction (report)",
+          "url": "https://claude.ai/artifact/Vg59QNq94cX13QrrZy2UUQ"
         }
       ]
+    },
+    {
+      "id": "radhub",
+      "name": "Radiology Hub app",
+      "urgency": 4,
+      "status": "Idea stage. A Radiology Hub app that contains all necessary resources, searchable and API-enabled.",
+      "next": [
+        {
+          "id": "radhub-n1",
+          "text": "List the resources it has to hold (protocols, follow-up guidelines, calculators, contacts, schedules, how-tos)"
+        },
+        {
+          "id": "radhub-n2",
+          "text": "Decide who it is for: just me, the group, or any radiologist"
+        },
+        {
+          "id": "radhub-n3",
+          "text": "Decide what the API is for: what should be able to read from it or write to it"
+        }
+      ],
+      "think": [
+        {
+          "by": "claude",
+          "text": "The Radiology Toolkit site and the group reference site already cover parts of this. Decide whether this replaces them, wraps them, or sits alongside."
+        },
+        {
+          "by": "claude",
+          "text": "Search is only as good as the content structure. Tagging each resource by modality, body part and type up front makes both search and the API simpler."
+        },
+        {
+          "by": "claude",
+          "text": "Anything group-specific or internal needs a login; public guidelines and calculators do not."
+        }
+      ],
+      "refs": []
     },
     {
       "id": "grandmothers",
