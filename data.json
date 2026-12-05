@@ -1148,7 +1148,13 @@
     {
       "id": "books",
       "name": "Books to read",
-      "items": []
+      "items": [
+        {
+          "id": "b-proust-lost-time",
+          "title": "In Search of Lost Time",
+          "note": "Marcel Proust"
+        }
+      ]
     },
     {
       "id": "films",
