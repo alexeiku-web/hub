@@ -59,6 +59,18 @@
       "text": "There is no such thing as wasted time, only wasted attention."
     }
   ],
+  "notices": [
+    {
+      "id": "n-open-gym",
+      "href": "#p-cyo",
+      "byDay": {
+        "0": "Hoops with Henry: open gym today 8\u20139 a.m. and 12\u20135 p.m.",
+        "4": "Hoops with Henry: open gym tonight about 8\u20139 p.m.",
+        "5": "Hoops with Henry: open gym tonight 7\u20139 p.m.",
+        "6": "Hoops with Henry: open play today 12\u20132 and 4\u20135 p.m."
+      }
+    }
+  ],
   "habits": [
     {
       "id": "cme",

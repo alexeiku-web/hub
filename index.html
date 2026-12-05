@@ -55,6 +55,7 @@ p{margin:0}
 .small{font-size:13px;color:var(--muted)}
 .wx{display:block;font-size:15px;font-weight:500;color:var(--ink);text-decoration:none;margin-top:4px}
 .wx span{color:var(--muted);font-weight:400}
+.notice{display:block;font-size:12px;color:var(--muted);text-decoration:none;margin-top:3px}
 .wxday{display:grid;grid-template-columns:5.5em 1fr auto;gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line)}
 .wxday:first-of-type{border-top:0}
 .wxday strong{font-weight:600}
@@ -473,8 +474,17 @@ function loadWeather(){
     .then(function(j){ if(!j || !j.daily || !Array.isArray(j.daily.time)){ return; } WX = {at:Date.now(), j:j}; try{ localStorage.setItem(LS+"-wx", JSON.stringify(WX)); }catch(e){} if(D){ render(); } })
     .catch(function(){});
 }
+function noticeLines(){
+  var dow = today.getDay(), out = [];
+  (D.notices||[]).forEach(function(n){
+    if(!n){ return; }
+    var t = (n.byDay && n.byDay[dow]) || ((n.days||[]).indexOf(dow) >= 0 ? n.text : null);
+    if(t){ out.push(n.href ? el("a",{class:"notice",href:n.href,text:t}) : el("p",{class:"notice",text:t})); }
+  });
+  return out;
+}
 function viewHome(){
-  var out = [ el("header",null,[ el("h1",{text:"ALEXEI KU\u2019S HUB"}), el("p",{class:"sub",text:fmtDate(today) + (D.workoutGoal ? " · " + D.workoutGoal : "")}), wxLine() ]) ];
+  var out = [ el("header",null,[ el("h1",{text:"ALEXEI KU\u2019S HUB"}), el("p",{class:"sub",text:fmtDate(today) + (D.workoutGoal ? " · " + D.workoutGoal : "")}), wxLine() ].concat(noticeLines())) ];
   var mq = mantraOfDay(); if(mq){ out.push(mq); }
   var sb = sinceBlurb(); if(sb){ out.push(sb); }
   if(UI.saveErr){ out.push(el("p",{class:"warn",text:"This browser is blocking on-device storage, so ticks won't be kept. Private browsing does this."})); }
