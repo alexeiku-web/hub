@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05",
+  "updated": "2026-12-06",
   "workoutGoal": "Eight weeks toward Red Rock Canyon in February",
   "mantras": [
     {
@@ -56,7 +56,123 @@
     },
     {
       "id": "m-wasted-attention",
-      "text": "There is no such thing as wasted time, only wasted attention."
+      "text": "Attention is your true source of wealth. There is no such thing as wasted time, only wasted attention."
+    },
+    {
+      "id": "m-watts-weightlessness",
+      "text": "What is this weightlessness? It’s the feeling of not walking around all the time in opposition to yourself.",
+      "by": "Alan Watts"
+    },
+    {
+      "id": "m-pope-pierian-spring",
+      "text": "A little learning is a dangerous thing; drink deep, or taste not the Pierian spring: there shallow draughts intoxicate the brain, and drinking largely sobers us again.",
+      "by": "Alexander Pope",
+      "small": true
+    },
+    {
+      "id": "m-baudelaire-monsters",
+      "text": "Life swarms with innocent monsters.",
+      "by": "Baudelaire"
+    },
+    {
+      "id": "m-blake-manacles",
+      "text": "Mind-forged manacles.",
+      "by": "William Blake"
+    },
+    {
+      "id": "m-whyte-face-the-world",
+      "text": "The way we face the world alters the face that we see in the world.",
+      "by": "David Whyte"
+    },
+    {
+      "id": "m-sermon-sun-and-rain",
+      "text": "For he makes his sun rise on the evil and the good; he sends rain on the just and on the unjust.",
+      "by": "Sermon on the Mount"
+    },
+    {
+      "id": "m-path-of-mind",
+      "text": "Whatever path the mind regularly travels becomes the nature of the mind. Another way of saying this: how you do one thing is how you do everything.",
+      "small": true
+    },
+    {
+      "id": "m-modeling-behavior",
+      "text": "Modeling behavior is modeling behavior toward oneself, more than toward others.",
+      "by": "The Conscious Parent"
+    },
+    {
+      "id": "m-sorrentino-hard-work",
+      "text": "There is a beauty in the hard work of living.",
+      "by": "Paolo Sorrentino, director of The Great Beauty"
+    },
+    {
+      "id": "m-ba-tool-substance",
+      "text": "Never mistake the tool for the substance.",
+      "by": "Ba"
+    },
+    {
+      "id": "m-practice-in-private",
+      "text": "You get rewarded in public for what you practice in private."
+    },
+    {
+      "id": "m-drink-tea",
+      "text": "When you drink tea, drink tea."
+    },
+    {
+      "id": "m-no-effort-no-value",
+      "text": "What we attain with no effort, we cannot value."
+    },
+    {
+      "id": "m-true-property",
+      "text": "True property is that which is proper to you: what you mix your hands into, what is characteristic of you and no one else, and would change state in anyone else’s possession.",
+      "small": true
+    },
+    {
+      "id": "m-ground-of-well-being",
+      "text": "This moment has to be the ground of your well-being."
+    },
+    {
+      "id": "m-light-of-the-moment",
+      "text": "Focus on the light of the moment. Everything else is darkness. Return to the breath."
+    },
+    {
+      "id": "m-wonder-not-fear",
+      "text": "When you direct your attention at the world with wonder and curiosity, rather than with fear, then joy can supersede suffering.",
+      "small": true
+    },
+    {
+      "id": "m-always-here",
+      "text": "A full life means you are always here. Never there. Never in that future you imagine will be better."
+    },
+    {
+      "id": "m-one-thing-everything",
+      "text": "In one thing, there is everything."
+    },
+    {
+      "id": "m-thought-patterns",
+      "text": "Remember that the most important work of your life is on your thought patterns."
+    },
+    {
+      "id": "m-best-stories",
+      "text": "The richest people are the ones with the best stories."
+    },
+    {
+      "id": "m-constraints-of-the-race",
+      "text": "It is not the finish line that matters; it is meaningless without the constraints of the race. So crossing it means nothing; what matters are the constraints that you choose. This is what leads to integrity: deciding that the game is not about the quickest, easiest way to the finish line, but about the rules that you impose on yourself to get there, and the fact that you applied discipline, determination, and truth to get there.",
+      "small": true
+    },
+    {
+      "id": "m-outsource-imagination",
+      "text": "Do not outsource your imagination."
+    },
+    {
+      "id": "m-for-my-children",
+      "text": "What I want for my children: that they find one thing that keeps the world fresh and beautiful to them for their entire lives.",
+      "small": true
+    },
+    {
+      "id": "m-source-of-wonder",
+      "text": "Be a source of wonder, simply by being yourself at full bore: wide-eyed, open to the stars and the moons, bellowing into the woods, banging away at some old tune. Then give them the fire rod and tell them to keep poking the logs, keep the place bright and warm.",
+      "small": true
     }
   ],
   "notices": [
