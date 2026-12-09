@@ -62,6 +62,21 @@ p{margin:0}
 .mantra.small p{font-size:15px;font-weight:500;line-height:1.35}
 .mantra footer{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .mantra footer .link{font-size:13px;margin-left:auto}
+.tm{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.tm.easy{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.tm.hard{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--surface))}
+.tm.done{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--surface))}
+.tm-phase{font-family:var(--display);font-weight:700;font-size:44px;line-height:1;text-transform:uppercase;letter-spacing:.5px}
+.tm.hard .tm-phase{color:var(--bad)} .tm.easy .tm-phase{color:var(--accent)} .tm.done .tm-phase{color:var(--good)}
+.tm-note{font-family:var(--display);font-weight:600;font-size:18px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+.tm-clock{font-family:var(--display);font-weight:700;font-size:88px;line-height:.95;font-variant-numeric:tabular-nums}
+.tm-bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+.tm-bar>i{display:block;height:100%;width:0;background:var(--ink);border-radius:999px}
+.tm-pips{display:flex;gap:3px}
+.tm-pips>i{height:10px;border-radius:3px;background:var(--line);min-width:3px}
+.tm-pips>i.hard{background:color-mix(in srgb,var(--bad) 35%,var(--line))}
+.tm-pips>i.past{background:var(--muted)} .tm-pips>i.now{background:var(--ink)}
+button.btn.big{font-size:18px;padding:13px 18px;width:100%}
 .mathq{font-family:var(--display);font-weight:600;font-size:20px;line-height:1.3;text-wrap:balance}
 .small{font-size:13px;color:var(--muted)}
 .wx{display:block;font-size:15px;font-weight:500;color:var(--ink);text-decoration:none;margin-top:4px}
@@ -224,7 +239,7 @@ var today = testDate ? parseIso(testDate) : new Date();
 var todayKey = iso(today), todayIdx = (today.getDay()+6)%7, thisMonday = mondayOf(today);
 var D = null;                       // data.json
 var LS = "hub-v1";
-var S = { start:null, ticks:{}, my:[], myList:[], gone:{}, daily:[], trip:null, since:null, math:null, mantra:null };
+var S = { start:null, ticks:{}, my:[], myList:[], gone:{}, daily:[], trip:null, since:null, math:null, mantra:null, tm:null };
 var UI = { msg:"", mathAns:false, form:null, confirmDel:null, openNote:{}, cmeUndo:false, dataErr:false };
 (function(){ try{ var s = JSON.parse(localStorage.getItem(LS)||"null"); if(s){ for(var k in S){ if(s[k]!=null){ S[k]=s[k]; } } } }catch(e){} })();
 S.daily = (S.daily||[]).filter(function(d){ return d.date>=todayKey || !S.ticks["t:"+d.id]; });
@@ -277,6 +292,140 @@ function holdText(r){ return [el("span",{class:"code",text:r[0],title:HOLD_NAMES
 function plain(items){ return el("ul",{class:"plain"}, items.map(function(t){ return el("li",{text:t}); })); }
 function backLink(){ return el("a",{class:"back",href:"#home",text:"‹ Hub"}); }
 
+/* ================= Treadmill timer =================
+   One Start tap runs every segment of today's treadmill session back to back. Time is taken from the clock, not from
+   counting ticks, so it stays right if the phone sleeps or the app is reopened. State is kept on the device (S.tm). */
+function tmSegments(day, steps, w){
+  var isT = /treadmill/i.test(day.title||"") || steps.some(function(t){ return /treadmill/i.test(t); });
+  if(!isT){ return null; }
+  var segs = [];
+  steps.forEach(function(t){
+    if(/^(FitOn|Strength)/i.test(t)){ return; }
+    var m = t.match(/^(\d+) rounds: (\d+) min hard, (\d+) min easy/);
+    if(m){
+      var R = +m[1], hard = +m[2], easy = +m[3], up = t.match(/weeks 7.8 make the hard part (\d+) min/);
+      if(up && w>=7){ hard = +up[1]; }
+      for(var i=1;i<=R;i++){ segs.push({kind:"hard",label:"Hard",note:"Round "+i+" of "+R,sec:hard*60}); segs.push({kind:"easy",label:"Easy",note:"Round "+i+" of "+R,sec:easy*60}); }
+      return;
+    }
+    m = t.match(/^(?:Treadmill: )?(\d+)(?:[–-](\d+))? min/);
+    if(m){ segs.push({kind:"easy",label:/easy/i.test(t) ? "Easy" : "Steady",note:"",sec:(+m[1])*60,upTo:m[2] ? +m[2] : null}); }
+  });
+  if(!segs.length){ return null; }
+  if(segs.length>2 && segs[0].kind==="easy" && !segs[0].note){ segs[0].note = "Warm-up"; }
+  var last = segs[segs.length-1]; if(segs.length>2 && last.kind==="easy" && !last.note){ last.note = "Cool-down"; }
+  if(segs.length===1 && !segs[0].note){ segs[0].note = segs[0].label==="Steady" ? "Talking pace" : "Easy effort"; }
+  return segs;
+}
+function tmSummary(segs){
+  var out = [], i = 0;
+  while(i<segs.length){
+    var a = segs[i], b = segs[i+1];
+    if(a.kind==="hard" && b){ var n = 0; while(segs[i] && segs[i].kind==="hard" && segs[i].sec===a.sec && segs[i+1] && segs[i+1].sec===b.sec){ n++; i+=2; }
+      out.push(n + " × (" + a.sec/60 + " min hard, " + b.sec/60 + " min easy)"); }
+    else { out.push(a.sec/60 + " min " + a.label.toLowerCase()); i++; }
+  }
+  return out.join(" · ");
+}
+function tmTotal(segs){ return segs.reduce(function(n,g){ return n+g.sec; },0); }
+function mmss(sec){ sec = Math.max(0, Math.ceil(sec)); var m = Math.floor(sec/60), r = sec%60; return m + ":" + (r<10?"0":"") + r; }
+var TM = { segs:null, timer:null, ctx:null, lock:null, lastIdx:-1, lastBeep:null };
+function tmElapsed(){ var t = S.tm; if(!t || t.date!==todayKey){ return 0; } return ((t.pausedAt || Date.now()) - t.startedAt - (t.pausedMs||0))/1000; }
+function tmPos(segs){
+  var e = tmElapsed(), acc = 0;
+  for(var i=0;i<segs.length;i++){ if(e < acc + segs[i].sec){ return {i:i, left:acc + segs[i].sec - e, e:e}; } acc += segs[i].sec; }
+  return {i:segs.length, left:0, e:e};
+}
+function tmBeep(freq, dur, when){
+  try{
+    var c = TM.ctx; if(!c){ return; }
+    var o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + (when||0);
+    o.type = "sine"; o.frequency.value = freq; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.5, t0+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+    o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0+dur+0.05);
+  }catch(e){}
+}
+function tmCue(kind){
+  if(kind==="hard"){ tmBeep(880,.18,0); tmBeep(880,.18,.25); tmBeep(1175,.5,.5); }
+  else if(kind==="done"){ tmBeep(660,.25,0); tmBeep(880,.25,.3); tmBeep(1320,.7,.6); }
+  else { tmBeep(660,.5,0); }
+  try{ if(navigator.vibrate){ navigator.vibrate(kind==="hard" ? [200,100,200,100,400] : kind==="done" ? [400,150,400] : [400]); } }catch(e){}
+}
+function tmAwake(on){
+  try{
+    if(on){ if(navigator.wakeLock && !TM.lock){ navigator.wakeLock.request("screen").then(function(l){ TM.lock = l; l.addEventListener("release",function(){ TM.lock = null; }); }).catch(function(){}); } }
+    else if(TM.lock){ TM.lock.release(); TM.lock = null; }
+  }catch(e){}
+}
+function tmStart(){
+  try{ var AC = window.AudioContext || window.webkitAudioContext; if(AC){ TM.ctx = TM.ctx || new AC(); if(TM.ctx.state==="suspended"){ TM.ctx.resume(); } } }catch(e){}
+  S.tm = {date:todayKey, startedAt:Date.now(), pausedAt:null, pausedMs:0, done:false}; save();
+  TM.lastIdx = -1; TM.lastBeep = null; tmRun(); render();
+}
+function tmPause(){ var t = S.tm; if(!t){ return; }
+  if(t.pausedAt){ t.pausedMs = (t.pausedMs||0) + (Date.now() - t.pausedAt); t.pausedAt = null; try{ if(TM.ctx && TM.ctx.state==="suspended"){ TM.ctx.resume(); } }catch(e){} }
+  else { t.pausedAt = Date.now(); }
+  save(); tmRun(); render();
+}
+function tmReset(){ S.tm = null; save(); tmRun(); render(); }
+function tmRun(){
+  var t = S.tm, live = t && t.date===todayKey && !t.pausedAt && !t.done && TM.segs;
+  if(live && !TM.timer){ TM.timer = setInterval(tmTick, 200); }
+  if(!live && TM.timer){ clearInterval(TM.timer); TM.timer = null; }
+  tmAwake(!!live);
+}
+function tmTick(){
+  var segs = TM.segs, t = S.tm; if(!segs || !t || t.date!==todayKey || t.done){ tmRun(); return; }
+  var p = tmPos(segs);
+  if(p.i>=segs.length){ t.done = true; t.pausedAt = null; save(); tmCue("done"); tmRun(); render(); return; }
+  if(p.i!==TM.lastIdx){ if(TM.lastIdx>=0){ tmCue(segs[p.i].kind); } TM.lastIdx = p.i; TM.lastBeep = null; }
+  var sLeft = Math.ceil(p.left);
+  if(sLeft<=3 && sLeft>=1 && TM.lastBeep!==sLeft){ TM.lastBeep = sLeft; tmBeep(520,.09,0); }
+  tmPaint(p);
+}
+function tmPaint(p){
+  var segs = TM.segs, box = document.getElementById("tm"); if(!box || !segs || p.i>=segs.length){ return; }
+  var g = segs[p.i], nx = segs[p.i+1], total = tmTotal(segs);
+  box.className = "tm " + g.kind;
+  function set(id, txt){ var n = document.getElementById(id); if(n && n.textContent!==txt){ n.textContent = txt; } }
+  set("tm-phase", g.label); set("tm-note", g.note); set("tm-clock", mmss(p.left));
+  set("tm-next", nx ? "Next: " + nx.label.toLowerCase() + ", " + mmss(nx.sec) + (nx.note && nx.note!==g.note ? " · " + nx.note.toLowerCase() : "") : "Last one. Then you're done.");
+  set("tm-total", mmss(p.e) + " of " + mmss(total) + " · " + mmss(total - p.e) + " left");
+  var bar = document.getElementById("tm-fill"); if(bar){ bar.style.width = Math.min(100, p.e/total*100).toFixed(2) + "%"; }
+  var pips = document.getElementById("tm-pips"); if(pips){ for(var i=0;i<pips.children.length;i++){ pips.children[i].className = segs[i].kind + (i<p.i ? " past" : i===p.i ? " now" : ""); } }
+}
+function treadmillTimer(day, steps, w){
+  var segs = tmSegments(day, steps, w); TM.segs = segs;
+  if(!segs){ return null; }
+  var t = S.tm && S.tm.date===todayKey ? S.tm : null, total = tmTotal(segs);
+  if(!t){
+    return el("div",{class:"tm",id:"tm"},[
+      el("button",{type:"button",class:"btn big",id:"tm-start",text:"Start treadmill timer",onclick:tmStart}),
+      el("p",{class:"small",text:tmSummary(segs) + " · " + total/60 + " min in all. One tap runs the whole sequence."}) ]);
+  }
+  if(t.done || tmPos(segs).i>=segs.length){
+    var up = segs.length===1 && segs[0].upTo ? " Carry on to " + segs[0].upTo + " min if you feel good." : "";
+    return el("div",{class:"tm done",id:"tm",role:"status"},[
+      el("div",{class:"tm-phase",text:"Done"}), el("p",{text:total/60 + " min treadmill session finished." + up}),
+      el("div",{class:"row"},[ el("button",{type:"button",class:"link",id:"tm-reset",text:"Reset timer",onclick:tmReset}) ]) ]);
+  }
+  var paused = !!t.pausedAt;
+  var box = el("div",{class:"tm",id:"tm"},[
+    el("div",{class:"tm-note",id:"tm-note"}),
+    el("div",{class:"tm-phase",id:"tm-phase","aria-live":"assertive"}),
+    el("div",{class:"tm-clock",id:"tm-clock",role:"timer"}),
+    el("p",{id:"tm-next"}),
+    el("div",{class:"tm-pips",id:"tm-pips","aria-hidden":"true"}, segs.map(function(g){ var i = el("i"); i.style.flex = g.sec + " 1 0"; return i; })),
+    el("div",{class:"tm-bar","aria-hidden":"true"},[ el("i",{id:"tm-fill"}) ]),
+    el("p",{class:"small",id:"tm-total"}),
+    el("div",{class:"row spread"},[
+      el("button",{type:"button",class:"btn" + (paused ? "" : " ghost"),id:"tm-pause",text:paused ? "Resume" : "Pause",onclick:tmPause}),
+      el("button",{type:"button",class:"link",id:"tm-reset",text:"Stop and reset",onclick:tmReset}) ])
+  ]);
+  setTimeout(function(){ TM.lastIdx = TM.lastIdx<0 ? tmPos(segs).i : TM.lastIdx; tmPaint(tmPos(segs)); tmRun(); }, 0);
+  return box;
+}
+document.addEventListener("visibilitychange", function(){ if(!document.hidden && TM.segs && S.tm && S.tm.date===todayKey && !S.tm.done){ tmTick(); tmRun(); } });
+
 /* ================= Home ================= */
 function workoutTile(){
   var wi = weekInfo(), w = clampWeek(), push = w>=5, day = DAYS[todayIdx];
@@ -297,7 +446,9 @@ function workoutTile(){
   var n = 0;
   function add(node){ var k = "w:"+todayKey+":"+(n++); keys.push(k); return check(k, node); }
   day.order.forEach(function(part){
-    if(part==="steps"){ kids.push(el("div",{class:"checks"}, (day.steps || (push?day.push:day.base)).map(function(t){ return add(t); }))); }
+    if(part==="steps"){ var stepList = day.steps || (push?day.push:day.base);
+      kids.push(el("div",{class:"checks"}, stepList.map(function(t){ return add(t); })));
+      var tmBox = treadmillTimer(day, stepList, w); if(tmBox){ kids.push(tmBox); } }
     if(part==="board"){
       var b = blockFor(w), rows = day.rows || boardRows(day.board, w);
       var label = day.rows ? "Max-hang session" : b.both ? "Board session" : (day.board==="first" ? "Max-hang session" : "Repeater session");

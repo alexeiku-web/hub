@@ -36,4 +36,6 @@ Serve the folder (`python3 -m http.server`) and open it; `?date=YYYY-MM-DD` prev
 The line under the date and the `#weather` page show a Portland, Oregon forecast fetched in the browser from Open-Meteo (`WX_URL` in `index.html`, city-level coordinates, no key). The last forecast is cached on the phone and shown with its time when it is over 3 hours old. Keep the Open-Meteo credit on the weather page.
 
 ## Workout schedule
+On any day whose session mentions the treadmill, the workout tile shows a "Start treadmill timer" button under the steps. One tap runs every segment back to back (for example 5 min easy, 6 rounds of 1 min hard and 2 min easy, 5 min easy) with the phase label, round number, countdown, what is next, and beeps at each change. The segments are read from the step text (`tmSegments` in `index.html`): keep steps in the forms "N min easy.", "R rounds: A min hard, B min easy." and "Treadmill: N–M min ..." so the timer keeps working. Timer state is on his phone only.
+
 The 8-week plan, the trip-prep phase after week 8 (two rope days, one board day) and the 7-day taper before the trip are built into `index.html` (`DAYS`, `PREP`, `TAPER`). The start date and trip date are set by Alexei in the app and stored on his phone, not in this repo.
