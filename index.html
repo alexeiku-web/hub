@@ -60,7 +60,8 @@ p{margin:0}
 .mantra{margin:0;padding:12px 14px;border-left:4px solid var(--mark);background:var(--surface);border-radius:0 12px 12px 0;display:flex;flex-direction:column;gap:4px}
 .mantra p{font-family:var(--display);font-weight:600;font-size:20px;line-height:1.25;text-wrap:balance}
 .mantra.small p{font-size:15px;font-weight:500;line-height:1.35}
-.mantra footer{font-size:13px;color:var(--muted)}
+.mantra footer{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.mantra footer .link{font-size:13px;margin-left:auto}
 .mathq{font-family:var(--display);font-weight:600;font-size:20px;line-height:1.3;text-wrap:balance}
 .small{font-size:13px;color:var(--muted)}
 .wx{display:block;font-size:15px;font-weight:500;color:var(--ink);text-decoration:none;margin-top:4px}
@@ -223,7 +224,7 @@ var today = testDate ? parseIso(testDate) : new Date();
 var todayKey = iso(today), todayIdx = (today.getDay()+6)%7, thisMonday = mondayOf(today);
 var D = null;                       // data.json
 var LS = "hub-v1";
-var S = { start:null, ticks:{}, my:[], myList:[], gone:{}, daily:[], trip:null, since:null, math:null };
+var S = { start:null, ticks:{}, my:[], myList:[], gone:{}, daily:[], trip:null, since:null, math:null, mantra:null };
 var UI = { msg:"", mathAns:false, form:null, confirmDel:null, openNote:{}, cmeUndo:false, dataErr:false };
 (function(){ try{ var s = JSON.parse(localStorage.getItem(LS)||"null"); if(s){ for(var k in S){ if(s[k]!=null){ S[k]=s[k]; } } } }catch(e){} })();
 S.daily = (S.daily||[]).filter(function(d){ return d.date>=todayKey || !S.ticks["t:"+d.id]; });
@@ -421,8 +422,11 @@ function mantraOfDay(){
   var ms = (D.mantras||[]).filter(function(m){ return m && m.text; });
   if(!ms.length){ return null; }
   var dayNo = Math.round(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())/86400000);
-  var m = ms[dayNo % ms.length];
-  return el("blockquote",{class:"mantra" + (m.small ? " small" : "")},[ el("p",{text:m.text}), m.by ? el("footer",{text:m.by}) : null ]);
+  /* "Another" steps to the next one for today only (kept on the device); tomorrow the daily order resumes. */
+  var skip = (S.mantra && S.mantra.date===todayKey && typeof S.mantra.skip==="number") ? S.mantra.skip : 0;
+  var m = ms[(dayNo + skip) % ms.length];
+  var more = ms.length>1 ? el("button",{type:"button",class:"link",id:"mantra-next",text:"Another",onclick:function(){ S.mantra = {date:todayKey, skip:skip+1}; save(); render(); }}) : null;
+  return el("blockquote",{class:"mantra" + (m.small ? " small" : "")},[ el("p",{text:m.text}), el("footer",{},[ el("span",{text:m.by||""}), more ]) ]);
 }
 /* Henry's math problem: moves on one each day, or when "Next problem" is tapped. The place is kept on the device. */
 function mathCard(){

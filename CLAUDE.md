@@ -15,7 +15,7 @@ Alexei's personal dashboard, served by GitHub Pages from the default branch root
 
 ## data.json shape
 - `workoutTrip`: `{date:"YYYY-MM-DD",name}` the trip the workout builds toward. The subtitle beside the date on the front page and on the workout page counts down to it ("9 weeks until Red Rock Canyon", days in the last two weeks, nothing once it has passed). A trip date saved in the app on his phone takes precedence over `date`.
-- `mantras`: `{id,text,by?,small?}` daily mantras or quotes (`small:true` shows the text smaller). The front page shows one under the title and moves to the next each day, in order, looping. Add new ones to the end.
+- `mantras`: `{id,text,by?,small?}` daily mantras or quotes (`small:true` shows the text smaller). The front page shows one under the title and moves to the next each day, in order, looping. An "Another" link on it steps to the next one for that day only (kept on his phone); the next day the daily order resumes. Add new ones to the end.
 - `math`: `{id,q,a?}` Henry's math problem of the day, shown as the last card on the front page. Advanced 4th grade level, one or two short lines each (he copies them onto a small dry erase board), `a` is the answer behind a "Show answer" link. The app moves on one problem each day and on "Next problem", looping; the place is kept on his phone. Add new ones to the end.
 - `notices`: `{id,byDay:{"<0-6, Sunday is 0>":"text"},href?}` (or `days:[0-6]` with one `text`) one small muted line under the weather on the front page, shown only on those weekdays; keep each to a single short line (for example the open gym reminder linking to the CYO card).
 - `habits`: `{id,label,days:[0-6, Sunday is 0],period:"day"|"week",hideWhenDone}`
