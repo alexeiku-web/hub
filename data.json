@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06",
+  "updated": "2026-12-08",
   "workoutGoal": "Eight weeks toward Red Rock Canyon in February",
   "mantras": [
     {
@@ -388,64 +388,82 @@
       "id": "cyo",
       "name": "CYO basketball",
       "urgency": 2,
-      "status": "Coaching quick sheet. Goal: game-like drills that build quick decisions and awareness. Defense with your body, offensive spacing, simple reads (drive and kick, backdoor cuts, screens, moving the ball), plus cardio. Practice 1 runs 60 minutes; tap a drill under Reference for setup and tips.",
+      "status": "Week 2 practice: rebounding, running the floor under control, and triple threat. Tap a drill under Reference for setup and cues.",
       "feature": {
-        "title": "Practice 1 run order (60 min)",
+        "title": "Week 2 run order",
         "items": [
           {
-            "value": "5",
-            "label": "1. Nose to nose + knee touch",
-            "sub": "Pairs, no balls. Stay in front."
+            "value": "1",
+            "label": "Warm-up: 1 on 1 box out",
+            "sub": "Ball on the floor. Keep offense off it for a 3 count."
           },
           {
-            "value": "10",
-            "label": "2. DeMatha finishing",
-            "sub": "Elbow lines, coach tosses. Finish through contact."
+            "value": "2",
+            "label": "3-man rebounding, power up",
+            "sub": "Coach shoots. Rebounder goes back up against two."
           },
           {
-            "value": "10",
-            "label": "3. 3 v 2 passing",
-            "sub": "Triangle. Face up, fake, pass. 5 lanes."
+            "value": "3",
+            "label": "Full-court passing layups",
+            "sub": "Half speed first. Run fast, stay under control."
           },
           {
-            "value": "10",
-            "label": "4. 3 person, 2 ball shooting",
-            "sub": "2 stations. Hard chest pass, follow your shot."
-          },
-          {
-            "value": "15",
-            "label": "5. 4 v 4, two dribbles",
-            "sub": "Triple threat first. Backdoor and replace."
-          },
-          {
-            "value": "10",
-            "label": "6. Half-court chase layups",
-            "sub": "Defender 10 ft back, then 5. Left and right."
+            "value": "4",
+            "label": "Triple threat and rip through",
+            "sub": "Spin out, jump stop at the line, rip low, go to the rim."
           }
         ],
-        "note": "Big numbers are minutes. Intro first: practice schedule, coaches, no dribbling while a coach talks, balls up means stop and listen."
+        "note": "Big numbers are the drill order."
       },
       "next": [
         {
-          "id": "cyo-n1",
-          "text": "After practice 1: players try on jerseys for fit; write down sizes"
-        },
-        {
-          "id": "cyo-n2",
-          "text": "After practice 1: write down each family's answer about Friday pickup before the tournament"
-        }
-      ],
-      "think": [
-        {
-          "by": "claude",
-          "text": "Keep explanations under 30 seconds and teach inside the drill, so the hour stays game speed and the cardio comes from the drills themselves."
-        },
-        {
-          "by": "claude",
-          "text": "If a drill bogs down, make it easier (drop a defender, widen the gap) before moving on."
+          "id": "cyo-n3",
+          "text": "Email the team the Damian Lillard triple threat video"
         }
       ],
       "refs": [
+        {
+          "title": "1. Warm-up: 1 on 1 box out",
+          "body": [
+            "Pairs. Ball on the ground between them.",
+            "Defender boxes out and keeps the offensive player away from the ball for a 3 count.",
+            "Cues: find the body first, sit low, wide base, arms out, move your feet.",
+            "Video is under Videos on this card."
+          ]
+        },
+        {
+          "title": "2. 3-man rebounding, power up",
+          "body": [
+            "Three players under the basket. Coach shoots.",
+            "All three fight for position and the rebound.",
+            "Whoever gets it powers straight back up; the other two defend.",
+            "No dribbling, except one bounce to adjust.",
+            "Cues: box out first, two hands on the ball, chin it, go up strong. Think basket and the foul.",
+            "Defense: stay straight up in the paint, contest the shot.",
+            "No video for this one."
+          ]
+        },
+        {
+          "title": "3. Full-court layups with passing",
+          "body": [
+            "Start at half speed: outside, inside, shoot. Then full speed.",
+            "Small team: two passers per side, or coaches as fixed passers.",
+            "Goal: run fast but stay under control, and work in outlet passes.",
+            "Cues: pass ahead, no extra dribbles, eyes up, finish off the backboard.",
+            "Swap in: 3-man weave works the same things.",
+            "Video: \"Finishing Drill: Full Court Passing Layups | Warm-up Basketball Drills\"."
+          ]
+        },
+        {
+          "title": "4. Triple threat and rip through",
+          "body": [
+            "Point: catch and face up in triple threat instead of dribbling right away.",
+            "Spin the ball out in front, jump stop at the foul line.",
+            "Rip through below the knees, then get to the rim.",
+            "Cues: ball low and strong, jab step to move the defender, then go.",
+            "Videos: \"Proper rip through - How to teach for players of all ages\" and \"Tips, Skills, and Drills: Triple Threat\" (young Damian Lillard on why he holds the ball low, triple threat and jab steps)."
+          ]
+        },
         {
           "title": "Open gym times: Southwest Community Center",
           "body": [
@@ -456,93 +474,16 @@
             "Saturday (open basketball play): 12 to 2 p.m. and 4 to 5 p.m.",
             "Times can change around holidays and events, so check the center's schedule before heading over."
           ]
-        },
+        }
+      ],
+      "links": [
         {
-          "title": "Intro (1 to 2 min)",
-          "body": [
-            "Practice schedule and who the coaches are.",
-            "No dribbling while a coach is talking.",
-            "Balls up means stop and listen.",
-            "Then straight into the warm-up."
-          ]
-        },
-        {
-          "title": "1. Warm-up: nose to nose, then knee touch (5 min)",
-          "body": [
-            "Pairs, no basketballs.",
-            "Nose to nose: one player moves, the partner keeps their nose lined up with the mover's nose. Go for a count of 15, pause, switch.",
-            "Knee touch: both in a defensive stance, try to tap the outside of either knee of the partner while dodging. First to 3 touches, then switch partners.",
-            "Tips: low stance, slide the feet without crossing them, hands active, stay close.",
-            "Teaches: staying locked in and in front; being comfortable moving side to side up close."
-          ]
-        },
-        {
-          "title": "2. DeMatha finishing (10 min)",
-          "body": [
-            "Two lines, one at each elbow. Coach on the free throw line with the ball.",
-            "Coach tosses left or right. Whoever gets it attacks; the other player defends.",
-            "Vary the toss: side, height, speed, a bounce.",
-            "Tips: go right away, no extra dribbles. Quick layup, or power stop on two feet and finish strong through contact. Eyes on the backboard target.",
-            "Defender: contest with the body and stay straight up, no reaching.",
-            "Teaches: quick reactions and game-like finishing."
-          ]
-        },
-        {
-          "title": "3. 3 v 2 passing (one station, 10 min)",
-          "body": [
-            "Triangle: one player at the free throw line, one on each low block. Two defenders in the key playing the passing lanes.",
-            "Catch, get strong, face the defender, fake, then pass.",
-            "Five passing lanes: past each ear (haircut), past each hip, and over the top of the head.",
-            "Swap defenders into offense about every 30 seconds.",
-            "Too hard? Use one defender, or none and just drill fake one way, pass the other.",
-            "Tips: fake a pass to make a pass, step through to pass, no lob passes across the key."
-          ]
-        },
-        {
-          "title": "4. 3 person, 2 ball shooting (two stations, 10 min)",
-          "body": [
-            "One shooter at an elbow. Two players under the hoop, each with a ball.",
-            "Under-hoop player 1 passes to the elbow, then runs to the opposite elbow.",
-            "The shooter shoots, follows the shot and gets their own rebound.",
-            "Under-hoop player 2 passes to the player arriving at the other elbow, then runs to an elbow. The cycle continues.",
-            "Rules: always pass to the same player; always follow your own shot.",
-            "Tips: hard chest passes only, no bounce passes (the ball gets there faster). Hands ready and feet set before the catch. Keep moving.",
-            "Teaches: passing, moving without the ball, shooting and following the shot."
-          ]
-        },
-        {
-          "title": "5. 4 v 4, two dribble limit (half court, 15 min)",
-          "body": [
-            "Four players spaced around the three point line. Can run 4 on 3 with one player open, or 3 on 3.",
-            "On every catch, face up in triple threat first. Dribbling without facing up is a turnover.",
-            "Two dribbles maximum, then pull up and pass or shoot.",
-            "Look for the backdoor cut to the hoop; the next player on the wing fills the empty spot to keep the spacing.",
-            "Coach stops play briefly to teach: spacing, when to cut and when to pop out for a pass, finishing strong.",
-            "Tips: if the defender overplays, cut backdoor. If the cut is not open, clear out and fill a spot. After a drive, kick to the open player. Pass and move, no standing."
-          ]
-        },
-        {
-          "title": "6. Half-court chase layups (10 min)",
-          "body": [
-            "Ball handler starts at half court and attacks the hoop with a defender chasing from behind.",
-            "Start the defender about 10 feet back. Once players are scoring, narrow the gap to 5 feet.",
-            "Run both sides: right-hand and left-hand layups.",
-            "Tips: push the ball out in front, eyes up, do not slow down at the hoop. Outside hand, inside foot, finish high off the backboard.",
-            "Defender: sprint to catch up and contest without fouling."
-          ]
-        },
-        {
-          "title": "After practice",
-          "body": [
-            "Players try on jerseys for fit.",
-            "Write down each family's answer about Friday pickup before the tournament."
-          ]
-        },
-        {
-          "title": "Source videos",
-          "body": [
-            "All practice 1 drills come from the video \"5 Best Basketball Drills For 10-12 Year Olds | Fun Basketball Drills For Kids\".",
-            "More basic drills: \"10 Best Basketball Drills For Beginners Ages 5-9 | Fun Basketball Drills\"."
+          "title": "Videos",
+          "items": [
+            {
+              "title": "Warm-up: 1 on 1 rebounding, ball on the ground",
+              "url": "https://www.youtube.com/shorts/DfhCdUIoG-s"
+            }
           ]
         }
       ]
