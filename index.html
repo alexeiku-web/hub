@@ -236,6 +236,17 @@ function weekInfo(){
   return {n: Math.round((thisMonday - mondayOf(parseIso(S.start)))/(7*864e5)) + 1, set:true};
 }
 function daysToTrip(){ return S.trip ? Math.round((parseIso(S.trip) - parseIso(todayKey))/864e5) : null; }
+/* Subtitle: live countdown to the trip (trip date saved on the phone wins, else data.json workoutTrip.date). */
+function goalText(){
+  var t = D.workoutTrip || {}, when = S.trip || t.date, name = t.name || "the trip";
+  if(!when){ return D.workoutGoal || ""; }
+  var n = Math.round((parseIso(when) - parseIso(todayKey))/864e5);
+  if(n < 0){ return ""; }
+  if(n === 0){ return name + " trip starts today"; }
+  if(n < 14){ return n + (n===1?" day":" days") + " until " + name; }
+  var w = Math.round(n/7);
+  return w + " weeks until " + name;
+}
 function clampWeek(){ return Math.min(8, Math.max(1, weekInfo().n)); }
 function blockFor(w){ return BLOCKS[Math.floor((w-1)/2)]; }
 function boardRows(dayBoard, w){ var b = blockFor(w); return b.both ? b.both(w) : b[dayBoard]; }
@@ -498,7 +509,7 @@ function noticeLines(){
   return out;
 }
 function viewHome(){
-  var out = [ el("header",null,[ el("h1",{text:"ALEXEI KU\u2019S HUB"}), el("p",{class:"sub",text:fmtDate(today) + (D.workoutGoal ? " · " + D.workoutGoal : "")}), wxLine() ].concat(noticeLines())) ];
+  var out = [ el("header",null,[ el("h1",{text:"ALEXEI KU\u2019S HUB"}), el("p",{class:"sub",text:fmtDate(today) + (goalText() ? " · " + goalText() : "")}), wxLine() ].concat(noticeLines())) ];
   var mq = mantraOfDay(); if(mq){ out.push(mq); }
   var sb = sinceBlurb(); if(sb){ out.push(sb); }
   if(UI.saveErr){ out.push(el("p",{class:"warn",text:"This browser is blocking on-device storage, so ticks won't be kept. Private browsing does this."})); }
@@ -557,7 +568,7 @@ function viewProject(id){
 
 /* ================= Workout page ================= */
 function viewWorkout(){
-  var out = [ backLink(), el("header",null,[ el("h1",{text:"Workout plan"}), el("p",{class:"sub",text:D.workoutGoal||""}) ]) ];
+  var out = [ backLink(), el("header",null,[ el("h1",{text:"Workout plan"}), el("p",{class:"sub",text:goalText()}) ]) ];
   var rows = DAYS.map(function(d){
     function cell(push){ var t = (push?d.push:d.base).slice(); if(d.board){ t.unshift(push ? (d.board==="first"?"Max-hang board session.":"Repeater board session.") : "Board session."); } if(d.circuit){ t.push(CIRCUITS[d.circuit].name + ", " + (push?3:2) + " rounds."); } return t.join(" "); }
     return el("tr",null,[ el("td",null,[el("strong",{text:d.k})]), el("td",null,[el("strong",{text:d.title})]), el("td",{text:cell(false)}), el("td",{text:cell(true)}) ]);
