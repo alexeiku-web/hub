@@ -47,6 +47,16 @@ h2{font-family:var(--display);font-weight:700;font-size:22px;line-height:1.1;mar
 h3{font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:0}
 p{margin:0}
 .sub{color:var(--muted);font-size:14px}
+.since{display:flex;align-items:center;gap:16px}
+.ring{width:84px;height:84px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--line) 0)}
+.ring.hit{background:var(--mark)}
+.ring>div{width:68px;height:68px;border-radius:50%;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:3px}
+.ring b{font-family:var(--display);font-size:28px;font-weight:700}
+.ring span{font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.pips{display:flex;flex-wrap:wrap;gap:6px}
+.pips span{font-size:12px;font-weight:600;min-width:34px;text-align:center;padding:4px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.pips span.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pips span.nx{border-color:var(--accent);color:var(--accent)}
 .mantra{margin:0;padding:12px 14px;border-left:4px solid var(--mark);background:var(--surface);border-radius:0 12px 12px 0;display:flex;flex-direction:column;gap:4px}
 .mantra p{font-family:var(--display);font-weight:600;font-size:20px;line-height:1.25;text-wrap:balance}
 .mantra.small p{font-size:15px;font-weight:500;line-height:1.35}
@@ -423,11 +433,15 @@ function mathCard(){
   ]);
 }
 function sinceBlurb(){
-  var c = S.since; if(!c || !c.date || !(c.stages||[]).length){ return null; }
+  var c = S.since; if(!c || !c.date){ return null; }
   var d0 = parseIso(c.date), n = Math.round((Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - Date.UTC(d0.getFullYear(), d0.getMonth(), d0.getDate()))/864e5); if(!(n>=0)){ return null; }
-  var st = null; c.stages.slice().sort(function(a,b){ return a.from-b.from; }).forEach(function(x){ if(n>=x.from){ st = x; } });
-  if(!st){ return null; }
-  return el("section",{class:"card","aria-label":"Daily reminder"},[ el("h3",{text:(n===0 ? "Today" : n + (n===1 ? " day " : " days ") + c.label) + (st.title ? " \u00b7 " + st.title : "")}), el("p",{text:st.text}) ]);
+  var ms = [7,14,30,60,90,180,365]; for(var y=2; ms[ms.length-1]<=n; y++){ ms.push(365*y); }
+  var ni = 0; while(ms[ni]<=n){ ni++; }
+  var next = ms[ni], hit = ni>0 && ms[ni-1]===n, pct = hit ? 100 : Math.round(n/next*100);
+  var from = Math.max(0, Math.min(ni-2, ms.length-5)), shown = ms.slice(from, from+5);
+  var ring = el("div",{class:"ring"+(hit?" hit":""),style:"--p:"+pct},[ el("div",null,[ el("b",{text:String(n)}), el("span",{text:n===1?"day":"days"}) ]) ]);
+  var pips = el("div",{class:"pips"}, shown.map(function(m){ return el("span",{class:m<=n?"on":(m===next?"nx":""),text:(m%365===0 ? (m/365)+"y" : String(m))}); }));
+  return el("section",{class:"card","aria-label":n+" days, next milestone "+next},[ el("div",{class:"since"},[ ring, pips ]) ]);
 }
 /* ================= Weather (Portland, from Open-Meteo, cached on the device) ================= */
 var WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=45.52&longitude=-122.68&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&timezone=America%2FLos_Angeles&forecast_days=6";
