@@ -1,6 +1,9 @@
 {
   "updated": "2026-12-11",
-  "workoutTrip": { "date": "2027-02-12", "name": "Red Rock Canyon" },
+  "workoutTrip": {
+    "date": "2027-02-12",
+    "name": "Red Rock Canyon"
+  },
   "mantras": [
     {
       "id": "m-oliver-attention",
@@ -820,6 +823,28 @@
             "Will the vendor provide a BI/BA dashboard to provide post-market surveillance?",
             "How much of the validation is placed on the customer?"
           ]
+        },
+        {
+          "title": "ECLAIR guidelines: what to ask an AI vendor",
+          "body": [
+            "What it is: ECLAIR stands for Evaluating Commercial AI Solutions in Radiology. A 2021 European Radiology paper by Omoumi and colleagues (radiologists, data scientists and industry authors) that gives buyers a structured set of questions to put to a vendor before purchasing an AI product.",
+            "How it is organized: five areas (relevance, performance and validation, usability and integration, regulatory and legal, financial and support), a long checklist under each, and a top-ten list of questions for a first conversation. The ten are below, in my own words.",
+            "1. Relevance: What problem does it solve, and who is it for? Ask for the intended use: conditions covered, intended users, its role (triage, second reader, quality check, measurement), and the stated indications, contraindications and warnings.",
+            "2. Relevance: What are the benefits and risks, and for whom? Patients, radiologists and referrers, the institution. Risks include missed or wrong diagnoses, liability, workflow disruption and the effect on trainees.",
+            "3. Validation: Has it been rigorously and independently validated? Ask how training and test data were separated, whether the test set resembles your patients and scanners, whether results were compared with expert readers, and whether anyone outside the company has tested it.",
+            "4. Integration: How does it fit the workflow, and is it interoperable? Automatic or manual launch, turnaround time, where results appear in PACS and the report, user roles and logins, and what can be exported.",
+            "5. Infrastructure: What does IT need to provide? On-site or cloud, hardware such as GPUs, network load and security.",
+            "6. Regulatory: Is it cleared as a medical device where you practice (FDA in the US), in which risk class and for which use? Does it meet data protection rules (HIPAA), and what does the contract say about your data?",
+            "7. Money: What is the licensing model and the return on investment? One-time fee, subscription or pay per use, total cost including integration, how it scales, and whether a trial is offered.",
+            "8. Maintenance: How is the product kept running? Updates, downtime procedures, repair times and uptime guarantees.",
+            "9. Training: How are users trained and supported afterward? What is included, what costs extra, and how fast support responds.",
+            "10. Errors: What happens when it malfunctions or gives wrong results? How to report problems, the vendor's commitment to fix them, adverse event reporting and post-market monitoring.",
+            "Source: Omoumi P, et al. To buy or not to buy: evaluating commercial AI solutions in radiology (the ECLAIR guidelines). Eur Radiol. 2021;31(6):3786-3796. The full paper has the complete checklist; link below."
+          ]
+        },
+        {
+          "title": "ECLAIR guidelines: the full paper (open access)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8128726"
         }
       ]
     },
