@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-09",
+  "updated": "2026-12-11",
   "workoutTrip": { "date": "2027-02-12", "name": "Red Rock Canyon" },
   "mantras": [
     {
@@ -808,6 +808,18 @@
         {
           "title": "Imaging informatics and AI as a career direction (report)",
           "url": "https://claude.ai/artifact/Vg59QNq94cX13QrrZy2UUQ"
+        },
+        {
+          "title": "AI product ready for practice? The vendor's obligation to the success of the implementation",
+          "body": [
+            "Implementation involves more than plugging in and walking away.",
+            "Will the vendor help identify and train clinical champions?",
+            "Will they be able to demonstrate augmented practice efficiencies?",
+            "Will the vendor respond to individual radiologists' concerns with results or UI?",
+            "Will the vendor monitor utilization closely and develop mitigation plans in cooperation with the customer if necessary?",
+            "Will the vendor provide a BI/BA dashboard to provide post-market surveillance?",
+            "How much of the validation is placed on the customer?"
+          ]
         }
       ]
     },
