@@ -178,17 +178,28 @@ var DAYS = [
   {k:"Fri", name:"Friday", title:"Long easy cardio + FitOn stretch", order:["steps"],
    base:["40 min easy: incline treadmill walk, outdoor walk or hike.","FitOn stretch or yoga, 10–15 min."],
    push:["50–60 min easy: incline treadmill walk, outdoor walk or hike.","FitOn stretch or yoga, 10–15 min."]},
-  {k:"Sat", name:"Saturday", title:"Gym climbing + FitOn stretch", order:["steps"],
-   base:["Climb 45–60 min of easy volume: lots of climbs well within your limit. Stop before you fall off tired.","FitOn stretch, 10 min: forearms, shoulders, hips."],
-   push:["Climb 60–90 min. Warm up on easy climbs, then 4–6 harder attempts with 3 min rests, then easy laps to finish.","FitOn stretch, 10 min: forearms, shoulders, hips."]},
+  {k:"Sat", name:"Saturday", title:"Beastmaker endurance + Strength C", order:["board","circuit","steps"], board:"third", circuit:"C",
+   base:["FitOn stretch, 10 min: forearms, shoulders, hips."], push:["FitOn stretch, 10 min: forearms, shoulders, hips."]},
   {k:"Sun", name:"Sunday", title:"Rest + FitOn mobility", order:["steps"],
    base:["FitOn yoga or full-body stretch class, 20–30 min. Nothing else."],
    push:["FitOn yoga or full-body stretch class, 20–30 min. Keep this day easy even when you feel good."]}
 ];
+/* Saturday at the gym: comes back GYM_FROM days before the trip, easy for the first two weeks, then harder. */
+var GYM_FROM = 45, GYM_HARD_FROM = 31;
+var GYM_SAT = {k:"Sat", name:"Saturday", title:"Gym climbing + FitOn stretch", order:["steps"],
+  easy:["Climb 45–60 min of easy volume: lots of climbs well within your limit. Stop before you fall off tired.","First sessions back on the wall: fingers are ahead of skin and footwork, so keep it easy and move well.","FitOn stretch, 10 min: forearms, shoulders, hips."],
+  hard:["Climb 60–90 min. Warm up on easy climbs, then 4–6 harder attempts with 3 min rests, then easy laps to finish.","FitOn stretch, 10 min: forearms, shoulders, hips."]};
 var CIRCUITS = {
   A:{name:"Strength A", items:["Dumbbell bench or floor press, 8–10","Push-ups, stop 2 short of failure","Bodyweight squats, 12–15","Dumbbell overhead press, 8–10","Plank, 30–45 s"]},
-  B:{name:"Strength B", items:["Dumbbell press (incline if you have a bench), 8–10","Reverse lunges, 8 per leg","Glute bridges, 12–15","Dead bugs, 8 per side","Prone Y-T-W raises, 6 of each"]}
+  B:{name:"Strength B", items:["Dumbbell press (incline if you have a bench), 8–10","Reverse lunges, 8 per leg","Glute bridges, 12–15","Dead bugs, 8 per side","Prone Y-T-W raises, 6 of each"]},
+  C:{name:"Strength C", items:["Pull-ups, 3–6 clean reps, or 5 slow lowers from the top","Dumbbell bent-over rows, 8–10 per arm","Hanging knee raises from the jugs, 8–12","High step-ups onto a sturdy chair, 8 per leg","Reverse wrist curls with a light dumbbell, 12–15"]}
 };
+/* Saturday board session while the gym is out: easy, longer hangs on the big holds. Never to failure. */
+function satBoard(w){
+  if(w<=2){ return [["J", (w<=1 ? "5 × 15 s with feet on a chair" : "5 × 15 s at bodyweight") + ", 1 min rest."],["D4","4 × 10 s" + (w<=1 ? " with feet on a chair." : " at bodyweight.")],["J","3 × 5 scapular pulls."]]; }
+  if(w<=4){ return [["J","3 × 20–30 s dead hang, 2 min rest."],["D4","3 repeater sets, easy effort."],["S20","2 repeater sets, easy effort."]]; }
+  return [["J","2 × 30 s dead hang, 2 min rest."],["D4","4 repeater sets" + (w>=7 ? ", last two on three fingers if they feel easy." : ".")],["S20","3 repeater sets."],["S35","3 × 10 s."]];
+}
 var HOLD_NAMES = {J:"Jug",S35:"35° sloper",S20:"20° sloper",D4:"Deep 4-finger pocket",D3:"Deep 3-finger pocket",D2:"Deep 2-finger pocket",VD4:"Very deep 4-finger pocket",M4:"Medium 4-finger pocket",M3:"Medium 3-finger pocket",M2:"Medium 2-finger pocket",S4:"Small 4-finger pocket (10 mm)"};
 var BLOCKS = [
   {weeks:"Weeks 1–2", name:"Fast reload", on:["J","D4","S20"],
@@ -226,7 +237,7 @@ var TAPER = {
   1:{title:"Rest and pack", steps:["Rest. Pack, and trim and file your nails and any rough skin."]}
 };
 var BOARD_RULES = ["Open-hand or half-crimp only. Never full crimp on the board.","Shoulders engaged, elbows slightly bent. No dead sag.","End each hang with 2–3 seconds in reserve.","Sharp pain in a finger or palm: stop for the day.","Repeater set: 7 s on, 3 s off, six times. Rest 3 min between sets; 1 min between single hangs.","Warm up first: arm circles, wrist rolls, then 2–3 easy hangs on the jugs with feet on a chair."];
-var PLAN_RULES = ["Fingers come first. If a finger or palm feels sharp or tweaky, drop Thursday's board session before anything else.","Missed a day? Skip it and carry on. Don't stack two sessions to catch up.","Easy days stay easy. Monday and Friday cardio should feel almost too gentle.","FitOn: use the Stretching and Yoga categories and choose classes by length and body area.","Circuits: do the moves in order, rest 60–90 s between moves, then repeat the round. Pick a dumbbell you could press about 12 times."];
+var PLAN_RULES = ["Fingers come first. If a finger or palm feels sharp or tweaky, drop Saturday's board session first, then Thursday's.","Missed a day? Skip it and carry on. Don't stack two sessions to catch up.","Easy days stay easy. Monday and Friday cardio should feel almost too gentle.","FitOn: use the Stretching and Yoga categories and choose classes by length and body area.","Circuits: do the moves in order, rest 60–90 s between moves, then repeat the round. Pick a dumbbell you could press about 12 times."];
 
 /* ================= Helpers ================= */
 function el(tag, attrs, kids){
@@ -276,7 +287,12 @@ function goalText(){
 }
 function clampWeek(){ return Math.min(8, Math.max(1, weekInfo().n)); }
 function blockFor(w){ return BLOCKS[Math.floor((w-1)/2)]; }
-function boardRows(dayBoard, w){ var b = blockFor(w); return b.both ? b.both(w) : b[dayBoard]; }
+function boardRows(dayBoard, w){ if(dayBoard==="third"){ return satBoard(w); } var b = blockFor(w); return b.both ? b.both(w) : b[dayBoard]; }
+/* Gym climbing is on from GYM_FROM days before the trip (trip date on the phone wins, else data.json). No date at all: on. */
+function tripLeft(){ var when = S.trip || (D && D.workoutTrip && D.workoutTrip.date); return when ? Math.round((parseIso(when) - parseIso(todayKey))/864e5) : null; }
+function gymOn(){ var n = tripLeft(); return n===null || n<=GYM_FROM; }
+function gymStart(){ var when = S.trip || (D && D.workoutTrip && D.workoutTrip.date); return when ? addDays(parseIso(when), -GYM_FROM) : null; }
+function fmtShort(d){ return d.toLocaleDateString(undefined,{month:"short",day:"numeric"}); }
 
 /* ================= Shared pieces ================= */
 function check(key, textNode, opts){
@@ -448,9 +464,12 @@ function workoutTile(){
   if(left!==null && left>=1 && left<=7){
     day = {title:TAPER[left].title, order:["steps"], steps:TAPER[left].steps};
     head = "Taper · " + left + (left===1?" day":" days") + " to the trip · no hangboarding";
-  } else if(wi.set && wi.n>8){
+  } else if(wi.set && wi.n>8 && gymOn()){
     day = PREP[todayIdx]; prep = true;
     head = "Trip prep · two rope days a week";
+  } else {
+    if(wi.set && wi.n>8){ head = "Week 8 schedule · gym climbing from " + fmtShort(gymStart()); }
+    if(todayIdx===5 && gymOn()){ var tl = tripLeft(); day = {title:GYM_SAT.title, order:GYM_SAT.order, steps:(tl!==null && tl>GYM_HARD_FROM) ? GYM_SAT.easy : GYM_SAT.hard}; }
   }
   kids.push(el("div",{class:"row spread"},[ el("div",null,[ el("h3",{text:"Today's workout · " + head}), el("h2",{text:day.title}) ]),
     !wi.set ? el("button",{class:"btn",id:"start-week",type:"button",text:"Start this week",onclick:function(){ S.start = iso(thisMonday); save(); render(); }}) : null ]));
@@ -462,10 +481,10 @@ function workoutTile(){
       var tmBox = treadmillTimer(day, stepList, w); if(tmBox){ kids.push(tmBox); } }
     if(part==="board"){
       var b = blockFor(w), rows = day.rows || boardRows(day.board, w);
-      var label = day.rows ? "Max-hang session" : b.both ? "Board session" : (day.board==="first" ? "Max-hang session" : "Repeater session");
+      var label = day.rows ? "Max-hang session" : day.board==="third" ? "Endurance hangs" : b.both ? "Board session" : (day.board==="first" ? "Max-hang session" : "Repeater session");
       kids.push(el("h3",{text:label + " · " + (day.rows ? "trip prep" : b.weeks)}));
       kids.push(boardSvg(rows.map(function(r){return r[0];}), false));
-      kids.push(el("p",{class:"small",text:"Warm up first. Open-hand or half-crimp only. Repeater set: 7 s on, 3 s off, six times; 3 min between sets."}));
+      kids.push(el("p",{class:"small",text:"Warm up first. Open-hand or half-crimp only. Repeater set: 7 s on, 3 s off, six times; 3 min between sets." + (day.board==="third" ? " Today is the easy board day: finish every hang with plenty in reserve." : "")}));
       kids.push(el("div",{class:"checks"}, rows.map(function(r){ return add(holdText(r)); })));
     }
     if(part==="circuit"){
@@ -737,12 +756,12 @@ function viewProject(id){
 function viewWorkout(){
   var out = [ backLink(), el("header",null,[ el("h1",{text:"Workout plan"}), el("p",{class:"sub",text:goalText()}) ]) ];
   var rows = DAYS.map(function(d){
-    function cell(push){ var t = (push?d.push:d.base).slice(); if(d.board){ t.unshift(push ? (d.board==="first"?"Max-hang board session.":"Repeater board session.") : "Board session."); } if(d.circuit){ t.push(CIRCUITS[d.circuit].name + ", " + (push?3:2) + " rounds."); } return t.join(" "); }
+    function cell(push){ var t = (push?d.push:d.base).slice(); if(d.board){ t.unshift(d.board==="third" ? "Easy endurance hangs on the board." : push ? (d.board==="first"?"Max-hang board session.":"Repeater board session.") : "Board session."); } if(d.circuit){ t.push(CIRCUITS[d.circuit].name + ", " + (push?3:2) + " rounds."); } return t.join(" "); }
     return el("tr",null,[ el("td",null,[el("strong",{text:d.k})]), el("td",null,[el("strong",{text:d.title})]), el("td",{text:cell(false)}), el("td",{text:cell(true)}) ]);
   });
-  out.push(el("section",{class:"card"},[ el("h2",{text:"The week"}), el("p",{class:"sub",text:"Finger days are Tuesday, Thursday and Saturday, always with a day between them."}),
+  out.push(el("section",{class:"card"},[ el("h2",{text:"The week"}), el("p",{class:"sub",text:"Finger days are Tuesday, Thursday and Saturday, always with a day between them. Saturday is at home on the board until about six weeks before the trip" + (gymStart() ? " (" + fmtShort(gymStart()) + ")" : "") + ", then it becomes gym climbing."}),
     el("div",{class:"scroll"},[ el("table",null,[ el("thead",null,[ el("tr",null,[ el("th",{text:"Day"}), el("th",{text:"Session"}), el("th",{text:"Weeks 1–4"}), el("th",{text:"Weeks 5–8"}) ]) ]), el("tbody",null,rows) ]) ]) ]));
-  out.push(el("section",{class:"card"},[ el("h2",{text:"Strength circuits"}), el("h3",{text:"Strength A · Monday"}), plain(CIRCUITS.A.items), el("h3",{text:"Strength B · Thursday"}), plain(CIRCUITS.B.items) ]));
+  out.push(el("section",{class:"card"},[ el("h2",{text:"Strength circuits"}), el("h3",{text:"Strength A · Monday"}), plain(CIRCUITS.A.items), el("h3",{text:"Strength B · Thursday"}), plain(CIRCUITS.B.items), el("h3",{text:"Strength C · Saturday, until gym climbing starts"}), plain(CIRCUITS.C.items) ]));
   out.push(el("section",{class:"card"},[ el("h2",{text:"Beastmaker hold key"}), boardSvg([], true),
     el("ul",{class:"plain"}, Object.keys(HOLD_NAMES).map(function(c){ return el("li",null,[el("span",{class:"code",text:c}), HOLD_NAMES[c]]); })),
     el("p",{class:"note",text:"The diagram is a simplified schematic and hold positions are approximate. Match holds on your board by type and depth."}), el("h3",{text:"Every board session"}), plain(BOARD_RULES) ]));
@@ -752,10 +771,20 @@ function viewWorkout(){
     function list(rows){ return el("ul",{class:"plain"}, rows.map(function(r){ return el("li",null,holdText(r)); })); }
     if(b.both){ kids.push(el("h3",{text:"Week " + (i*2+1)})); kids.push(list(b.both(i*2+1))); kids.push(el("h3",{text:"Week " + (i*2+2)})); kids.push(list(b.both(i*2+2))); }
     else { kids.push(el("h3",{text:"Tuesday: max hangs"})); kids.push(list(b.first)); kids.push(el("h3",{text:"Thursday: repeaters"})); kids.push(list(b.second)); }
+    var s1 = satBoard(i*2+1), s2 = satBoard(i*2+2);
+    if(JSON.stringify(s1)===JSON.stringify(s2)){ kids.push(el("h3",{text:"Saturday: easy endurance hangs"})); kids.push(list(s1)); }
+    else { kids.push(el("h3",{text:"Saturday, week " + (i*2+1) + ": easy endurance hangs"})); kids.push(list(s1)); kids.push(el("h3",{text:"Saturday, week " + (i*2+2)})); kids.push(list(s2)); }
     out.push(el("section",{class:"card"+(b===cur && S.start ? " pin":"")}, kids));
   });
-  out.push(el("section",{class:"card"+(S.start && weekInfo().n>8 ? " pin":"")},[ el("h3",{text:"After week 8, until the final week"}), el("h2",{text:"Trip prep"}),
-    el("p",{class:"sub",text:"Two rope sessions a week and one board session. Thursday's board session and Strength B make way for climbing."}),
+  var gs = gymStart(), gl = tripLeft(), gymNow = gymOn() && (gl===null || gl>7);
+  out.push(el("section",{class:"card"+(gymNow && !(S.start && weekInfo().n>8) ? " pin":"")},[ el("h3",{text:"From about six weeks before the trip" + (gs ? " · " + fmtShort(gs) : "")}), el("h2",{text:"Gym climbing comes back"}),
+    el("p",{class:"sub",text:"Until then Saturday stays at home: easy endurance hangs, Strength C and a stretch. After that, Saturday's board session and Strength C make way for the gym."}),
+    el("ul",{class:"plain"},[
+      el("li",null,[ el("strong",{text:"First two weeks back: "}), GYM_SAT.easy.join(" ") ]),
+      el("li",null,[ el("strong",{text:"After that: "}), GYM_SAT.hard.join(" ") ]),
+      el("li",null,[ el("strong",{text:"Once the 8 weeks are done: "}), "two rope sessions a week (trip prep, below)." ]) ]) ]));
+  out.push(el("section",{class:"card"+(S.start && weekInfo().n>8 && gymOn() ? " pin":"")},[ el("h3",{text:"After week 8, until the final week"}), el("h2",{text:"Trip prep"}),
+    el("p",{class:"sub",text:"Two rope sessions a week and one board session. Thursday's board session and Strength B make way for climbing. If the 8 weeks end before gym climbing starts, keep repeating week 8 until it does."}),
     el("ul",{class:"plain"}, PREP.map(function(d){ return el("li",null,[ el("strong",{text:d.k + ": " + d.title + ". "}), (d.rows ? "Max hangs at the load you reached, no increases. " : "") + d.steps.join(" ") + (d.circuit ? " Strength " + d.circuit + ", 3 rounds." : "") ]); })) ]));
   out.push(el("section",{class:"card"},[ el("h3",{text:"Final 7 days before the trip"}), el("h2",{text:"Taper"}),
     el("p",{class:"sub",text:"Climb lightly and stop hangboarding, so fingers and skin arrive fresh."}),
