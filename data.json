@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12",
+  "updated": "2026-12-13",
   "workoutTrip": {
     "date": "2027-02-12",
     "name": "Red Rock Canyon"
@@ -1344,6 +1344,21 @@
       "id": "dt-02",
       "date": "2026-12-03",
       "text": "Complete Arbor essay applications"
+    },
+    {
+      "id": "dt-03",
+      "date": "2026-12-13",
+      "text": "For the cat this week: buy a water fountain"
+    },
+    {
+      "id": "dt-04",
+      "date": "2026-12-13",
+      "text": "For the cat this week: buy cat treats"
+    },
+    {
+      "id": "dt-05",
+      "date": "2026-12-13",
+      "text": "For the cat this week: buy a cat comb"
     }
   ],
   "math": [
