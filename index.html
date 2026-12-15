@@ -77,6 +77,9 @@ p{margin:0}
 .tm-pips>i.hard{background:color-mix(in srgb,var(--bad) 35%,var(--line))}
 .tm-pips>i.past{background:var(--muted)} .tm-pips>i.now{background:var(--ink)}
 button.btn.big{font-size:18px;padding:13px 18px;width:100%}
+.tm-tip{font-size:13px;color:var(--muted);margin:0}
+.tm.ready .tm-phase{color:var(--ink)}
+.tm-pips>i.easy.now,.tm-pips>i.hard.now{background:var(--ink)}
 .mathq{font-family:var(--display);font-weight:600;font-size:20px;line-height:1.3;text-wrap:balance}
 .small{font-size:13px;color:var(--muted)}
 .wx{display:block;font-size:15px;font-weight:500;color:var(--ink);text-decoration:none;margin-top:4px}
@@ -261,7 +264,7 @@ var today = testDate ? parseIso(testDate) : new Date();
 var todayKey = iso(today), todayIdx = (today.getDay()+6)%7, thisMonday = mondayOf(today);
 var D = null;                       // data.json
 var LS = "hub-v1";
-var S = { start:null, ticks:{}, my:[], myList:[], gone:{}, daily:[], trip:null, since:null, math:null, mantra:null, tm:null, notes:[] };
+var S = { start:null, ticks:{}, my:[], myList:[], gone:{}, daily:[], trip:null, since:null, math:null, mantra:null, tm:null, bm:null, bmVoice:null, notes:[] };
 var UI = { msg:"", mathAns:false, form:null, confirmDel:null, openNote:{}, cmeUndo:false, dataErr:false, nf:null, nq:"", editNote:null };
 (function(){ try{ var s = JSON.parse(localStorage.getItem(LS)||"null"); if(s){ for(var k in S){ if(s[k]!=null){ S[k]=s[k]; } } } }catch(e){} })();
 S.daily = (S.daily||[]).filter(function(d){ return d.date>=todayKey || !S.ticks["t:"+d.id]; });
@@ -453,6 +456,193 @@ function treadmillTimer(day, steps, w){
 }
 document.addEventListener("visibilitychange", function(){ if(!document.hidden && TM.segs && S.tm && S.tm.date===todayKey && !S.tm.done){ tmTick(); tmRun(); } });
 
+/* ================= Beastmaker timer =================
+   One Start tap runs the whole board session: a 10 s lead-in, then every hang, every rest and every change of hold,
+   back to back. Segments are read from the row text (bmSegments). Clock-based like the treadmill timer; state is S.bm. */
+var BM_READY = 10, BM_REST_SINGLE = 60, BM_REST_MAX = 180, BM_REST_SET = 180, BM_REST_REPS = 90, BM_REST_HOLD = 120, BM_REP_ON = 7, BM_REP_OFF = 3, BM_REP_N = 6;
+function bmSegments(rows){
+  var segs = [], groups = [];
+  function rest(sec, note, gi){ segs.push({kind:"easy",label:"Rest",note:note,sec:sec,g:gi,tip:""}); }
+  rows.forEach(function(r, ri){
+    var code = r[0], hold = HOLD_NAMES[code] || code, text = r[1];
+    var rm = text.match(/(\d+) min rest/), custom = rm ? (+rm[1])*60 : null;
+    text.replace(/\.$/,"").split(/, then /).forEach(function(part){
+      var gi = groups.length, m, i, n, after = BM_REST_HOLD, name = hold, short = part;
+      var start = segs.length;
+      if((m = part.match(/^(\d+) repeater sets?/))){
+        n = +m[1]; after = BM_REST_SET;
+        for(i=1;i<=n;i++){
+          for(var k=1;k<=BM_REP_N;k++){
+            segs.push({kind:"hard",label:"Hang",note:"Set "+i+" of "+n+" · hang "+k+" of "+BM_REP_N,sec:BM_REP_ON,g:gi});
+            if(k<BM_REP_N){ segs.push({kind:"easy",label:"Off",note:"Set "+i+" of "+n+" · shake out",sec:BM_REP_OFF,g:gi}); }
+          }
+          if(i<n){ rest(BM_REST_SET, "Set "+i+" of "+n+" done", gi); }
+        }
+        short = n + " repeater " + (n===1?"set":"sets");
+      } else if((m = part.match(/^(\d+) × (\d+)(?:[–-](\d+))? s\b/))){
+        n = +m[1]; var sec = +(m[3]||m[2]), gap = custom || (code==="M4" ? BM_REST_MAX : BM_REST_SINGLE);
+        if(gap>=BM_REST_MAX){ after = BM_REST_SET; }
+        for(i=1;i<=n;i++){
+          segs.push({kind:"hard",label:"Hang",note:"Hang "+i+" of "+n+(m[3] ? " · "+m[2]+" s is enough" : ""),sec:sec,g:gi});
+          if(i<n){ rest(gap, "Hang "+i+" of "+n+" done", gi); }
+        }
+        short = n + " × " + m[2] + (m[3] ? "–"+m[3] : "") + " s";
+      } else if((m = part.match(/^(\d+) × (\d+)(?:[–-](\d+))? (scapular pulls|pull-ups)/))){
+        n = +m[1]; var reps = m[2] + (m[3] ? "–"+m[3] : ""), top = +(m[3]||m[2]), what = m[4]==="pull-ups" ? "Pull-ups" : "Scap pulls";
+        name = hold + " · " + m[4];
+        for(i=1;i<=n;i++){
+          segs.push({kind:"hard",label:what,note:"Set "+i+" of "+n+" · "+reps+" reps",sec:top<=5 ? 30 : 45,g:gi,reps:true});
+          if(i<n){ rest(BM_REST_REPS, "Set "+i+" of "+n+" done", gi); }
+        }
+        short = n + " × " + reps + " " + m[4];
+      } else {
+        segs.push({kind:"hard",label:"Go",note:part,sec:60,g:gi});
+      }
+      for(i=start;i<segs.length;i++){ segs[i].code = code; segs[i].hold = name; segs[i].tip = text; }
+      groups.push({code:code, hold:name, short:short, row:ri, after:after, from:start, to:segs.length});
+    });
+  });
+  if(!segs.length){ return null; }
+  /* Rests between holds, then the lead-in. Built last so each one can name the hold that follows it. */
+  var out = [], first = groups[0];
+  out.push({kind:"ready",label:"Get ready",note:"First up: " + first.code + " · " + first.hold,sec:BM_READY,g:0,code:first.code,hold:first.hold,tip:"Chalk up and get your hands on the holds."});
+  groups.forEach(function(g, gi){
+    var a = out.length;
+    segs.slice(g.from, g.to).forEach(function(x){ out.push(x); });
+    var nx = groups[gi+1];
+    if(nx){ out.push({kind:"easy",label:"Rest",note:"Move to " + nx.code + " · " + nx.hold,sec:g.after,g:gi,code:nx.code,hold:nx.hold,tip:"",move:true}); }
+    g.from = a; g.to = out.length;
+  });
+  out.groups = groups;
+  return out;
+}
+function bmSummary(segs){ return segs.groups.map(function(g){ return g.code + " " + g.short; }).join(" · "); }
+var BM = { segs:null, keys:null, timer:null, lock:null, lastIdx:-1, lastBeep:null };
+function bmState(){ return S.bm && S.bm.date===todayKey ? S.bm : null; }
+function bmPos(segs){
+  var t = bmState(), e = t ? ((t.pausedAt || Date.now()) - t.startedAt - (t.pausedMs||0))/1000 : 0, acc = 0;
+  for(var i=0;i<segs.length;i++){ if(e < acc + segs[i].sec){ return {i:i, left:acc + segs[i].sec - e, e:e}; } acc += segs[i].sec; }
+  return {i:segs.length, left:0, e:e};
+}
+function bmSay(txt){
+  if(S.bmVoice===false){ return; }
+  try{ var sy = window.speechSynthesis; if(!sy || !window.SpeechSynthesisUtterance){ return; } sy.cancel(); var u = new SpeechSynthesisUtterance(txt.replace(/°/g," degree").replace(/·/g,",")); u.rate = 1.05; sy.speak(u); }catch(e){}
+}
+function bmCue(g, nx){
+  if(!g){ tmBeep(660,.25,0); tmBeep(880,.25,.3); tmBeep(1320,.7,.6); bmSay("Session done. Nice work."); try{ if(navigator.vibrate){ navigator.vibrate([400,150,400]); } }catch(e){} return; }
+  if(g.kind==="hard"){ tmBeep(1175,.45,0); if(g.sec>BM_REP_ON || g.reps){ bmSay(g.reps ? g.label + ", " + g.note.split(" · ")[1] : "Hang"); } }
+  else { tmBeep(520,.35,0); if(g.sec>=30){ bmSay(g.move ? "Rest. Next, " + g.hold : "Rest"); } }
+  try{ if(navigator.vibrate){ navigator.vibrate(g.kind==="hard" ? [250] : [100,80,100]); } }catch(e){}
+}
+function bmAwake(on){
+  try{
+    if(on){ if(navigator.wakeLock && !BM.lock){ navigator.wakeLock.request("screen").then(function(l){ BM.lock = l; l.addEventListener("release",function(){ BM.lock = null; }); }).catch(function(){}); } }
+    else if(BM.lock){ BM.lock.release(); BM.lock = null; }
+  }catch(e){}
+}
+function bmStart(){
+  try{ var AC = window.AudioContext || window.webkitAudioContext; if(AC){ TM.ctx = TM.ctx || new AC(); if(TM.ctx.state==="suspended"){ TM.ctx.resume(); } } }catch(e){}
+  S.bm = {date:todayKey, startedAt:Date.now(), pausedAt:null, pausedMs:0, done:false}; save();
+  BM.lastIdx = 0; BM.lastBeep = null; tmBeep(660,.2,0);
+  if(BM.segs){ bmSay("Get ready. " + BM.segs[0].hold); }
+  bmRun(); render();
+}
+function bmPause(){ var t = bmState(); if(!t){ return; }
+  if(t.pausedAt){ t.pausedMs = (t.pausedMs||0) + (Date.now() - t.pausedAt); t.pausedAt = null; try{ if(TM.ctx && TM.ctx.state==="suspended"){ TM.ctx.resume(); } }catch(e){} }
+  else { t.pausedAt = Date.now(); try{ if(window.speechSynthesis){ window.speechSynthesis.cancel(); } }catch(e){} }
+  save(); bmRun(); render();
+}
+/* Skip: jump to the end of the current segment (done early, or ready before the rest is up). */
+function bmSkip(){ var t = bmState(), segs = BM.segs; if(!t || !segs || t.done){ return; }
+  var p = bmPos(segs); t.startedAt -= Math.round(p.left*1000); save(); bmTick(); }
+function bmReset(){ S.bm = null; save(); try{ if(window.speechSynthesis){ window.speechSynthesis.cancel(); } }catch(e){} bmRun(); render(); }
+function bmVoice(){ S.bmVoice = S.bmVoice===false; save(); if(S.bmVoice===false){ try{ window.speechSynthesis.cancel(); }catch(e){} } render(); }
+function bmRun(){
+  var t = bmState(), live = t && !t.pausedAt && !t.done && BM.segs;
+  if(live && !BM.timer){ BM.timer = setInterval(bmTick, 100); }
+  if(!live && BM.timer){ clearInterval(BM.timer); BM.timer = null; }
+  bmAwake(!!live);
+}
+/* Tick the checkbox of every board row whose hangs are all behind us. */
+function bmTickRows(idx){
+  var segs = BM.segs, keys = BM.keys, changed = false; if(!keys){ return false; }
+  keys.forEach(function(k, ri){
+    var gs = segs.groups.filter(function(g){ return g.row===ri; }); if(!gs.length){ return; }
+    var last = gs[gs.length-1], end = last.to - (segs[last.to-1] && segs[last.to-1].move ? 1 : 0);
+    if(idx>=end && !ticked(k)){ S.ticks[k] = Date.now(); changed = true; }
+  });
+  if(changed){ save(); }
+  return changed;
+}
+function bmTick(){
+  var segs = BM.segs, t = bmState(); if(!segs || !t || t.done){ bmRun(); return; }
+  var p = bmPos(segs);
+  if(p.i>=segs.length){ t.done = true; t.pausedAt = null; bmTickRows(p.i); save(); bmCue(null); bmRun(); render(); return; }
+  if(p.i!==BM.lastIdx){
+    if(BM.lastIdx>=0){ bmCue(segs[p.i], segs[p.i+1]); }
+    BM.lastIdx = p.i; BM.lastBeep = null;
+    if(bmTickRows(p.i)){ render(); return; }
+  }
+  var g = segs[p.i], sLeft = Math.ceil(p.left);
+  if(sLeft<=3 && sLeft>=1 && sLeft<g.sec && BM.lastBeep!==sLeft){ BM.lastBeep = sLeft; tmBeep(g.kind==="hard" ? 700 : 440,.08,0); }
+  bmPaint(p);
+}
+function bmNext(g, nx){
+  if(!nx){ return "Last one. Then you're done."; }
+  if(nx.kind==="hard"){ return "Next: " + (nx.reps ? nx.label.toLowerCase() + ", " + nx.note.split(" · ")[1] : "hang " + nx.sec + " s") + " on " + nx.code + " · " + nx.hold; }
+  return "Next: " + (nx.move ? "rest " + mmss(nx.sec) + ", then " + nx.code + " · " + nx.hold : nx.label.toLowerCase() + " " + (nx.sec<60 ? nx.sec + " s" : mmss(nx.sec)));
+}
+function bmPaint(p){
+  var segs = BM.segs, box = document.getElementById("bm"); if(!box || !segs || p.i>=segs.length){ return; }
+  var g = segs[p.i], total = tmTotal(segs);
+  box.className = "tm " + g.kind;
+  function set(id, txt){ var n = document.getElementById(id); if(n && n.textContent!==txt){ n.textContent = txt; } }
+  set("bm-hold", g.move || g.kind==="ready" ? g.note : g.code + " · " + g.hold);
+  set("bm-phase", g.label); set("bm-note", g.move || g.kind==="ready" ? "" : g.note);
+  set("bm-clock", g.sec<60 ? String(Math.max(0, Math.ceil(p.left))) : mmss(p.left));
+  set("bm-next", bmNext(g, segs[p.i+1])); set("bm-tip", g.tip || "");
+  set("bm-total", mmss(p.e) + " of " + mmss(total) + " · " + mmss(total - p.e) + " left");
+  var bar = document.getElementById("bm-fill"); if(bar){ bar.style.width = Math.min(100, p.e/total*100).toFixed(2) + "%"; }
+  var pips = document.getElementById("bm-pips"); if(pips){ for(var i=0;i<pips.children.length;i++){ pips.children[i].className = i<g.g ? "past" : i===g.g ? "now" : ""; } }
+}
+function boardTimer(rows, keys){
+  var segs = bmSegments(rows); BM.segs = segs; BM.keys = keys;
+  if(!segs){ return null; }
+  var t = bmState(), total = tmTotal(segs), voice = S.bmVoice!==false;
+  var voiceLink = el("button",{type:"button",class:"link",id:"bm-voice",text:voice ? "Voice on" : "Voice off","aria-pressed":voice ? "true" : "false",onclick:bmVoice});
+  if(!t){
+    return el("div",{class:"tm",id:"bm"},[
+      el("button",{type:"button",class:"btn big",id:"bm-start",text:"Start Beastmaker timer",onclick:bmStart}),
+      el("p",{class:"small",text:bmSummary(segs) + " · about " + Math.round(total/60) + " min with rests. Warm up first, then one tap runs every hang and rest. You get 10 s to get on the board."}),
+      el("div",{class:"row"},[ voiceLink ]) ]);
+  }
+  if(t.done || bmPos(segs).i>=segs.length){
+    return el("div",{class:"tm done",id:"bm",role:"status"},[
+      el("div",{class:"tm-phase",text:"Done"}), el("p",{text:"Board session finished."}),
+      el("div",{class:"row"},[ el("button",{type:"button",class:"link",id:"bm-reset",text:"Reset timer",onclick:bmReset}) ]) ]);
+  }
+  var paused = !!t.pausedAt;
+  var box = el("div",{class:"tm",id:"bm"},[
+    el("div",{class:"tm-note",id:"bm-hold"}),
+    el("div",{class:"tm-phase",id:"bm-phase","aria-live":"assertive"}),
+    el("div",{class:"tm-clock",id:"bm-clock",role:"timer"}),
+    el("div",{class:"tm-note",id:"bm-note"}),
+    el("p",{id:"bm-next"}),
+    el("p",{class:"tm-tip",id:"bm-tip"}),
+    el("div",{class:"tm-pips",id:"bm-pips","aria-hidden":"true"}, segs.groups.map(function(g){ var i = el("i"); i.style.flex = tmTotal(segs.slice(g.from, g.to)) + " 1 0"; return i; })),
+    el("div",{class:"tm-bar","aria-hidden":"true"},[ el("i",{id:"bm-fill"}) ]),
+    el("p",{class:"small",id:"bm-total"}),
+    el("div",{class:"row spread"},[
+      el("button",{type:"button",class:"btn" + (paused ? "" : " ghost"),id:"bm-pause",text:paused ? "Resume" : "Pause",onclick:bmPause}),
+      el("button",{type:"button",class:"btn ghost",id:"bm-skip",text:"Skip ahead",onclick:bmSkip}),
+      voiceLink,
+      el("button",{type:"button",class:"link",id:"bm-reset",text:"Stop and reset",onclick:bmReset}) ])
+  ]);
+  setTimeout(function(){ BM.lastIdx = BM.lastIdx<0 ? bmPos(segs).i : BM.lastIdx; bmPaint(bmPos(segs)); bmRun(); }, 0);
+  return box;
+}
+document.addEventListener("visibilitychange", function(){ if(!document.hidden && BM.segs && bmState() && !S.bm.done){ bmTick(); bmRun(); } });
+
 /* ================= Home ================= */
 function workoutTile(){
   var wi = weekInfo(), w = clampWeek(), push = w>=5, day = DAYS[todayIdx];
@@ -485,7 +675,9 @@ function workoutTile(){
       kids.push(el("h3",{text:label + " · " + (day.rows ? "trip prep" : b.weeks)}));
       kids.push(boardSvg(rows.map(function(r){return r[0];}), false));
       kids.push(el("p",{class:"small",text:"Warm up first. Open-hand or half-crimp only. Repeater set: 7 s on, 3 s off, six times; 3 min between sets." + (day.board==="third" ? " Today is the easy board day: finish every hang with plenty in reserve." : "")}));
+      var bmFrom = keys.length;
       kids.push(el("div",{class:"checks"}, rows.map(function(r){ return add(holdText(r)); })));
+      var bmBox = boardTimer(rows, keys.slice(bmFrom)); if(bmBox){ kids.push(bmBox); }
     }
     if(part==="circuit"){
       var c = CIRCUITS[day.circuit];
