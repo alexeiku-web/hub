@@ -709,6 +709,8 @@ function habits(){
   // Dated tasks from data.json: appear on their date and carry over until ticked.
   (D.dated||[]).filter(function(d){ return !S.gone[d.id] && (d.date===todayKey || (d.date<todayKey && !ticked("t:"+d.id))); }).forEach(function(d){
     var node = [d.text];
+    var du = d.url ? safeUrl(d.url) : null;
+    if(du){ node.push(" "); node.push(el("a",{href:du,target:"_blank",rel:"noopener",text:d.link||"Open"})); }
     if(d.date<todayKey){ node.push(el("span",{class:"by",text:"carried over"})); }
     if(ticked("t:"+d.id)){ node.push(" "); node.push(el("button",{type:"button",class:"link",text:"clear",onclick:function(e){ e.preventDefault(); S.gone[d.id]=true; save(); render(); }})); }
     out.push(check("t:"+d.id, node));

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13",
+  "updated": "2026-12-15",
   "workoutTrip": {
     "date": "2027-02-12",
     "name": "Red Rock Canyon"
@@ -1364,6 +1364,13 @@
       "id": "dt-06",
       "date": "2026-12-13",
       "text": "For the cat this week: buy a cat carrier"
+    },
+    {
+      "id": "dt-07",
+      "date": "2026-12-17",
+      "text": "Make homemade deodorant",
+      "url": "https://docs.google.com/document/d/1zYJiyiM0XaWt-G9SYGnWhXv7CvxszQBccw1j5vH7yBI/edit",
+      "link": "Recipe and steps"
     }
   ],
   "math": [

@@ -25,7 +25,7 @@ Alexei's personal dashboard, served by GitHub Pages from the default branch root
 - `projects[].feature` (optional): `{title,items:[{value,label,sub?}],note?}` a highlighted card of big numbers (`sub` adds a small second line under the label and switches the card to two columns) shown right under "Where it stands" on the project page (for example the spice blend on cider).
 - `projects[].links` (optional): `[{title,items:[{title,url,note?}]}]` each group shows as its own headed card of links on the project page, above Reference (for example "Keezer setup items" on cider).
 - `todoCats`, `todos`: `{id,cat,text}`
-- `dated`: `{id,date:"YYYY-MM-DD",text}` one-off tasks that appear in the Today area on their date and carry over until ticked. Remove old ones once their date is well past.
+- `dated`: `{id,date:"YYYY-MM-DD",text,url?,link?}` (`url` adds a link after the text, labelled `link`, default "Open") one-off tasks that appear in the Today area on their date and carry over until ticked. Remove old ones once their date is well past.
 - `other`: `{name,note}`
 - `recipes`: `{id,title,note?,sections:[{title,items:[...],ordered?}]}` each opens as its own page from the Recipes link on the front page (`ordered:true` numbers the items, for steps). Write the steps in your own words rather than copying a published recipe's text.
 - `lists`: `{id,name,items:[{id,title,by?,note?}]}` with ids `books`, `films`, `kidfilms`
