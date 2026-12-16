@@ -284,9 +284,9 @@ function goalText(){
   var n = Math.round((parseIso(when) - parseIso(todayKey))/864e5);
   if(n < 0){ return ""; }
   if(n === 0){ return name + " trip starts today"; }
-  if(n < 14){ return n + (n===1?" day":" days") + " until " + name; }
-  var w = Math.round(n/7);
-  return w + " weeks until " + name;
+  if(n < 14){ return n + (n===1?" day":" days") + " until " + name + ", " + fmtShort(parseIso(when)); }
+  var w = Math.floor(n/7), r = n % 7;
+  return w + " weeks" + (r ? " " + r + (r===1?" day":" days") : "") + " until " + name + ", " + fmtShort(parseIso(when));
 }
 function clampWeek(){ return Math.min(8, Math.max(1, weekInfo().n)); }
 function blockFor(w){ return BLOCKS[Math.floor((w-1)/2)]; }

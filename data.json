@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "workoutTrip": {
     "date": "2027-02-12",
     "name": "Red Rock Canyon"
@@ -492,57 +492,265 @@
       ]
     },
     {
-      "id": "santa",
-      "name": "Ku Secret Santa",
-      "urgency": 2,
-      "status": "Three families, twelve people. The draw page is live and the spend limit is being set together, with ranges due Tuesday, Nov 24.",
-      "next": [],
-      "think": [],
-      "refs": [],
+      "id": "cme",
+      "name": "Informatics and AI training",
+      "urgency": 3,
+      "status": "Taking both courses. The OHSU 10x10 biomedical informatics course begins January 6 and is not started yet. The RSNA AI certificate is under way: working through the modules slowly.",
+      "feature": {
+        "title": "The two courses",
+        "items": [
+          {
+            "value": "Jan 6",
+            "label": "OHSU 10x10",
+            "sub": "Biomedical informatics. Not started yet."
+          },
+          {
+            "value": "Under way",
+            "label": "RSNA AI certificate",
+            "sub": "Self-paced. Working through the modules."
+          }
+        ]
+      },
+      "next": [
+        {
+          "id": "cme-n6",
+          "text": "Keep working through the RSNA AI certificate modules"
+        },
+        {
+          "id": "cme-n7",
+          "text": "Start the OHSU 10x10 on January 6"
+        }
+      ],
+      "think": [
+        {
+          "by": "claude",
+          "text": "The two barely overlap. The 10x10 is the one for informatics beyond radiology; the RSNA certificate is the one for AI within radiology."
+        },
+        {
+          "by": "claude",
+          "text": "The 10x10 project is a 2 to 3 page write-up of an informatics problem at your own practice. Pick the problem before the course starts on January 6."
+        },
+        {
+          "by": "claude",
+          "text": "Once the 10x10 starts, the two run side by side. RSNA is self-paced, so it can give way in the heavier 10x10 weeks."
+        },
+        {
+          "by": "claude",
+          "text": "Neither course is a certification. Both count for more when attached to a named role or project."
+        }
+      ],
       "links": [
         {
-          "title": "Secret Santa pages",
+          "title": "Course pages",
           "items": [
             {
-              "title": "Ku Family Secret Santa draw",
-              "url": "https://alexeiku-web.github.io/hub/santa/"
+              "title": "AMIA 10x10 with OHSU",
+              "url": "https://amia.org/education-events/10x10-virtual-courses/10x10-oregon-health-science-university",
+              "note": "begins Jan 6"
             },
             {
-              "title": "Spend limit",
-              "url": "https://alexeiku-web.github.io/hub/santa/budget/",
-              "note": "ranges due Nov 24"
+              "title": "RSNA AI Certificate",
+              "url": "https://www.rsna.org/ai-certificate/pricing-and-enrollment"
+            },
+            {
+              "title": "RSNA Foundational curriculum",
+              "url": "https://www.rsna.org/ai-certificate/program-curriculum/foundational-certificate"
+            },
+            {
+              "title": "RSNA FAQs",
+              "url": "https://www.rsna.org/ai-certificate/faqs"
             }
           ]
+        }
+      ],
+      "refs": [
+        {
+          "title": "Comparison of the two programs (PDF, 10 pages)",
+          "url": "https://alexeiku-web.github.io/hub/docs/informatics-ai-training-options.pdf"
+        },
+        {
+          "title": "Imaging informatics and AI as a career direction (report)",
+          "url": "https://claude.ai/artifact/Vg59QNq94cX13QrrZy2UUQ"
+        },
+        {
+          "title": "AI product ready for practice? The vendor's obligation to the success of the implementation",
+          "body": [
+            "Implementation involves more than plugging in and walking away.",
+            "Will the vendor help identify and train clinical champions?",
+            "Will they be able to demonstrate augmented practice efficiencies?",
+            "Will the vendor respond to individual radiologists' concerns with results or UI?",
+            "Will the vendor monitor utilization closely and develop mitigation plans in cooperation with the customer if necessary?",
+            "Will the vendor provide a BI/BA dashboard to provide post-market surveillance?",
+            "How much of the validation is placed on the customer?"
+          ]
+        },
+        {
+          "title": "ECLAIR guidelines: what to ask an AI vendor",
+          "body": [
+            "What it is: ECLAIR stands for Evaluating Commercial AI Solutions in Radiology. A 2021 European Radiology paper by Omoumi and colleagues (radiologists, data scientists and industry authors) that gives buyers a structured set of questions to put to a vendor before purchasing an AI product.",
+            "How it is organized: five areas (relevance, performance and validation, usability and integration, regulatory and legal, financial and support), a long checklist under each, and a top-ten list of questions for a first conversation. The ten are below, in my own words.",
+            "1. Relevance: What problem does it solve, and who is it for? Ask for the intended use: conditions covered, intended users, its role (triage, second reader, quality check, measurement), and the stated indications, contraindications and warnings.",
+            "2. Relevance: What are the benefits and risks, and for whom? Patients, radiologists and referrers, the institution. Risks include missed or wrong diagnoses, liability, workflow disruption and the effect on trainees.",
+            "3. Validation: Has it been rigorously and independently validated? Ask how training and test data were separated, whether the test set resembles your patients and scanners, whether results were compared with expert readers, and whether anyone outside the company has tested it.",
+            "4. Integration: How does it fit the workflow, and is it interoperable? Automatic or manual launch, turnaround time, where results appear in PACS and the report, user roles and logins, and what can be exported.",
+            "5. Infrastructure: What does IT need to provide? On-site or cloud, hardware such as GPUs, network load and security.",
+            "6. Regulatory: Is it cleared as a medical device where you practice (FDA in the US), in which risk class and for which use? Does it meet data protection rules (HIPAA), and what does the contract say about your data?",
+            "7. Money: What is the licensing model and the return on investment? One-time fee, subscription or pay per use, total cost including integration, how it scales, and whether a trial is offered.",
+            "8. Maintenance: How is the product kept running? Updates, downtime procedures, repair times and uptime guarantees.",
+            "9. Training: How are users trained and supported afterward? What is included, what costs extra, and how fast support responds.",
+            "10. Errors: What happens when it malfunctions or gives wrong results? How to report problems, the vendor's commitment to fix them, adverse event reporting and post-market monitoring.",
+            "Source: Omoumi P, et al. To buy or not to buy: evaluating commercial AI solutions in radiology (the ECLAIR guidelines). Eur Radiol. 2021;31(6):3786-3796. The full paper has the complete checklist; link below."
+          ]
+        },
+        {
+          "title": "ECLAIR guidelines: the full paper (open access)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8128726"
         }
       ]
     },
     {
-      "id": "cider",
-      "name": "Cider making",
-      "urgency": 9,
-      "status": "Nearly done for 2026. The glass fermenter has finished; the two plastic fermenters are still going. Once they finish, the cider is racked into kegs, put under CO2 and stored for a gathering 6 to 12 months out. Everything for next year's run is under Reference, in process order.",
+      "id": "grandmothers",
+      "name": "Nine Hundred Grandmothers script",
+      "urgency": 4,
+      "status": "Draft one is finished. Collecting edits from your older brother and other editors before it goes to the producer, and working out how to cut it down. Waiting on your older brother's notes.",
       "next": [
         {
-          "id": "cider-n23",
-          "text": "Rack the finished glass fermenter into a keg"
+          "id": "gm-n1",
+          "text": "Get your older brother's edits"
         },
         {
-          "id": "cider-n24",
-          "text": "Rack the two plastic fermenters once they finish (same reading three days apart)"
+          "id": "gm-n2",
+          "text": "Collect the other editors' notes"
         },
         {
-          "id": "cider-n25",
-          "text": "Purge the kegs with CO2 and put them away for long-term storage"
+          "id": "gm-n3",
+          "text": "Decide the cuts and revise"
+        },
+        {
+          "id": "gm-n4",
+          "text": "Send the script to the producer"
+        },
+        {
+          "id": "gm-n5",
+          "text": "Final script around the new year, then move on to the animated film"
         }
       ],
       "think": [
         {
           "by": "me",
-          "text": "These kegs are for a gathering 6 months to a year from now."
+          "text": "The script needs to come down in length."
         },
         {
           "by": "claude",
-          "text": "For long storage, hold the kegs at 10 to 15 psi, keep them cool, and check every month or so that the relief valve still hisses."
+          "text": "While you wait, mark every scene that repeats a beat already landed. Those are the cheapest cuts."
+        },
+        {
+          "by": "claude",
+          "text": "Ask each editor for their three biggest cuts as well as line notes, so the length problem gets answered directly."
+        }
+      ],
+      "refs": []
+    },
+    {
+      "id": "tvc",
+      "name": "Vancouver Clinic",
+      "urgency": 5,
+      "status": "Setting up stack day rotations: moving from reading in real time to giving each radiologist a pre-set batch of studies scanned one to three days earlier. Working out the logistics.",
+      "next": [],
+      "think": [],
+      "refs": [],
+      "links": [
+        {
+          "title": "Proposals",
+          "items": [
+            {
+              "title": "RN Contrast Coverage Stipend: Business Case",
+              "url": "https://claude.ai/artifact/G1kfeJHWb6ZxxmCwByM3Pj",
+              "note": "Editable Claude doc. Opens only when signed in to Claude."
+            }
+          ]
+        }
+      ],
+      "checklist": true
+    },
+    {
+      "id": "memorial",
+      "name": "Grandmother's celebration of life",
+      "urgency": 6,
+      "status": "Long-term. A celebration of her life on October 18, 2027, around her birthday, to show her remaining artwork with the whole family coming into town. The venue may be Nordia House instead of the Multnomah Arts Center; looking into that is the next step. Planning with your granddad, your mother, your uncle and anyone else in the family who wants to help.",
+      "next": [
+        {
+          "id": "mem-n4",
+          "text": "Look into Nordia House as the venue for October 18"
+        },
+        {
+          "id": "mem-n1",
+          "text": "Make the reservation for October 18 once the venue is settled"
+        },
+        {
+          "id": "mem-n3",
+          "text": "Build guest list"
+        },
+        {
+          "id": "mem-n2",
+          "text": "Talk with your granddad, mother and uncle about the plan and who wants to do what"
+        }
+      ],
+      "think": [
+        {
+          "by": "claude",
+          "text": "Worth asking Nordia House: whether October 18 is open, the rental cost, how many people the room holds, and whether artwork can be hung on the walls."
+        },
+        {
+          "by": "claude",
+          "text": "A list of the remaining pieces, with sizes, tells you how much wall space to ask for when you reserve."
+        },
+        {
+          "by": "claude",
+          "text": "Once the reservation is confirmed, telling out-of-town family the date early lets them book travel."
+        }
+      ],
+      "refs": []
+    },
+    {
+      "id": "cider",
+      "name": "Cider making",
+      "urgency": 9,
+      "status": "All of the cider is racked into kegs. Next is pressurizing them to force carbonate over the next 4 to 6 weeks, then filling and labeling bottles to give as gifts in late winter. In the kegs: a keg and a half of pure Jonagold, plus 3 to 3.5 kegs of the blends. The Jonagold and Reinette Simirenko blend did not do well and has some sulfur on the nose; the hope is to clear it.",
+      "next": [
+        {
+          "id": "cider-n26",
+          "text": "Pressurize the kegs and force carbonate them over the next 4 to 6 weeks"
+        },
+        {
+          "id": "cider-n27",
+          "text": "Clear the sulfur from the Jonagold and Reinette Simirenko blend"
+        },
+        {
+          "id": "cider-n28",
+          "text": "Fill bottles from the kegs, cap and label them as gifts for late winter"
+        }
+      ],
+      "think": [
+        {
+          "by": "me",
+          "text": "Some of this cider goes into bottles as gifts in late winter."
+        },
+        {
+          "by": "claude",
+          "text": "For gift bottles with a medium sparkle, carbonate a little high: about 13 to 14 psi at 38°F, with the gas left connected for the full two weeks. Some CO2 is lost in the fill."
+        },
+        {
+          "by": "claude",
+          "text": "One tank, several kegs: a gas manifold carbonates them all at once. Doing one at a time, purge each waiting keg and give it 10 to 15 psi so the lid stays sealed."
+        },
+        {
+          "by": "claude",
+          "text": "Sulfur: bubble CO2 in through the liquid post and vent the relief valve for a few minutes at a time, and give it a few weeks. If it lingers, try a clean piece of copper in one glass first."
+        },
+        {
+          "by": "claude",
+          "text": "Check every gas fitting with soapy water before leaving the tank connected for weeks."
         },
         {
           "by": "claude",
@@ -698,286 +906,28 @@
       ]
     },
     {
-      "id": "cme",
-      "name": "Informatics and AI training",
-      "urgency": 3,
-      "status": "Spending CME money on online informatics and AI training. Two options: the AMIA 10x10 with OHSU (broad clinical informatics, $2,395, 10 units over about 15 weeks, next run starts January 2027) and the RSNA Imaging AI Certificate (radiology AI, self-paced, no CME credit). Starting with the RSNA Foundational Certificate V2.0: six modules, 18 hours or less, $725 ($575 with an RSNA Standard or Full Access membership), no refunds, so settle the payment question before enrolling. The 10x10 plus one RSNA course fits a $3,500 ceiling. The 10-page comparison is under Reference.",
-      "feature": {
-        "title": "The two options",
-        "items": [
-          {
-            "value": "$2,395",
-            "label": "AMIA 10x10 with OHSU",
-            "sub": "About 60 hours over 15 weeks. 44 to 46.5 CME credits."
-          },
-          {
-            "value": "$725",
-            "label": "RSNA Foundational AI",
-            "sub": "18 hours or less, any time. No CME credit."
-          }
-        ],
-        "note": "Non-member prices. Both together come to $3,120."
-      },
-      "next": [
-        {
-          "id": "cme-n1",
-          "text": "Ask whether the CME allowance can pay for a course with no CME credit (decides the RSNA option)"
-        },
-        {
-          "id": "cme-n2",
-          "text": "Get the exact January 2027 start date and registration deadline for the 10x10 from AMIA"
-        },
-        {
-          "id": "cme-n3",
-          "text": "Check which RSNA membership package I hold, if any (Standard or Full Access takes $150 off each course)"
-        },
-        {
-          "id": "cme-n4",
-          "text": "Confirm all six RSNA Foundational V2.0 modules are released and how long access lasts"
-        },
-        {
-          "id": "rsna-n4",
-          "text": "Create or sign in to my RSNA account"
-        },
-        {
-          "id": "rsna-n5",
-          "text": "Enroll in the Foundational Certificate V2.0 and save the receipt for reimbursement"
-        },
-        {
-          "id": "rsna-n6",
-          "text": "Block about 4 hours a week and start Module 1"
-        },
-        {
-          "id": "cme-n5",
-          "text": "Decide: 10x10 alone, RSNA alone, or both"
-        }
-      ],
-      "think": [
-        {
-          "by": "claude",
-          "text": "The two barely overlap. The 10x10 is the one for informatics beyond radiology; the RSNA certificate is the one for AI within radiology."
-        },
-        {
-          "by": "claude",
-          "text": "RSNA has no start date, so it can be done before a January 10x10 start or in lighter weeks alongside it."
-        },
-        {
-          "by": "claude",
-          "text": "The 10x10 project is a 2 to 3 page write-up of an informatics problem at your own practice. Pick the problem before the course starts."
-        },
-        {
-          "by": "claude",
-          "text": "Neither course is a certification. Both count for more when attached to a named role or project."
-        },
-        {
-          "by": "claude",
-          "text": "RSNA publishes a justification letter for requesting budget support, linked from its pricing page."
-        }
-      ],
-      "links": [
-        {
-          "title": "Register",
-          "items": [
-            {
-              "title": "AMIA 10x10 with OHSU",
-              "url": "https://amia.org/education-events/10x10-virtual-courses/10x10-oregon-health-science-university",
-              "note": "Dates were not posted on Dec 3"
-            },
-            {
-              "title": "RSNA AI Certificate pricing and enrollment",
-              "url": "https://www.rsna.org/ai-certificate/pricing-and-enrollment"
-            }
-          ]
-        },
-        {
-          "title": "RSNA pages",
-          "items": [
-            {
-              "title": "Foundational curriculum",
-              "url": "https://www.rsna.org/ai-certificate/program-curriculum/foundational-certificate"
-            },
-            {
-              "title": "FAQs",
-              "url": "https://www.rsna.org/ai-certificate/faqs"
-            }
-          ]
-        }
-      ],
-      "refs": [
-        {
-          "title": "Comparison of the two programs (PDF, 10 pages)",
-          "url": "https://alexeiku-web.github.io/hub/docs/informatics-ai-training-options.pdf"
-        },
-        {
-          "title": "Imaging informatics and AI as a career direction (report)",
-          "url": "https://claude.ai/artifact/Vg59QNq94cX13QrrZy2UUQ"
-        },
-        {
-          "title": "AI product ready for practice? The vendor's obligation to the success of the implementation",
-          "body": [
-            "Implementation involves more than plugging in and walking away.",
-            "Will the vendor help identify and train clinical champions?",
-            "Will they be able to demonstrate augmented practice efficiencies?",
-            "Will the vendor respond to individual radiologists' concerns with results or UI?",
-            "Will the vendor monitor utilization closely and develop mitigation plans in cooperation with the customer if necessary?",
-            "Will the vendor provide a BI/BA dashboard to provide post-market surveillance?",
-            "How much of the validation is placed on the customer?"
-          ]
-        },
-        {
-          "title": "ECLAIR guidelines: what to ask an AI vendor",
-          "body": [
-            "What it is: ECLAIR stands for Evaluating Commercial AI Solutions in Radiology. A 2021 European Radiology paper by Omoumi and colleagues (radiologists, data scientists and industry authors) that gives buyers a structured set of questions to put to a vendor before purchasing an AI product.",
-            "How it is organized: five areas (relevance, performance and validation, usability and integration, regulatory and legal, financial and support), a long checklist under each, and a top-ten list of questions for a first conversation. The ten are below, in my own words.",
-            "1. Relevance: What problem does it solve, and who is it for? Ask for the intended use: conditions covered, intended users, its role (triage, second reader, quality check, measurement), and the stated indications, contraindications and warnings.",
-            "2. Relevance: What are the benefits and risks, and for whom? Patients, radiologists and referrers, the institution. Risks include missed or wrong diagnoses, liability, workflow disruption and the effect on trainees.",
-            "3. Validation: Has it been rigorously and independently validated? Ask how training and test data were separated, whether the test set resembles your patients and scanners, whether results were compared with expert readers, and whether anyone outside the company has tested it.",
-            "4. Integration: How does it fit the workflow, and is it interoperable? Automatic or manual launch, turnaround time, where results appear in PACS and the report, user roles and logins, and what can be exported.",
-            "5. Infrastructure: What does IT need to provide? On-site or cloud, hardware such as GPUs, network load and security.",
-            "6. Regulatory: Is it cleared as a medical device where you practice (FDA in the US), in which risk class and for which use? Does it meet data protection rules (HIPAA), and what does the contract say about your data?",
-            "7. Money: What is the licensing model and the return on investment? One-time fee, subscription or pay per use, total cost including integration, how it scales, and whether a trial is offered.",
-            "8. Maintenance: How is the product kept running? Updates, downtime procedures, repair times and uptime guarantees.",
-            "9. Training: How are users trained and supported afterward? What is included, what costs extra, and how fast support responds.",
-            "10. Errors: What happens when it malfunctions or gives wrong results? How to report problems, the vendor's commitment to fix them, adverse event reporting and post-market monitoring.",
-            "Source: Omoumi P, et al. To buy or not to buy: evaluating commercial AI solutions in radiology (the ECLAIR guidelines). Eur Radiol. 2021;31(6):3786-3796. The full paper has the complete checklist; link below."
-          ]
-        },
-        {
-          "title": "ECLAIR guidelines: the full paper (open access)",
-          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8128726"
-        }
-      ]
-    },
-    {
-      "id": "radhub",
-      "name": "Radiology Hub app",
-      "urgency": 4,
-      "status": "Idea stage. A Radiology Hub app that contains all necessary resources, searchable and API-enabled.",
-      "next": [
-        {
-          "id": "radhub-n1",
-          "text": "List the resources it has to hold (protocols, follow-up guidelines, calculators, contacts, schedules, how-tos)"
-        },
-        {
-          "id": "radhub-n2",
-          "text": "Decide who it is for: just me, the group, or any radiologist"
-        },
-        {
-          "id": "radhub-n3",
-          "text": "Decide what the API is for: what should be able to read from it or write to it"
-        }
-      ],
-      "think": [
-        {
-          "by": "claude",
-          "text": "The Radiology Toolkit site and the group reference site already cover parts of this. Decide whether this replaces them, wraps them, or sits alongside."
-        },
-        {
-          "by": "claude",
-          "text": "Search is only as good as the content structure. Tagging each resource by modality, body part and type up front makes both search and the API simpler."
-        },
-        {
-          "by": "claude",
-          "text": "Anything group-specific or internal needs a login; public guidelines and calculators do not."
-        }
-      ],
-      "refs": []
-    },
-    {
-      "id": "grandmothers",
-      "name": "Nine Hundred Grandmothers script",
-      "urgency": 4,
-      "status": "Draft one is finished. Collecting edits from your older brother and other editors before it goes to the producer, and working out how to cut it down. Waiting on your older brother's notes.",
-      "next": [
-        {
-          "id": "gm-n1",
-          "text": "Get your older brother's edits"
-        },
-        {
-          "id": "gm-n2",
-          "text": "Collect the other editors' notes"
-        },
-        {
-          "id": "gm-n3",
-          "text": "Decide the cuts and revise"
-        },
-        {
-          "id": "gm-n4",
-          "text": "Send the script to the producer"
-        },
-        {
-          "id": "gm-n5",
-          "text": "Final script around the new year, then move on to the animated film"
-        }
-      ],
-      "think": [
-        {
-          "by": "me",
-          "text": "The script needs to come down in length."
-        },
-        {
-          "by": "claude",
-          "text": "While you wait, mark every scene that repeats a beat already landed. Those are the cheapest cuts."
-        },
-        {
-          "by": "claude",
-          "text": "Ask each editor for their three biggest cuts as well as line notes, so the length problem gets answered directly."
-        }
-      ],
-      "refs": []
-    },
-    {
-      "id": "tvc",
-      "name": "Vancouver Clinic",
-      "urgency": 5,
-      "status": "Setting up stack day rotations: moving from reading in real time to giving each radiologist a pre-set batch of studies scanned one to three days earlier. Working out the logistics.",
+      "id": "santa",
+      "name": "Ku Secret Santa",
+      "urgency": 10,
+      "status": "Finished for 2026. The draw and spend limit pages are kept here.",
       "next": [],
       "think": [],
       "refs": [],
       "links": [
         {
-          "title": "Proposals",
+          "title": "Secret Santa pages",
           "items": [
             {
-              "title": "RN Contrast Coverage Stipend: Business Case",
-              "url": "https://claude.ai/artifact/G1kfeJHWb6ZxxmCwByM3Pj",
-              "note": "Editable Claude doc. Opens only when signed in to Claude."
+              "title": "Ku Family Secret Santa draw",
+              "url": "https://alexeiku-web.github.io/hub/santa/"
+            },
+            {
+              "title": "Spend limit",
+              "url": "https://alexeiku-web.github.io/hub/santa/budget/"
             }
           ]
         }
-      ],
-      "checklist": true
-    },
-    {
-      "id": "memorial",
-      "name": "Grandmother's celebration of life",
-      "urgency": 6,
-      "status": "Long-term. A celebration of her life on October 18, 2027, around her birthday, at the Multnomah Arts Center once the reservation is made, to show her remaining artwork with the whole family coming into town. Planning with your granddad, your mother, your uncle and anyone else in the family who wants to help.",
-      "next": [
-        {
-          "id": "mem-n1",
-          "text": "Make reservation for Multnomah Arts Center, October 18"
-        },
-        {
-          "id": "mem-n3",
-          "text": "Build guest list"
-        },
-        {
-          "id": "mem-n2",
-          "text": "Talk with your granddad, mother and uncle about the plan and who wants to do what"
-        }
-      ],
-      "think": [
-        {
-          "by": "claude",
-          "text": "A list of the remaining pieces, with sizes, tells you how much wall space to ask for when you reserve."
-        },
-        {
-          "by": "claude",
-          "text": "Once the reservation is confirmed, telling out-of-town family the date early lets them book travel."
-        }
-      ],
-      "refs": []
+      ]
     }
   ],
   "todoCats": [
