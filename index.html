@@ -265,7 +265,7 @@ var today = testDate ? parseIso(testDate) : new Date();
 var todayKey = iso(today), todayIdx = (today.getDay()+6)%7, thisMonday = mondayOf(today);
 var D = null;                       // data.json
 var LS = "hub-v1";
-var S = { start:null, ticks:{}, my:[], myList:[], gone:{}, daily:[], trip:null, since:null, math:null, mantra:null, tm:null, bm:null, bmVoice:null, notes:[] };
+var S = { start:null, startSet:null, ticks:{}, my:[], myList:[], gone:{}, daily:[], trip:null, since:null, math:null, mantra:null, tm:null, bm:null, bmVoice:null, notes:[] };
 var UI = { msg:"", mathAns:false, form:null, confirmDel:null, openNote:{}, cmeUndo:false, dataErr:false, nf:null, nq:"", editNote:null };
 (function(){ try{ var s = JSON.parse(localStorage.getItem(LS)||"null"); if(s){ for(var k in S){ if(s[k]!=null){ S[k]=s[k]; } } } }catch(e){} })();
 S.daily = (S.daily||[]).filter(function(d){ return d.date>=todayKey || !S.ticks["t:"+d.id]; });
@@ -273,11 +273,13 @@ function save(){ try{ localStorage.setItem(LS, JSON.stringify(S)); UI.saveErr=fa
 function ticked(k){ return !!S.ticks[k]; }
 function setTick(k,on){ if(on){ S.ticks[k]=Date.now(); } else { delete S.ticks[k]; } save(); }
 
+/* data.json workoutStart {date, set}: a start date set from a conversation. Applied once per `set` stamp, so a later change in the app still wins. */
+function applyWorkoutStart(){ var w = D && D.workoutStart; if(w && w.date && w.set && S.startSet !== w.set){ S.start = iso(mondayOf(parseIso(w.date))); S.startSet = w.set; save(); } }
 function weekInfo(){
   if(!S.start){ return {n:1,set:false}; }
   return {n: Math.round((thisMonday - mondayOf(parseIso(S.start)))/(7*864e5)) + 1, set:true};
 }
-function daysToTrip(){ return S.trip ? Math.round((parseIso(S.trip) - parseIso(todayKey))/864e5) : null; }
+function daysToTrip(){ var when = S.trip || (D && D.workoutTrip && D.workoutTrip.date); return when ? Math.round((parseIso(when) - parseIso(todayKey))/864e5) : null; }
 /* Subtitle: live countdown to the trip (trip date saved on the phone wins, else data.json workoutTrip.date). */
 function goalText(){
   var t = D.workoutTrip || {}, when = S.trip || t.date, name = t.name || "the trip";
@@ -1168,7 +1170,8 @@ window.addEventListener("hashchange", function(){ UI.msg=""; UI.form=null; UI.ed
 function loadData(){
   return fetch("data.json",{cache:"no-cache"}).then(function(r){ if(!r.ok){ throw new Error("bad"); } return r.json(); })
     .then(function(j){ D = j; try{ localStorage.setItem(LS+"-data", JSON.stringify(j)); }catch(e){} })
-    .catch(function(){ try{ D = JSON.parse(localStorage.getItem(LS+"-data")||"null"); }catch(e){ D = null; } if(!D){ UI.dataErr = true; } });
+    .catch(function(){ try{ D = JSON.parse(localStorage.getItem(LS+"-data")||"null"); }catch(e){ D = null; } if(!D){ UI.dataErr = true; } })
+    .then(applyWorkoutStart);
 }
 loadData().then(render);
 loadWeather();

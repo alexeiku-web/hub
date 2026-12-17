@@ -1,5 +1,9 @@
 {
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
+  "workoutStart": {
+    "date": "2026-12-07",
+    "set": "2026-12-17"
+  },
   "workoutTrip": {
     "date": "2027-02-12",
     "name": "Red Rock Canyon"
