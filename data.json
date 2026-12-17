@@ -679,6 +679,45 @@
       "checklist": true
     },
     {
+      "id": "epicai",
+      "name": "Epic Summary AI",
+      "line": "Idea stage; define the summary card first",
+      "urgency": 5,
+      "status": "Idea stage. A chart summary for the radiologist that is ready when a study opens in Epic: diagnosis, pathology, each treatment with its dates, surgery and radiation, each line linked to its source note. The working doc holds everything covered so far.",
+      "next": [
+        {
+          "id": "epicai-n1",
+          "text": "Decide what goes on the card for a chest CT, top to bottom"
+        },
+        {
+          "id": "epicai-n2",
+          "text": "Write a fake lung cancer chart and draft the prompt and summary format"
+        },
+        {
+          "id": "epicai-n3",
+          "text": "Register on open.epic and try the sandbox"
+        },
+        {
+          "id": "epicai-n4",
+          "text": "Find out who runs Epic at the clinic, and ask IT about Azure and the BAA"
+        }
+      ],
+      "think": [],
+      "refs": [],
+      "links": [
+        {
+          "title": "Working doc",
+          "items": [
+            {
+              "title": "Epic Summary AI",
+              "url": "https://claude.ai/artifact/LFjuknXWzaYotZwSsL5XTc",
+              "note": "Editable Claude doc: the idea, what exists, Epic integration, BAA, build plan"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "memorial",
       "name": "Grandmother's celebration of life",
       "line": "October 18, 2027; venue is next",
