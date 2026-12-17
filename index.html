@@ -120,6 +120,7 @@ a.proj:last-child{border-bottom:0;padding-bottom:0}
 a.proj .name{font-family:var(--display);font-weight:700;font-size:20px;line-height:1.1}
 a.proj .next{font-size:14px}
 a.proj .next b{color:var(--accent);font-weight:600}
+a.proj .one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .links a{font-family:var(--display);font-weight:600;font-size:17px;text-align:center;text-decoration:none;padding:12px 6px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 button.btn,label.btn{font-family:var(--body);font-weight:600;font-size:15px;padding:9px 14px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
@@ -733,12 +734,9 @@ function projectsSorted(){ return (D.projects||[]).filter(function(p){ return !p
 function firstOpenNext(p){ var n = (p.next||[]).filter(function(x){ return !S.gone[x.id] && !ticked("t:"+x.id); })[0]; return n ? n.text : null; }
 function projectList(){
   var rows = projectsSorted().map(function(p,i){
-    var nx = firstOpenNext(p);
-    if(!nx && p.checklist){ var open = itemsFor("p:"+p.id).filter(function(x){ return !ticked("t:"+x.id); }); nx = open.length ? open.length + " open to-do" + (open.length>1?"s":"") : null; }
     return el("a",{class:"proj",href:"#p-"+p.id},[
       el("div",{class:"row spread"},[ el("span",{class:"name",text:p.name}), i===0 ? el("span",{class:"tag hot",text:"Most urgent"}) : null ]),
-      el("span",{class:"sub",text:p.status}),
-      nx ? el("span",{class:"next"},[ el("b",{text:"Next: "}), nx ]) : null ]);
+      el("span",{class:"sub one",text:p.line || String(p.status||"").split(/(?<=[.!?])\s/)[0]}) ]);
   });
   return el("section",{class:"card","aria-label":"Projects"}, [el("h3",{text:"Projects"})].concat(rows));
 }
