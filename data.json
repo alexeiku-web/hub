@@ -911,31 +911,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "santa",
-      "name": "Ku Secret Santa",
-      "line": "Finished for 2026",
-      "urgency": 5,
-      "status": "Finished for 2026. The draw and spend limit pages are kept here.",
-      "next": [],
-      "think": [],
-      "refs": [],
-      "links": [
-        {
-          "title": "Secret Santa pages",
-          "items": [
-            {
-              "title": "Ku Family Secret Santa draw",
-              "url": "https://alexeiku-web.github.io/hub/santa/"
-            },
-            {
-              "title": "Spend limit",
-              "url": "https://alexeiku-web.github.io/hub/santa/budget/"
-            }
-          ]
-        }
-      ]
     }
   ],
   "todoCats": [
@@ -1195,6 +1170,10 @@
     {
       "name": "Manga and comic panels",
       "note": "Original panel art."
+    },
+    {
+      "name": "Ku Secret Santa",
+      "note": "Finished for 2026. The draw and spend limit pages are still up under santa/ on the hub site."
     }
   ],
   "lists": [
