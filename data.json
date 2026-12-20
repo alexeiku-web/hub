@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-20",
   "workoutStart": {
     "date": "2026-12-07",
     "set": "2026-12-17"
@@ -1309,6 +1309,49 @@
             "Stir in the sliced mushrooms to stop the browning. Add the soy sauce, maple syrup and pepper and cook about 1 minute, until absorbed.",
             "Pour in the dashi, raise the heat to medium-high and bring to a simmer. Dissolve the miso in a little hot dashi in a small bowl, stir it into the pot, and take the pot off the heat.",
             "Divide the noodles among bowls and ladle the soup over. Top with scallion greens and the eggs, and serve right away."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-eggnog",
+      "title": "Classic eggnog",
+      "note": "Serves 6. About 20 minutes of work, then at least 4 hours of chilling (overnight is better).",
+      "sections": [
+        {
+          "title": "Ingredients",
+          "items": [
+            "6 large egg yolks",
+            "1/2 cup granulated sugar",
+            "2 cups whole milk",
+            "1 cup heavy cream",
+            "1/2 tsp freshly grated nutmeg, plus more for serving",
+            "1 pinch salt",
+            "1 tsp vanilla extract",
+            "3/4 cup bourbon, dark rum or brandy (optional)"
+          ]
+        },
+        {
+          "title": "Steps",
+          "ordered": true,
+          "items": [
+            "Whisk the egg yolks with the sugar in a medium bowl until pale and thick, about 2 minutes.",
+            "Warm the dairy: in a saucepan over medium heat, combine the milk, cream, nutmeg and salt. Heat about 5 minutes, until steaming and just barely simmering at the edges. Don't boil.",
+            "Temper the eggs: slowly ladle about half the hot milk into the yolks, whisking constantly, then pour everything back into the saucepan.",
+            "Cook the custard over medium-low heat, stirring constantly, about 5 minutes, until it reaches 160°F and lightly coats the back of a spoon. Don't let it boil or it will curdle.",
+            "Strain through a fine-mesh sieve into a pitcher. Stir in the vanilla, and the spirits if using.",
+            "Cover and refrigerate until very cold and thickened, at least 4 hours or overnight.",
+            "Whisk or shake to loosen, pour into cups, and grate fresh nutmeg on top."
+          ]
+        },
+        {
+          "title": "Notes",
+          "items": [
+            "Grate whole nutmeg fresh, and chill overnight if you can so it thickens and the flavors meld.",
+            "For a mixed crowd, leave the spirits out of the pitcher and add about 1 oz per cup when serving.",
+            "A split of bourbon and dark rum is the classic spirit mix.",
+            "For a lighter, frothier nog, fold in softly whipped cream or whipped pasteurized egg whites just before serving.",
+            "Keeps 3 days refrigerated without alcohol, about a week with."
           ]
         }
       ]
