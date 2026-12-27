@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22",
+  "updated": "2026-12-26",
   "workoutStart": {
     "date": "2026-12-14",
     "set": "2026-12-22"
@@ -498,10 +498,86 @@
       ]
     },
     {
+      "id": "obob",
+      "name": "OBOB coaching",
+      "line": "Print questions, sort books, set practice times",
+      "urgency": 3,
+      "status": "Getting the 3-5 team ready for school battles. First set of 100 practice questions is drafted for three books; the rest of the 16 still need question sets and a practice schedule.",
+      "next": [
+        {
+          "id": "obob-n1",
+          "text": "Organize and print practice questions"
+        },
+        {
+          "id": "obob-n2",
+          "text": "Organize the books"
+        },
+        {
+          "id": "obob-n3",
+          "text": "Encourage Henry to read through them all"
+        },
+        {
+          "id": "obob-n4",
+          "text": "Schedule time for the team to do practice questions (my day off, or on their own?)"
+        },
+        {
+          "id": "obob-n5",
+          "text": "Find a co-coach (Sapna?)"
+        }
+      ],
+      "think": [
+        {
+          "by": "claude",
+          "text": "Cedar Mill's 12 printable sets mix all 16 books, so they work for mock battles; Lake Oswego's sets are one per book, better for checking a single title."
+        },
+        {
+          "by": "claude",
+          "text": "Newberg Library posts its own question sets on Dec 29."
+        }
+      ],
+      "links": [
+        {
+          "title": "Practice questions",
+          "items": [
+            {
+              "title": "100 questions: Magic Misfits, Murder at the Museum, Guardian Test",
+              "url": "https://claude.ai/artifact/ERHr9C8QjwaNdqKPZariW7",
+              "note": "Claude doc; spot-check answers against the books"
+            },
+            {
+              "title": "Lake Oswego Library: one set per book",
+              "url": "https://www.ci.oswego.or.us/kids/obob-practice-questions"
+            },
+            {
+              "title": "Cedar Mill Library: 12 printable sets and Kahoot",
+              "url": "https://library.cedarmill.org/kids/obob/"
+            },
+            {
+              "title": "Newberg Library",
+              "url": "https://newbergoregon.gov/government/departments/library/oregon_battle_of_the_books.php"
+            },
+            {
+              "title": "obob.dog practice battles",
+              "url": "https://obob.dog/books"
+            }
+          ]
+        },
+        {
+          "title": "Books",
+          "items": [
+            {
+              "title": "Official 2026-27 title list",
+              "url": "https://www.oregonbattleofthebooks.org/2026-2027-obob-title-list"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "cme",
       "name": "Informatics and AI training",
       "line": "RSNA under way; OHSU 10x10 starts Jan 6",
-      "urgency": 3,
+      "urgency": 4,
       "status": "Taking both courses. The OHSU 10x10 biomedical informatics course begins January 6 and is not started yet. The RSNA AI certificate is under way: working through the modules slowly.",
       "feature": {
         "title": "The two courses",
@@ -663,7 +739,7 @@
       "id": "tvc",
       "name": "Vancouver Clinic",
       "line": "Setting up stack day rotations",
-      "urgency": 4,
+      "urgency": 5,
       "status": "Setting up stack day rotations: moving from reading in real time to giving each radiologist a pre-set batch of studies scanned one to three days earlier. Working out the logistics.",
       "next": [],
       "think": [],
@@ -686,7 +762,7 @@
       "id": "epicai",
       "name": "Epic Summary AI",
       "line": "Idea stage; define the summary card first",
-      "urgency": 5,
+      "urgency": 6,
       "status": "Idea stage. A chart summary for the radiologist that is ready when a study opens in Epic: diagnosis, pathology, each treatment with its dates, surgery and radiation, each line linked to its source note. The working doc holds everything covered so far.",
       "next": [
         {
