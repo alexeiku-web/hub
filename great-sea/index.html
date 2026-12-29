@@ -14,6 +14,7 @@ button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important
 #top{position:fixed;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:6px 12px;z-index:5;white-space:nowrap}
 #top b{color:var(--gold);font-size:15px}
 .sp{background:none;border:1px solid transparent;border-radius:6px;padding:2px 7px;color:var(--dim)}.sp.on{border-color:var(--gold);color:var(--gold)}
+#net{position:fixed;top:52px;right:8px;z-index:19;width:min(380px,calc(100vw - 16px));max-height:calc(100vh - 70px);overflow:auto;background:rgba(10,16,28,.97);border:1px solid #2b3a55;border-radius:12px;color:#e9e2cf;font:14px/1.45 Georgia,serif;box-shadow:0 10px 30px rgba(0,0,0,.5)}#net .nw{padding:12px 14px 14px}#net .nh{display:flex;justify-content:space-between;align-items:center}#net h2{margin:0;font-size:19px;color:#e2b657}#net h3{margin:12px 0 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8fa0b8}#net p{margin:8px 0}#net .nsm{color:#9fb0c8;font-size:13px}#net .nrow{display:flex;gap:8px;margin:8px 0}#net input{width:84px;text-transform:uppercase;letter-spacing:.2em;text-align:center;background:#0d1626;color:#fff;border:1px solid #2b3a55;border-radius:8px;padding:7px;font:600 16px Georgia,serif}#net button{background:#16233a;color:#e9e2cf;border:1px solid #2b3a55;border-radius:8px;padding:7px 12px;font:14px Georgia,serif;cursor:pointer}#net button.pri{background:#e2b657;color:#1b1405;border-color:#e2b657;font-weight:600}#net .nk{display:block;width:100%;text-align:left;margin-bottom:5px}#net .nk.on{border-color:#e2b657;background:#22304a}#net .nk[disabled]{opacity:.5;cursor:default}#net .nk i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;border:1px solid rgba(255,255,255,.5)}#net .nk span{color:#9fb0c8;font-size:12.5px}#net .ncode{font-size:20px;letter-spacing:.2em;color:#e2b657}#net .ok{color:#7fd0a8}#net .wait{color:#e2b657}#net .nmsg{border-top:1px solid #2b3a55;padding-top:8px;color:#cfd8e8}
 #tr{position:fixed;top:8px;right:8px;z-index:6;display:flex;gap:6px}
 #tr button{background:var(--glass);border:1px solid var(--gold);color:var(--gold);border-radius:10px;padding:8px 13px;font-size:14px;font-weight:600}
 #gbtn{position:fixed;right:50px;bottom:8px;z-index:6;height:34px;background:var(--glass);border:1px solid var(--gold);color:var(--gold);border-radius:10px;padding:0 13px;font-size:14px;font-weight:600;cursor:pointer}#gbtn:hover{background:rgba(40,52,60,.95)}
@@ -110,11 +111,12 @@ svg.spark{width:100%;max-width:720px;height:60px;display:block}
 <div id="top"><b id="yr">Year 0</b><span id="wp">World population 0</span>
 <span><button class="sp" data-s="0">❚❚</button><button class="sp on" data-s="1">1×</button><button class="sp" data-s="3">3×</button><button class="sp" data-s="10">10×</button><button class="sp" data-s="40">40×</button><button class="sp" data-s="100">100×</button><button class="sp" data-s="200">200×</button></span></div>
 <button id="gbtn" title="Turn between the globe and the land">◍ Globe</button>
-<div id="tr"><button id="sbtn" title="Save this game under a name, or play a saved one">❖ Saved games</button><button id="cbtn">✒ Chronicle</button><button id="kbtn">⚜ Kingdoms</button></div>
+<div id="tr"><button id="nbtn" title="Play this world with a second person on another device">⚔ Two players</button><button id="sbtn" title="Save this game under a name, or play a saved one">❖ Saved games</button><button id="cbtn">✒ Chronicle</button><button id="kbtn">⚜ Kingdoms</button></div>
 <div id="ticker" hidden onclick="openPanel('c')"></div>
 <canvas id="globe" hidden></canvas>
 <canvas id="space" hidden></canvas>
 <div id="spmenu" hidden></div>
+<div id="net" hidden></div>
 <div id="status">The Great Sea</div>
 <button id="cast" hidden>✦ Enchant beasts</button>
 <div id="zoom"><button data-z="1.5">+</button><button data-z="0.667">−</button></div>
@@ -136,5 +138,6 @@ svg.spark{width:100%;max-width:720px;height:60px;display:block}
 <script src="js/facts.js"></script>
 <script src="js/story.js"></script>
 <script src="js/saves.js"></script>
+<script src="js/net.js"></script>
 </body>
 </html>
