@@ -792,9 +792,9 @@ function spaceAI(dtY){homePlanet();for(const k of kingdoms){if(k.era<11||!k.capi
   const cap=k.capital,pc=tpop(cap);if(pc<400)continue;const tg=planets.filter(p=>p!==curP&&p.kind==='rocky');if(!tg.length)continue;
   tg.sort((a,b)=>Math.hypot(a.x-curP.x,a.y-curP.y)-Math.hypot(b.x-curP.x,b.y-curP.y));const to=tg[Math.floor(Math.random()*Math.random()*tg.length)];
   const n=Math.round(clamp(pc*.05,120,600)),sol=Math.round(clamp(pc*.01,10,80));losePeople(cap,n+sol);const dist=Math.hypot(to.x-curP.x,to.y-curP.y);
-  missions.push({id:misc++,from:curP.id,to:to.id,kn:k.name,col:k.color,cult:CULT.indexOf(k.cult),gov:k.gov,kid:k.origin?k.origin.k:k.id,n,sol,t0:year,dur:clamp(3+dist/160,3,14)});launches.push({p:curP.id,x:cap.x,y:cap.y});
+  missions.push({own:k.owner||'',id:misc++,from:curP.id,to:to.id,kn:k.name,col:k.color,cult:CULT.indexOf(k.cult),gov:k.gov,kid:k.origin?k.origin.k:k.id,n,sol,t0:year,dur:clamp(3+dist/160,3,14)});launches.push({p:curP.id,x:cap.x,y:cap.y});
   note(k,k.name+' launches a starship from '+cap.name+' toward the planet '+to.name+', carrying '+n+' colonists and '+sol+' soldiers.',true);UI.toast(k.name+' launches a starship toward '+to.name);UI.sound('age')}}
-function colonyKingdom(m){const k=newKingdom();usedNames.delete(k.name);k.name=m.kn;k.color=m.col;k.cult=CULT[m.cult]||k.cult;k.era=11;k.eraStart=year;k.gov=GOV[m.gov]?m.gov:k.gov;k.origin={k:m.kid,p:m.from};k.regnal={};newRuler(k);return k}
+function colonyKingdom(m){const k=newKingdom();usedNames.delete(k.name);k.name=m.kn;k.color=m.col;k.cult=CULT[m.cult]||k.cult;k.era=11;k.eraStart=year;k.gov=GOV[m.gov]?m.gov:k.gov;k.origin={k:m.kid,p:m.from};if(m.own)k.owner=m.own; /* a colony belongs to the same player as the people who sent it */k.regnal={};newRuler(k);return k}
 function landMission(m){const from=planets.find(p=>p.id===m.from),fn=from?from.name:'another world';let kin=kingdoms.find(q=>(q.origin&&q.origin.k===m.kid)||q.id===m.kid);
  let site=null,bs=12;for(let i=0;i<400;i++){const x=3+Math.floor(Math.random()*(W-6)),y=3+Math.floor(Math.random()*(H-6));if(!siteOK(x,y))continue;const s=siteWorth(x,y);if(s>bs){bs=s;site=[x,y]}}
  const rivals=towns.filter(t=>t.k!==kin);let tgt=null,lx=0,ly=0;

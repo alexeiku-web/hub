@@ -98,6 +98,7 @@ const SPACE=(()=>{
   if(starAt(e.clientX,e.clientY)){st.sel='star';st.tool=null;panel();status('The star. Choose its kind, how many there are, and its heat and size. The worlds will change with it.');return}
   if(st.tool){const w=world(e.clientX,e.clientY),R=PR*st.size;if(planets.some(q=>Math.hypot(q.x-w[0],q.y-w[1])<R+PR*q.size+20)||Math.hypot(star.x-w[0],star.y-w[1])<R+starR()*(1+1.15*(star.n-1))+30){status('Too close to another planet. Click on emptier space.');return}
    if(planets.filter(q=>q.kind!=='hab').length>=8){status('Eight planets is the most this sky can hold.');return}
+   if(typeof MP!=='undefined'&&MP.guest()){MP.askPlanet(st.tool,w[0],w[1],st.size,st.water);st.tool=null;panel();status('Asking the host to add the planet\u2026');return}
    const np=addPlanet(st.tool,w[0],w[1],st.size,st.water);st.sel=np;st.tool=null;panel();status(np.kind==='gas'?'The gas giant '+np.name+' appears.':'The rocky planet '+np.name+' appears, '+np.water+'% of it sea. Select it and press Visit to shape its land.');UI.sound&&UI.sound('found')}
   else{st.sel=null;panel()}});
  cv.addEventListener('pointercancel',()=>st.drag=null);
