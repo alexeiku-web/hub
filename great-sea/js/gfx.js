@@ -625,7 +625,8 @@ function drawArmy(a,S){const lod=S<9?0:S<26?1:2,k=a.k,col=k?k.color:'#ddd';
  if(!a.pack)drawGeneral(a.x,a.y,k,dir,a.ph,mv,lod)}
 
 /* ---------- everything else that walks ---------- */
-function drawAgent(a,S){const lod=S<9?0:S<26?1:2,mv=!!a.mv;
+function drawAgent(a,S){if(a.kind==='mer')return; /* mer-warriors are drawn with the water things below */
+ const lod=S<9?0:S<26?1:2,mv=!!a.mv;
  const want=a.dir||1;if(a.vdir===undefined)a.vdir=want;if(want!==a.vdir){if(a.fs===undefined||a.fs>time)a.fs=time;if(time-a.fs>.45){a.vdir=want;a.fs=undefined}}else a.fs=undefined;const dir=a.vdir;
  const rk=a.kind==='beast'?'beast':a.kind==='settler'?'founder':roleOf(a);
  if(S<12){mark(a.x,a.y-(S>=7?.2:0),rk,Math.max(4.6/S,.16),a.kind==='beast'?BEASTC[a.b]:a.kind==='settler'?a.k.color:null);return}
@@ -714,6 +715,18 @@ function draw(){
   if(t.k.mad>year){const pu=.5+.5*Math.sin(time*6+t.id);ctx.strokeStyle='#d84cf0';ctx.globalAlpha=.45+.45*pu;ctx.lineWidth=Math.max(3/S,.18);ctx.setLineDash([.9,.5]);ctx.lineDashOffset=-time*2;ctx.beginPath();ctx.arc(t.x,t.y,t.rad+.6+pu*.4,0,6.283);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=.10+.08*pu;ctx.fillStyle='#d84cf0';ctx.beginPath();ctx.arc(t.x,t.y,t.rad,0,6.283);ctx.fill();ctx.globalAlpha=1}}
  /* a town changing hands: a ring in the conqueror's colour sweeps out over it */
  for(let i=flashes.length-1;i>=0;i--){const f=flashes[i];if(f.rt===undefined||f.rt>time)f.rt=time;const a=time-f.rt;if(a>3.5){flashes.splice(i,1);continue}if(curP&&f.p&&f.p!==curP.id)continue;const u=a/3.5;ctx.globalAlpha=(1-u)*.5;ctx.fillStyle=f.c;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(.2+u*.9),0,7);ctx.fill();ctx.globalAlpha=1-u;ctx.strokeStyle=f.c;ctx.lineWidth=Math.max(4/S,.3);ctx.beginPath();ctx.arc(f.x,f.y,f.r*(.2+u*1.1),0,7);ctx.stroke();ctx.globalAlpha=1}
+ /* boats being built at the shore, fleets on the water, fresh stumps, and the mer-warriors */
+ for(let i=chops.length-1;i>=0;i--){const c=chops[i];if(c.rt===undefined||c.rt>time)c.rt=time;const u=(time-c.rt)/6;if(u>1){chops.splice(i,1);continue}if(curP&&c.p&&c.p!==curP.id)continue;ctx.globalAlpha=1-u;ctx.fillStyle='#6b4a2a';ctx.beginPath();ctx.arc(c.x,c.y,.22,0,7);ctx.fill();ctx.fillStyle='#d9b98a';ctx.beginPath();ctx.arc(c.x,c.y,.12,0,7);ctx.fill();ctx.globalAlpha=1}
+ const hull=(x,y,L,mast,col)=>{ctx.fillStyle=col||'#6b4226';ctx.beginPath();ctx.moveTo(x-L,y-.12);ctx.quadraticCurveTo(x,y+.55,x+L,y-.12);ctx.closePath();ctx.fill();ctx.strokeStyle='#2e1c10';ctx.lineWidth=.07;ctx.stroke();if(mast){ctx.beginPath();ctx.moveTo(x,y-.1);ctx.lineTo(x,y-1.25);ctx.stroke();ctx.fillStyle='#efe6cf';ctx.beginPath();ctx.moveTo(x+.05,y-1.2);ctx.lineTo(x+.75,y-.55);ctx.lineTo(x+.05,y-.4);ctx.closePath();ctx.fill()}};
+ for(const a of armies){if(a.dead||!a.k)continue;
+  if(a.state==='ship')continue;
+  if(a.fleet&&wetT(a.x,a.y)){const n=Math.min(3,Math.max(1,Math.round(a.fleet.n/3))),big=a.fleet.kind!=='canoes';for(let i=0;i<n;i++)hull(a.x+(i-(n-1)/2)*1.7,a.y+.45+.06*Math.sin(time*2+i),big?1.2:.8,big,a.fleet.kind==='battleships'?'#5a6068':'#6b4226')}}
+ for(const m of agents){if(m.kind!=='mer'||m.dead)continue;const n=Math.min(6,Math.max(1,Math.ceil(m.n/10))),fighting=m.fight&&year-m.fight<1.5;
+  for(let i=0;i<n;i++){const an=i*2.4+m.ph,x=m.x+Math.cos(an)*(i?1.1:0),y=m.y+Math.sin(an)*(i?.8:0)+.08*Math.sin(time*2.3+i);
+   ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=.05;ctx.beginPath();ctx.ellipse(x,y+.18,.5+.08*Math.sin(time*3+i),.16,0,0,7);ctx.stroke();
+   ctx.fillStyle='#1f9e93';ctx.beginPath();ctx.ellipse(x,y,.24,.3,0,0,7);ctx.fill();ctx.fillStyle='#bfeee6';ctx.beginPath();ctx.arc(x,y-.34,.17,0,7);ctx.fill();
+   ctx.strokeStyle=fighting?'#ffd34a':'#d9c98a';ctx.lineWidth=.07;const tx=x+.34*(m.dir||1);ctx.beginPath();ctx.moveTo(tx,y+.25);ctx.lineTo(tx,y-.8);ctx.moveTo(tx-.14,y-.62);ctx.lineTo(tx-.14,y-.82);ctx.moveTo(tx+.14,y-.62);ctx.lineTo(tx+.14,y-.82);ctx.moveTo(tx-.14,y-.62);ctx.lineTo(tx+.14,y-.62);ctx.stroke()}
+  if(cam.s>=7){ctx.save();ctx.translate(m.x,m.y+1.05);ctx.scale(.034,.034);ctx.font='600 13px Georgia,serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(5,12,20,.85)';const tx=Math.round(m.n)+' mer-warriors'+(m.k?' of '+m.k.name:'');ctx.strokeText(tx,0,0);ctx.fillStyle=fighting?'#ffd34a':'#bfeee6';ctx.fillText(tx,0,0);ctx.restore()}}
  /* wildfires where a hot star is burning the land */
  for(let i=fires.length-1;i>=0;i--){const f=fires[i];if(f.rt===undefined||f.rt>time)f.rt=time;const a=time-f.rt;if(a>2.6){fires.splice(i,1);continue}if(curP&&f.p&&f.p!==curP.id)continue;const u=a/2.6,fl=.7+.3*Math.sin(time*18+f.x*3);ctx.globalAlpha=(1-u)*.85;ctx.fillStyle='#ff5a1e';ctx.beginPath();ctx.arc(f.x,f.y-u*.25,.62*fl,0,7);ctx.fill();ctx.fillStyle='#ffd34a';ctx.beginPath();ctx.arc(f.x,f.y-.12-u*.3,.32*fl,0,7);ctx.fill();ctx.globalAlpha=(1-u)*.35;ctx.fillStyle='#3a3a3a';ctx.beginPath();ctx.arc(f.x+u*.6,f.y-.6-u*1.4,.4+u*.5,0,7);ctx.fill();ctx.globalAlpha=1}
  /* roads between a realm's towns */
@@ -746,6 +759,15 @@ function draw(){
    for(let j=0;j<9;j++){const q=hsh(j+i*5),px=x+(q-.5)*cw*1.7,py=y-h-(hsh(j*3)-.3)*cw*.5,r=cw*(.32+hsh(j*7)*.28);const g3=ctx.createRadialGradient(px,py-r*.3,0,px,py,r);g3.addColorStop(0,a<6?'#f0b070':'#8d8078');g3.addColorStop(1,'#4a403a');ctx.fillStyle=g3;ctx.beginPath();ctx.arc(px,py,r,0,7);ctx.fill()}
    ctx.fillStyle='#6a5e56';ctx.beginPath();ctx.ellipse(x,y+.1,2+u*2.5,.7+u*.5,0,0,7);ctx.fill()}
   ctx.restore()}
+ /* soldiers felling trees and building their boats at the shore, drawn over the ranks */
+ for(const a of armies){if(a.dead||!a.k)continue;
+  if(a.state==='ship'&&a.ship){const s=a.ship,pr=clamp(s.cut/s.need,0,1),big=a.k.era>3;ctx.globalAlpha=.35+.65*pr;hull(a.x+1.4,a.y+.5,big?1.3:.9,big&&pr>.6);ctx.globalAlpha=1;
+   ctx.fillStyle='rgba(10,16,28,.75)';ctx.fillRect(a.x+.3,a.y+1.25,2.2,.26);ctx.fillStyle='#e2b657';ctx.fillRect(a.x+.3,a.y+1.25,2.2*pr,.26);
+   if(s.cx!==undefined){const kc=a.k.color||a.k.col||'#c9b27a';
+    /* soldiers out of the ranks: two felling the tree, one carrying a log down to the hull */
+    for(let i=0;i<2;i++){const px=s.cx+(i?.75:-.75),py=s.cy+.15,w=Math.sin(time*8+i*1.6);ctx.fillStyle=kc;ctx.fillRect(px-.13,py-.3,.26,.42);ctx.fillStyle='#e8c9a0';ctx.beginPath();ctx.arc(px,py-.42,.13,0,7);ctx.fill();ctx.strokeStyle='#6b4a2a';ctx.lineWidth=.07;const hx=px+(i?-1:1)*(.2+.3*Math.abs(w)),hy=py-.5+.35*Math.abs(w);ctx.beginPath();ctx.moveTo(px,py-.15);ctx.lineTo(hx,hy);ctx.stroke();ctx.fillStyle='#cfd3d8';ctx.fillRect(hx-.09,hy-.09,.18,.18)}
+    {const u=(time*.25)%1,lx=s.cx+(a.x+1.4-s.cx)*u,ly=s.cy+(a.y+.5-s.cy)*u;ctx.fillStyle='#7a5230';ctx.fillRect(lx-.4,ly-.62,.8,.16);ctx.fillStyle=kc;ctx.fillRect(lx-.12,ly-.45,.24,.4);ctx.fillStyle='#e8c9a0';ctx.beginPath();ctx.arc(lx,ly-.75,.12,0,7);ctx.fill()}
+    const sw=Math.sin(time*9);ctx.strokeStyle='#d8d8d8';ctx.lineWidth=.09;ctx.beginPath();ctx.moveTo(s.cx-.5,s.cy-.2);ctx.lineTo(s.cx-.5+.45*Math.cos(sw),s.cy-.2-.45*Math.abs(Math.sin(sw)));ctx.stroke();ctx.strokeStyle='rgba(107,74,42,.55)';ctx.lineWidth=.06;ctx.setLineDash([.3,.3]);ctx.beginPath();ctx.moveTo(s.cx,s.cy);ctx.lineTo(a.x+1.4,a.y+.5);ctx.stroke();ctx.setLineDash([])}}}
  /* starships leaving for other worlds */
  for(let i=launches.length-1;i>=0;i--){const l=launches[i];if(!curP||l.p!==curP.id){if(l.rt===undefined)l.rt=time;if(time-l.rt>9)launches.splice(i,1);continue}if(l.rt===undefined||l.rt>time)l.rt=time;const a=time-l.rt;if(a>9){launches.splice(i,1);continue}
   const s=Math.max(1.2,22/S),h=a<1.2?0:(a-1.2)*(a-1.2)*s*.9,x=l.x+1.5,y=l.y-h;ctx.save();
@@ -767,7 +789,7 @@ function draw(){
    if(t.plague){const q='\u2620 '+PLAGUES.find(d=>d.id===t.plague.id).n+' \u00b7 '+plaguePhase(t.plague)+' \u00b7 '+fmt((t.plague.I||0)*t.plague.p0)+' sick \u00b7 '+fmt(t.plague.dead)+' dead',yy=sy+(S>=9?40:26);ctx.font='600 11px Georgia,serif';ctx.strokeText(q,sx,yy);ctx.fillStyle='#d9f07a';ctx.fillText(q,sx,yy)}}}
  for(const a of armies){if(S<6||!a.k||!vis(a.x,a.y,3)||a.state==='battle')continue;const n=Math.ceil(armySize(a));if(!n&&a.state!=='muster')continue;const sx=(a.x-cam.x)*S,sy=(a.y-cam.y)*S-S*1.05;ctx.font='11px Georgia,serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(8,16,26,.85)';const tx=(a.pack?'🐾 ':'⚔ ')+n;ctx.strokeText(tx,sx,sy);ctx.fillStyle='#fff';ctx.fillText(tx,sx,sy);
   /* what the army is doing, so it is clear why it is or is not attacking */
-  if(S>=9&&!a.pack){const w=a.state==='march'&&a.target?'attacking '+a.target.name:a.state==='hunt'?'hunting an enemy army':a.state==='defend'&&a.target?'going to defend '+a.target.name:a.state==='retreat'?'going home':a.why||'';if(w){ctx.font='italic 10px Georgia,serif';ctx.strokeText(w,sx,sy-12);ctx.fillStyle=a.state==='march'||a.state==='hunt'?'#ffd27a':'#cfd8e6';ctx.fillText(w,sx,sy-12)}}}
+  if(S>=9&&!a.pack){const w=a.state==='march'&&a.target?'attacking '+a.target.name:a.state==='ship'?'felling trees to build '+boatKind(a.k):a.state==='hunt'?'hunting an enemy army':a.state==='defend'&&a.target?'going to defend '+a.target.name:a.state==='retreat'?'going home':a.why||'';if(w){ctx.font='italic 10px Georgia,serif';ctx.strokeText(w,sx,sy-12);ctx.fillStyle=a.state==='march'||a.state==='hunt'?'#ffd27a':'#cfd8e6';ctx.fillText(w,sx,sy-12)}}}
  for(const b of battles){if(!vis(b.x,b.y,6)||S<6)continue;const sx=(b.x-cam.x)*S,sy=(b.y-cam.y)*S-S*1.9;ctx.font='600 12px Georgia,serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(8,16,26,.85)';const tx=(b.town?'Battle of '+b.town.name:'Battle '+b.name)+' — '+Math.ceil(sideSize(b.att))+' against '+Math.ceil(sideSize(b.def));ctx.strokeText(tx,sx,sy);ctx.fillStyle='#ffd27a';ctx.fillText(tx,sx,sy)}
  if(hoverBrush){ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(hoverBrush[0],hoverBrush[1],hoverBrush[2]*S,0,6.283);ctx.stroke()}
 }

@@ -386,7 +386,7 @@ function declare(a,t){const k=a.k,o=t.k;addRel(o,k,-30);if(pactOn(k,o)){delete k
  /* whoever is attacked remembers it and will answer: an attack that is itself an answer starts no new grudge */
  if(!a.revenge&&k!==o&&!(o.grudge&&o.grudge.id===k.id&&year-o.grudge.y<40)){o.grudge={id:k.id,y:year,town:t.name};o.genCD=Math.min(o.genCD,1.5)}
  /* the defenders' armies turn for home */
- for(const d of armies)if(d.k===o&&!d.dead&&d.state!=='battle'&&d.state!=='defend'&&d.state!=='march'&&d.state!=='hunt'&&armySize(d)>=.5){ /* an army already on the attack presses on; only those at home turn out to defend */const mode=(o.boats?1:0);if(reachable(d.x,d.y,t,mode)){if(d.state==='march')note(o,'The army of '+o.name+' turns back to defend '+t.name+'.',false);d.state='defend';d.target=t;d.f=null}}}
+ for(const d of armies)if(d.k===o&&!d.dead&&d.state!=='battle'&&d.state!=='defend'&&d.state!=='march'&&d.state!=='hunt'&&d.state!=='ship'&&armySize(d)>=.5){ /* an army already on the attack presses on; only those at home turn out to defend */const mode=(o.boats?1:0);if(reachable(d.x,d.y,t,mode)){if(d.state==='march')note(o,'The army of '+o.name+' turns back to defend '+t.name+'.',false);d.state='defend';d.target=t;d.f=null}}}
 function capture(town,byK){const old=town.k;addRel(old,byK,-40);const j=old.towns.indexOf(town);if(j>=0)old.towns.splice(j,1);town.k=byK;byK.towns.push(town);if(byK.grudge&&byK.grudge.id===old.id){note(byK,byK.name+' has its revenge on '+old.name+': '+town.name+' is taken.',true);byK.grudge=null}{const sh=Math.min(.6,tpop(town)/Math.max(1,old.pop||1)*.6),lw=(old.wealth||0)*sh,lt=(old.treasury||0)*sh;old.wealth=(old.wealth||0)-lw;old.treasury-=lt;byK.wealth=(byK.wealth||0)+lw;byK.treasury+=lt;town.loot=lw+lt}if(byK.claim&&byK.claim.town===town)byK.claim=null;
  const reb=byK.rebelOf===old.id;losePeople(town,tpop(town)*(reb?.06:.25));town.drawN=-1;
  /* the victors pull down what stood there, give the place a name of their own and start building their own town on the site */
@@ -561,7 +561,7 @@ function madden(k,years){const was=k.mad>year;k.mad=year+(years||30);k.genCD=0;
    a.units.inf=(a.units.inf||0)+Math.round(n*.45);a.units.brig=(a.units.brig||0)+Math.round(n*.3);a.units.archer=(a.units.archer||0)+Math.round(n*.25);a.t=9;made++}}if(!was){note(k,'A madness falls on '+k.name+'. Its rulers see enemies everywhere and send their armies against every neighbour.',true);UI.toast(k.name+' goes mad')}return!was}
 function calm(k){if(!(k.mad>year))return false;k.mad=0;note(k,'The madness lifts from '+k.name+'. Its armies are called home.',true);for(const a of armies)if(a.k===k&&!a.dead&&(a.state==='march'||a.state==='hunt')){a.hunt=null;goHome(a)}return true}
 function considerAttack(a){const k=a.k;if(a.pack)return false;/* Future societies make war like anyone else; the old rule that a lone Future III society only defends is gone */const mad=!a.player&&(k.mad>year||frenzy);if(!mad&&(a.player?!genAttack:!autoWar)){a.why=a.player?'waiting: "My generals attack" is switched off':'waiting: wars are switched off';return false}if(armySize(a)<(mad?1:2)){a.why='too few soldiers to attack';return false}
- if(mad){let best=null,bd=1e9;const mode=(k.boats?1:0)|2,busy=new Set();for(const o of armies)if(o!==a&&o.k===k&&!o.dead&&o.target)busy.add(o.target.id);
+ if(mad){let best=null,bd=1e9;const mode=((k.noBoat||0)>year?0:1)|2 /* any army may cross water if it can build boats at the shore */,busy=new Set();for(const o of armies)if(o!==a&&o.k===k&&!o.dead&&o.target)busy.add(o.target.id);
   /* nearest first, and only the closest few are checked for a route: checking every town for every army froze big worlds */
   const cand=[];for(const t of towns){if(t.k===k||(allied(k,t.k)&&!(k.mad>year)))continue;const d=(t.x-a.x)**2+(t.y-a.y)**2;if(d<140*140)cand.push([d*(busy.has(t.id)?6:1),t])}cand.sort((p,q)=>p[0]-q[0]);
   for(let i=0;i<cand.length&&i<5;i++)if(canReach(a,cand[i][1],mode)){best=cand[i][1];break}
@@ -575,7 +575,7 @@ function considerAttack(a){const k=a.k;if(a.pack)return false;/* Future societie
    const nt=nearestTown(foe.x,foe.y);note(k,'The army of '+k.name+', '+Math.round(armySize(a))+' strong, marches out to destroy the army of '+foe.k.name+(nt?' near '+nt.name:'')+'.',true);return true}}
  const busy=new Set();if(k.crowded)for(const o of armies)if(o!==a&&o.k===k&&!o.dead&&o.target&&o.target.k)busy.add(o.target.k.id);
  const raid=!a.player&&!gr&&canRaid(k);a.raid=raid;
- const mode=(k.boats?1:0)|2,mpw=armyPower(a);let best=null,bd=1e9;for(const t of towns){if(t.k===k||friends(k,t.k))continue;if(gr&&t.k.id!==gr)continue;if(raid&&dev(t.k)>=dev(k))continue;const d=(t.x-a.x)**2+(t.y-a.y)**2;if(d<120*120&&canReach(a,t,mode)){const sc=a.player||gr?d:k.hungry||raid?-((t.Kmax||t.K||20)+(t.ores?t.ores.length*40:0))/(Math.sqrt(d)+25):-((t.out||.1)+tpop(t)*.002)*(t===cl?3:1)*weakF(t,mpw)*(busy.has(t.k.id)?.35:1)/(Math.sqrt(d)+25); /* the unprovoked go for the richest prize within reach, and above all a weak one; a crowded realm spreads its armies over every neighbour */if(sc<bd){bd=sc;best=t}}}
+ const mode=((k.noBoat||0)>year?0:1)|2 /* any army may cross water if it can build boats at the shore */,mpw=armyPower(a);let best=null,bd=1e9;for(const t of towns){if(t.k===k||friends(k,t.k))continue;if(gr&&t.k.id!==gr)continue;if(raid&&dev(t.k)>=dev(k))continue;const d=(t.x-a.x)**2+(t.y-a.y)**2;if(d<120*120&&canReach(a,t,mode)){const sc=a.player||gr?d:k.hungry||raid?-((t.Kmax||t.K||20)+(t.ores?t.ores.length*40:0))/(Math.sqrt(d)+25):-((t.out||.1)+tpop(t)*.002)*(t===cl?3:1)*weakF(t,mpw)*(busy.has(t.k.id)?.35:1)/(Math.sqrt(d)+25); /* the unprovoked go for the richest prize within reach, and above all a weak one; a crowded realm spreads its armies over every neighbour */if(sc<bd){bd=sc;best=t}}}
  if(!best){a.why='no enemy town it can reach';return false}
  let dp=0;for(const d of armies)if(d.k===best.k&&!d.dead)dp+=armyPower(d)*((d.x-best.x)**2+(d.y-best.y)**2<36?1.2:.5);
  const mp=armyPower(a);dp*=.6+Math.random()*.8; /* scouts' reports are never exact */
@@ -583,7 +583,37 @@ function considerAttack(a){const k=a.k;if(a.pack)return false;/* Future societie
  const big=(!a.player&&armySize(a)>=40)||raid; /* a really big army does not sit at home: it always marches on another town */
  if(!a.player&&!gr&&!big){const r=k.ruler,ag=GOV[k.gov].ag*(r?1.25-r.dip*.08:1)*(k.hungry?2.4:1)*(best===cl?2.2:1)*((best.k.wealth||0)>(k.wealth||0)?1.3:1)*(k.crowded?2.4:1)*(mp>dp*2.2?2.2:1)*(year-best.founded<40||tpop(best)<80?1.5:1);if(Math.random()>ag*1.1){a.why='getting ready to attack '+best.name;return false}if(best===cl&&!k.claim.told){k.claim.told=1;note(k,k.name+' presses its claim to '+best.name+' by force.',true)}}
  a.revenge=!!gr;a.target=best;a.state='march';a.f=null;a.why='';declare(a,best);return true}
-function updateArmy(a,dtY){const k=a.k,sp=(a.units.cav&&armySize(a)===a.units.cav?4.6:3.4)*dtY;a.mv=0;
+/* ---------- boats: an army that must cross water stops at the shore, fells trees from forest close by and builds its own boats ---------- */
+const chops=[];
+function boatKind(k){return k.era<=3?'canoes':k.era<=8?'warships':'battleships'}
+function wetT(x,y){x|=0;y|=0;if(x<0||y<0||x>=W||y>=H)return false;const t=type[y*W+x];return t===SEA||t===FRESH}
+function needBoat(a){if(a.fleet||a.pack)return false;if(wetT(a.x,a.y)){a.fleet={kind:boatKind(a.k),n:1};return false}if(a.wp&&wetT(a.wp[0],a.wp[1]))return true;
+ /* look one tile ahead along the route, the same way the next step will be chosen */
+ const f=a.f;if(!f)return false;const cx=clamp(a.x|0,0,W-1),cy=clamp(a.y|0,0,H-1);let b=-1,bd=f[cy*W+cx];if(bd<0)return false;for(let k=0;k<8;k++){const x=cx+DX[k],y=cy+DY[k];if(x<0||y<0||x>=W||y>=H)continue;const v=f[y*W+x];if(v>=0&&v<bd){bd=v;b=k}}
+ return b>=0&&wetT(cx+DX[b],cy+DY[b])}
+function shipStep(a,dtY){const k=a.k,t=a.target,s=a.ship;if(!s||!t||!towns.includes(t)||t.k===k){a.ship=null;a.state=a.home?'retreat':'idle';return}k.warT=6;s.t+=dtY;
+ if(s.cut<s.need&&s.t>=(s.cut+1)*.35){let bx=-1,by=-1,bd=13*13;const cx=a.x|0,cy=a.y|0;for(let dy=-12;dy<=12;dy++)for(let dx=-12;dx<=12;dx++){const x=cx+dx,y=cy+dy;if(x<0||y<0||x>=W||y>=H||type[y*W+x]!==FOREST)continue;const d=dx*dx+dy*dy;if(d<bd){bd=d;bx=x;by=y}}
+  if(bx<0){note(k,'The army of '+k.name+' reaches the water on its way to '+t.name+', but there is no forest near the shore to build boats from. It turns back.',false);a.why='no forest near the shore to build boats';a.ship=null;a.cool=year+10;k.noBoat=year+25;goHome(a);return}
+  setTile(bx,by,GRASS);s.cut++;s.cx=bx+.5;s.cy=by+.5;if(chops.length<300)chops.push({x:bx+.5,y:by+.5,p:curP?curP.id:0})}
+ if(s.cut>=s.need&&s.t>=s.need*.35+.5){const kind=boatKind(k);a.fleet={kind,n:s.need};a.ship=null;a.state='march';a.f=null;a.dt=0;k.boatTold=k.boatTold||{};const first=!k.boatTold[kind];k.boatTold[kind]=1;
+  note(k,'The army of '+k.name+' fells '+s.need+' tree'+(s.need>1?'s':'')+' and builds '+kind+' to cross the water to '+t.name+'.',first)}}
+/* ---------- mer-warriors: they live in the water, guard the coast of the nearest civilization, and grow in number by themselves ---------- */
+const MERCAP=60;
+function updateMer(a,dtY){a.mv=0;let k=a.k&&kingdoms.includes(a.k)&&a.k.towns.length?a.k:null;
+ if(!k){const t=nearestTown(a.x,a.y);if(t){a.k=t.k;a.town=t;k=t.k}else{a.n-=dtY*.5;if(a.n<1)a.dead=true;return}}
+ a.n=Math.min(MERCAP,a.n+a.n*.035*(1-a.n/MERCAP)*dtY); /* their own logistic growth, about 3.5% a year toward 60 a pod */
+ let foe=null,bd=20*20;for(const o of armies){if(o.dead||!o.k||o.k===k||friends(k,o.k)||!o.target||o.target.k!==k||(o.state!=='march'&&o.state!=='ship'))continue;const d=(o.x-a.x)**2+(o.y-a.y)**2;if(d>=bd)continue;
+  let wet=false;for(let dy=-3;dy<=3&&!wet;dy++)for(let dx=-3;dx<=3;dx++)if(wetT(o.x+dx,o.y+dy)){wet=true;break}if(wet){bd=d;foe=o}}
+ const swim=(tx,ty,sp)=>{const dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy);if(d<.05)return;const st=Math.min(sp,d),nx=a.x+dx/d*st,ny=a.y+dy/d*st;a.dir=dx<0?-1:1;if(wetT(nx,ny)){a.x=nx;a.y=ny;a.mv=1}else if(wetT(nx,a.y)){a.x=nx;a.mv=1}else if(wetT(a.x,ny)){a.y=ny;a.mv=1}};
+ if(foe){swim(foe.x,foe.y,3.6*dtY);a.foe=year;const d=Math.hypot(foe.x-a.x,foe.y-a.y);
+  if(d<4.2){const sz=armySize(foe),hit=a.n*.5*dtY;if(sz>0){const f=Math.max(0,1-hit/sz);for(const u in foe.units)foe.units[u]*=f}a.n-=Math.min(a.n,sz*.012*dtY*tech(foe.k.era));a.fight=year;
+   if(!a.told){a.told=1;note(k,'Mer-warriors rise from the water to defend the coast of '+k.name+' against the army of '+foe.k.name+'.',false)}
+   if(armySize(foe)<1){foe.dead=true;a.told=0;note(k,'The mer-warriors of '+k.name+' destroy the army of '+foe.k.name+' at the water’s edge'+(a.town&&towns.includes(a.town)?' near '+a.town.name:'')+'.',true)}
+   if(a.n<1){a.dead=true;note(k,'The mer-warriors guarding '+k.name+' are wiped out by the army of '+foe.k.name+'.',true)}}return}
+ a.told=0;a.t-=dtY;if(a.t<=0||!a.go){a.t=1.5+Math.random()*2;for(let i=0;i<8;i++){const x=(a.hx||a.x)+(Math.random()-.5)*10,y=(a.hy||a.y)+(Math.random()-.5)*10;if(wetT(x,y)){a.go=[x,y];break}}}
+ if(a.go)swim(a.go[0],a.go[1],1.1*dtY)}
+function updateArmy(a,dtY){if(a.state==='garrison'&&a.fleet)a.fleet=null;if(a.state==='ship'){a.mv=0;shipStep(a,dtY);return}
+ const k=a.k,sp=(a.units.cav&&armySize(a)===a.units.cav?4.6:3.4)*dtY;a.mv=0;
  if(k&&!kingdoms.includes(k)){a.dead=true;return}
  if(k&&(k.rogue||k.exp)&&!k.towns.length&&a.state!=='march'&&a.state!=='battle')a.state='guard';
  switch(a.state){
@@ -602,9 +632,10 @@ function updateArmy(a,dtY){const k=a.k,sp=(a.units.cav&&armySize(a)===a.units.ca
   {const ox=townRad(t)+1.5;if((a.x-t.x-ox)**2+(a.y-t.y-1)**2>2){const r=nav(a,t,k.boats?1:0,sp,ox,1);if(r<0)stepTo(a,t.x+ox,t.y+1,sp);return}}
   a.t+=dtY;if(a.t>=(k.mad>year||frenzy?1.5:armySize(a)>=40?2:4)){a.t=0;if(a.pack)return;if(!considerAttack(a)&&k.warT<=0)a.state='muster'}break}
  case 'march':{const t=a.target;if(!t||!towns.includes(t)||t.k===k){a.state=a.home?'retreat':'idle';return}k.warT=6;t.k.warT=6;t.threat=year;
+  if(needBoat(a)){a.state='ship';a.ship={t:0,cut:0,need:clamp(Math.ceil(armySize(a)/12),1,10)};a.why='';return} /* water ahead: build boats first */
   if(k.nuke&&!a.pack&&a.nukeT!==t.id&&year>=(k.nukeCD||0)&&(a.x-t.x)**2+(a.y-t.y)**2<AIRR[Math.max(9,k.era)]**2){a.nukeT=t.id;askNuke(k,t,'war');if(!towns.includes(t)){a.state=a.home?'retreat':'idle';return}}
   if(k.era>=9&&!a.pack){const R=AIRR[k.era];if((a.x-t.x)**2+(a.y-t.y)**2<R*R){a.air=(a.air||0)+dtY;if(a.air>=.35){a.air=0;airStrike(a,t)}}}
-  const r=nav(a,t,(k.boats?1:0)|2,sp,townRad(t)+5.5,.8);if(r<0){a.dt+=dtY;if(a.dt>4){a.dt=0;note(k,'The army of '+k.name+' finds no way through to '+t.name+' and turns back.',false);a.state='retreat'}}else if(r>0)arrive(a);break}
+  const r=nav(a,t,1|2,sp,townRad(t)+5.5,.8);if(r<0){a.dt+=dtY;if(a.dt>4){a.dt=0;note(k,'The army of '+k.name+' finds no way through to '+t.name+' and turns back.',false);a.state='retreat'}}else if(r>0)arrive(a);break}
  case 'defend':{const t=a.target;if(!t||!towns.includes(t)||t.k!==k){a.state='retreat';return}
   const r=nav(a,t,k.boats?1:0,sp,townRad(t)+1.5,1);if(r>0||r<0){a.home=t;a.state='garrison';a.t=0}break}
  case 'retreat':{let t=a.home;if(!t||!towns.includes(t)||t.k!==k){t=a.home=nearestTown(a.x,a.y,q=>q.k===k);if(!t){a.dead=true;return}}
@@ -622,14 +653,14 @@ function enchant(s){const t=s.town,k=t?t.k:s.k,who=t?'The sorcerer of '+t.name:'
  for(const b of agents)if(b.kind==='beast'&&!b.dead&&(b.x-s.x)**2+(b.y-s.y)**2<=16*16){units[b.b]=(units[b.b]||0)+1;n++;sx+=b.x;sy+=b.y;b.dead=true}
  if(!n){UI.status('No wild beasts are within reach of '+who.replace(/^T/,'t')+'. Place some within about 16 tiles of him.');return false}
  const a=newArmy(sx/n,sy/n,k,t,true);a.pack=true;a.units=units;a.state='garrison';armies.push(a);s.cast=year;UI.sound('spell');
- const mode=(k.boats?1:0)|2;let best=null,bd=1e9;for(const o of towns){if(o.k===k)continue;const d=(o.x-a.x)**2+(o.y-a.y)**2;if(d<bd&&reachable(a.x,a.y,o,mode)){bd=d;best=o}}
+ const mode=((k.noBoat||0)>year?0:1)|2 /* any army may cross water if it can build boats at the shore */;let best=null,bd=1e9;for(const o of towns){if(o.k===k)continue;const d=(o.x-a.x)**2+(o.y-a.y)**2;if(d<bd&&reachable(a.x,a.y,o,mode)){bd=d;best=o}}
  if(!t){a.state='guard';if(best){a.target=best;a.state='march';declare(a,best);note(k,who+' enchants '+n+' wild beasts and leads them against '+best.name+'.',true)}else{note(k,who+' enchants '+n+' wild beasts. They gather around him.',true);UI.status('No settlement can be reached yet, so the beasts stay with the sorcerer and will march when one appears.')}return true}
  if(best){a.target=best;a.state='march';declare(a,best);note(k,'The sorcerer of '+t.name+' enchants '+n+' wild beasts and sends them against '+best.name+'.',true)}
  else{note(k,'The sorcerer of '+t.name+' enchants '+n+' wild beasts to guard the settlement.',false);UI.status('No rival settlement can be reached, so the beasts will guard '+t.name+'.')}
  return true}
 
 /* ---------- people and animals ---------- */
-function updateAgent(a,dtY){const sp=2.6*dtY;a.mv=0;
+function updateAgent(a,dtY){if(a.kind==='mer'){updateMer(a,dtY);return}const sp=2.6*dtY;a.mv=0;
  switch(a.kind){
  case 'founder':{if(!a.site){a.t-=dtY;if(a.t<=0){a.t=2;a.site=findSite(a.x,a.y,14)}return}
   if(stepTo(a,a.site[0]+.5,a.site[1]+.5,sp)){if(siteOK(a.site[0],a.site[1])){const k=a.k&&kingdoms.includes(a.k)?a.k:null;if(k||liveKingdoms()<MAXK)foundTown(a.site[0],a.site[1],k,{farmer:2});a.dead=true}else a.site=null}break}
