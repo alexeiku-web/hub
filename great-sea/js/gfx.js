@@ -202,8 +202,8 @@ function windows(x,y,w,h,cols,rows,c,ww,wh){for(let r=0;r<rows;r++)for(let q=0;q
 /* ---------- houses, by era and by size ---------- */
 const HUTS=[1,3,4].map(i=>{const im=new Image();im.src='img/hut-'+i+'.webp';return im}),WORKS=[1,4].map(i=>{const im=new Image();im.src='img/works-'+i+'.webp';return im});
 /* photographs of real buildings by kind: bz Bronze Age mudbrick, ir Iron Age roundhouse, md medieval half-timbered, rn Renaissance palazzo, fa brick factory, of concrete office block, tc glass technology campus, cl Roman town house, vl Roman villa, tp Roman temple, fu future garden tower */
-const BPHO={},BPW={bz:2,ir:1.9,md:1.9,rn:2.7,fa:3.3,of:2.1,tc:3.1,fu:1.7,cl:2.2,vl:2.8,tp:2.7};
-[['cl',4],['vl',4],['tp',4],['bz',4],['ir',4],['md',4],['rn',4],['fa',8],['of',4],['tc',8],['fu',4]].forEach(([p,n])=>{BPHO[p]=Array.from({length:n},(_,i)=>{const im=new Image();im.src='img/bd-'+p+'-'+(i+1)+'.webp';return im})});
+const BPHO={},BPW={bz:2,ir:1.9,md:1.9,rn:2.7,fa:3.3,of:2.1,tc:3.1,fu:1.7,dk:1.9,cl:2.2,vl:2.8,tp:2.7};
+[['dk',15],['cl',4],['vl',4],['tp',4],['bz',4],['ir',4],['md',4],['rn',4],['fa',8],['of',4],['tc',8],['fu',4]].forEach(([p,n])=>{BPHO[p]=Array.from({length:n},(_,i)=>{const im=new Image();im.src='img/bd-'+p+'-'+(i+1)+'.webp';return im})});
 /* what a town of each age is built of. c: ordinary buildings. g: the grander kinds, which appear once a town has grown and take up to the share gf of it */
 const ERAB=[null,{c:['bz','bz','hut']},{c:['ir']},{c:['cl'],g:['vl','vl','tp'],gf:.4},{c:['md','ir']},{c:['md']},{c:['md'],g:['rn'],gf:.35},{c:['md','md','rn'],g:['rn'],gf:.45},{c:['md','md','rn'],g:['fa'],gf:.42},{c:['of','of','rn','md'],g:['fa','of'],gf:.3},{c:['tc','of','of'],g:['tc'],gf:.4},{c:['tc','fu','of'],g:['fu'],gf:.55}];
 function photoBld(im,x,y,w){if(!im.complete||!im.naturalWidth)return false;const h=w*im.naturalHeight/im.naturalWidth;E(x+w*.12,y+.03,w*.56,w*.14,'rgba(0,0,0,.24)');ctx.drawImage(im,x-w/2,y-h+w*.1,w,h);return true}
@@ -212,8 +212,10 @@ const HS=[
  {k:'house',wall:'#f1e8d4',roof:'#c0593a',win:'#5a4a3a'},{k:'house',wall:'#8b6b47',roof:'#b89d5c',low:1},{k:'house',wall:'#ecdfc3',roof:'#7a4a32',tim:1,win:'#3a2f25',chim:1},
  {k:'house',wall:'#f2e1c2',roof:'#b5492f',win:'#3d3a45',chim:1,tall:1},{k:'house',wall:'#b96a4e',roof:'#4d5560',win:'#e8e2c8',chim:1,tall:1},{k:'house',wall:'#9a4f3b',roof:'#3f444c',win:'#e9d79a',chim:1,tall:1,smoke:1},
  {k:'block',wall:'#c9ccd1',win:'#4f6276'},{k:'block',wall:'#7fa9c9',win:'#d8f0ff',glass:1},{k:'dome',wall:'#eef4f7',roof:'#6fe0e6'}];
+let DKW=0;
 function drawHouse(x,y,e,v,tier,lod,grow){const st=HS[e],big=v>.82&&tier>=1?1.35:v>.6?1.12:.92,s=(.5+.14*v)*big;
- if(lod>0){const EB=ERAB[Math.min(e,11)],h1=v*977|0;
+ {const EB=ERAB[Math.min(e,11)],h1=v*977|0;
+  if(e>=11&&DKW>=.2&&((v*613)%1)<DKW*1.5&&photoBld(BPHO.dk[(v*7919|0)%15],x,y,s*BPW.dk))return; /* a decaying Future city: ruins spread through it as it wears out */
   if(e===0){if(photoBld(HUTS[(v*97|0)%3],x,y,s*1.8))return}
   else if(EB){const gf=(EB.gf||0)*(grow===undefined?1:grow),list=EB.g&&v>1-gf?EB.g:EB.c,key=list[h1%list.length];
    if(key==='hut'){if(photoBld(HUTS[(v*97|0)%3],x,y,s*1.8))return}
@@ -237,8 +239,12 @@ function drawHouse(x,y,e,v,tier,lod,grow){const st=HS[e],big=v>.82&&tier>=1?1.35
 
 /* ---------- landmark buildings ---------- */
 function drawSpecial(b,x,y,kcol,lod){const p=b.done?1:b.prog;ctx.save();if(!b.done)ctx.globalAlpha=.4+.5*p;if(b.ruin){ctx.filter='grayscale(.85) brightness(.5)';ctx.globalAlpha=.8}
- E(x+.3,y+.04,1,.22,'rgba(0,0,0,.2)');
- switch(b.shape){
+/* landmark buildings are shown with the supplied photographs only; the old drawn shapes are gone. Standing stones and barrows, which have no photograph, are not drawn */
+ {const pk={fort:'ir',temple:'tp',church:'tp',market:'vl',monastery:'md',hall:'md',castle:'rn',cathedral:'rn',dome:'rn',printer:'md',factory:'fa',station:'fa',power:'fa',block:'of',spire:'fu'}[b.shape],hN=b.name.length*3+(b.name.charCodeAt(0)||0);
+  if(b.shape==='forge'){const bl=b.name==='Iron bloomery';if(photoBld(WORKS[bl?1:0],x,y+.2,2.3)&&b.done)smoke(x+(bl?.62:-.42),y-1.7,3,.9)}
+  else if(pk){const arr=BPHO[b.shape==='block'&&/Data|Research/.test(b.name)?'tc':b.shape==='dome'&&/Research/.test(b.name)?'tc':pk];photoBld(arr[hN%arr.length],x,y+.1,BPW[pk]*1.25*(.7+.3*p))}
+  ctx.restore();return}
+  switch(b.shape){
  case 'stones':for(let i=0;i<8;i++){const a=i/8*6.283+.3,sx=x+Math.cos(a)*.6,sy=y-.1+Math.sin(a)*.28;box(sx-.07,sy,.13,.1,.42+(i%2)*.06,'#9a9a94','#b0afa8')}box(x-.33,y-.52,.66,.1,.08,'#a5a49d','#b8b7b0');break;
  case 'barrow':ctx.fillStyle='#6d9a55';ctx.beginPath();ctx.ellipse(x,y,.85,.55,0,Math.PI,0);ctx.fill();ctx.fillStyle='#5a8748';ctx.beginPath();ctx.ellipse(x+.3,y,.5,.4,0,Math.PI,0);ctx.fill();box(x-.16,y,.06,.08,.3,'#a09d95');box(x+.1,y,.06,.08,.3,'#a09d95');R(x-.1,y-.26,.2,.26,'#241f18');R(x-.18,y-.34,.36,.07,'#b0ada5');break;
  case 'forge':if(b.done&&lod>0&&photoBld(WORKS[b.name==='Iron bloomery'?1:0],x,y+.2,2.3)){smoke(x+(b.name==='Iron bloomery'?.62:-.42),y-1.7,3,.9);break}box(x-.45,y,.9,.7,.42,'#6b5843');R(x-.14,y-.3,.28,.3,'#ff9a3a');R(x-.09,y-.2,.18,.2,'#ffd27a');roof(x-.45,y,.9,.7,.42,.36,'#54483a',lod);box(x+.18,y-.55,.14,.12,.45,'#4a4038');smoke(x+.25,y-1,3,.8);break;
@@ -347,6 +353,7 @@ const PHOTO={0:{front:[mkIm('sn-1'),mkIm('sn-2'),mkIm('sn-3'),mkIm('sn-4'),mkIm(
 /* role photographs by era: when a profession has its own sheet it is used, so farmers, bakers, smiths and nobles look their part */
 const RPH={1:{farmer:bset('fa1',[1,2,3,4]),baker:bset('bk1',[1,2,3,4]),smith:bset('sm1',[1,2,3,4]),noble:bset('nb1',[1,2,3,4])}};
 function photoMan(x,y,ph,dir,mv,away,era,pr){const P0=PHOTO[era],R=RPH[era]&&RPH[era][pr];if(!P0&&!R)return false;const set=R?R:(away&&P0.back.length?P0.back:P0.front),im=set[(ph*7|0)%set.length];if(!im.complete||!im.naturalWidth)return false;
+ if(R&&R.h)return photoFig(R,x,y,ph,dir,mv,R.h,R.hip,mv?0:Math.sin(time*2.2+ph*5)*.02*(R.work||0));
  const IW=im.naturalWidth,IH=im.naturalHeight,h=.74,w=h*IW/IH,HIP=.56,t=time*7.5+ph*2,wk=mv?Math.sin(t):0,br=Math.sin(time*1.9+ph)*.006;
  ctx.save();ctx.translate(x,y);E(.02,0,.15+Math.abs(wk)*.02,.045,'rgba(0,0,0,.3)');ctx.scale(dir,1);
  const top=-h+.025-Math.abs(Math.cos(t))*(mv?.014:0),hy=top+h*HIP,lh=h*(1-HIP);
@@ -398,19 +405,30 @@ function photoFig(set,x,y,ph,dir,mv,h,HIP,sway){const im=set[(Math.abs(ph)*7|0)%
  const IW=im.naturalWidth,IH=im.naturalHeight,w=h*IW/IH,t=time*7.5+ph*2,wk=mv?Math.sin(t):0,br=Math.sin(time*1.9+ph)*.006;
  ctx.save();ctx.translate(x,y);E(.01,0,Math.min(w*.45,.2),.045,'rgba(0,0,0,.3)');ctx.scale(dir,1);
  const top=-h+.02-Math.abs(Math.cos(t))*(mv?.012:0);
- if(!HIP){ctx.translate(0,top+h);ctx.rotate(wk*.025+(sway||0));ctx.scale(1,1+br);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();return true}
+ const idle=mv?0:Math.sin(time*1.3+ph*3)*.012;
+ if(!HIP){ /* robed or wide-stanced figures move as one piece: they rock, breathe, and their hem swings as they walk */
+  ctx.translate(0,top+h);ctx.rotate(wk*.03+(sway||0)+idle);ctx.transform(1,0,wk*.05,1,0,0);ctx.scale(1,1+br);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();return true}
  const hy=top+h*HIP,lh=h*(1-HIP);
  for(let sd=0;sd<2;sd++){const sg=sd?1:-1,sw=wk*sg,lift=mv?Math.max(0,-Math.cos(t)*sg)*.06:0;ctx.save();ctx.translate(-w/2+sd*w/2,hy);ctx.transform(1,0,sw*.2,1-lift,0,0);
   ctx.drawImage(im,sd*IW/2-(sd?1:0),IH*HIP-1,IW/2+1,IH*(1-HIP)+1,sd?-.004:0,-.004,w/2+.004,lh+.004);ctx.restore()}
- ctx.save();ctx.translate(0,hy);ctx.rotate(wk*.035);ctx.scale(1,1+br);ctx.drawImage(im,0,0,IW,IH*HIP,-w/2,-h*HIP,w,h*HIP+.004);ctx.restore();
+ /* the body above the hips bends in two pieces, so the chest, head and weapon swing further than the waist */
+ const r1=wk*.035+(sway||0)*1.1+idle,CH=HIP*.52,lo=h*(HIP-CH);
+ ctx.save();ctx.translate(0,hy);ctx.rotate(r1);ctx.scale(1,1+br);ctx.drawImage(im,0,IH*CH,IW,IH*(HIP-CH),-w/2,-lo,w,lo+.004);
+ ctx.translate(0,-lo);ctx.rotate(r1*.8+(sway||0)*.9-wk*.02);ctx.drawImage(im,0,0,IW,IH*CH+1,-w/2,-h*CH,w,h*CH+.008);ctx.restore();
  ctx.restore();return true}
 const GPH={0:bset('g0',[1,2,3,4])},FPH={0:bset('f0',[1,2,3,4])};
 /* photographed soldiers by era and troop type; a ring in the realm's colour sits under each so armies stay readable */
 const SPH={0:{knight:{set:bset('k0',[1,2,3,4]),h:.8,hip:.6},archer:{set:bset('a0',[1,2,3,4]),h:.78,hip:0},cav:{set:bset('c0',[1,2,3,4]),h:.8,hip:.58},inf:{set:bset('i0',[1,2,3,4]),h:.82,hip:.6},brig:{set:bset('b0',[1,2,3,4]),h:.8,hip:.6}},
  1:{knight:{set:bset('k1',[1,2,3,4]),h:.8,hip:.62}}};
 const sph=(e,u,p,h,hip,mount)=>{(SPH[e]=SPH[e]||{})[u]={set:bset(p,[1,2,3,4]),h:h||.8,hip:hip===undefined?.6:hip,mount};};
-sph(1,'archer','a1');sph(1,'inf','i1');GPH[1]=bset('g1',[1,2,3,4]);FPH[1]=bset('f1',[1,2,3,4]);sph(1,'brig','b1');PHOTO[1].front.push(...bset('w1',[1,2,3,4]));const rph=(e,r,p)=>{(RPH[e]=RPH[e]||{})[r]=bset(p,[1,2,3,4])};
-rph(2,'farmer','fa2');rph(2,'baker','bk2');rph(2,'smith','sm2');rph(2,'noble','nb2');sph(2,'knight','k2');sph(2,'archer','a2');sph(2,'inf','i2');sph(2,'cav','c2',1.35,.78,'c2');GPH[2]=bset('g2',[1,2,3,4]);FPH[2]=bset('f2',[1,2,3,4]);sph(2,'brig','b2');PHOTO[2].front.push(...bset('w2',[1,2,3,4]));/*SPH-ADD*/
+sph(1,'archer','a1');sph(1,'inf','i1');GPH[1]=bset('g1',[1,2,3,4]);FPH[1]=bset('f1',[1,2,3,4]);sph(1,'brig','b1');PHOTO[1].front.push(...bset('w1',[1,2,3,4]));const rph=(e,r,p,h,hip,work)=>{const st=bset(p,[1,2,3,4]);if(h){st.h=h;st.hip=hip;st.work=work}(RPH[e]=RPH[e]||{})[r]=st;return st};
+/* people and soldiers of every age from the Iron Age on, from the supplied sheets: farmer, baker, smith, noble; knight, archer, infantry, cavalry */
+rph(2,'farmer','fa2',0.765,0.551,1);rph(2,'baker','bk2',0.762,0,0.5);rph(2,'smith','sm2',0.786,0.563,1);rph(2,'noble','nb2',0.798,0,0);sph(2,'knight','k2',0.752,0.542);sph(2,'archer','a2',0.775,0);sph(2,'inf','i2',0.74,0.519);sph(2,'cav','c2',1.371,.78,'c2');rph(3,'farmer','fa3',0.786,0.563,1);rph(3,'baker','bk3',0.781,0.56,0.5);rph(3,'smith','sm3',0.802,0.572,1);rph(3,'noble','nb3',0.786,0,0);sph(3,'knight','k3',0.809,0.574);sph(3,'archer','a3',0.764,0);sph(3,'inf','i3',0.743,0.536);sph(3,'cav','c3',1.302,.78,'c3');rph(4,'farmer','fa4',0.735,0.533,1);rph(4,'baker','bk4',0.774,0,0.5);rph(4,'smith','sm4',0.774,0.557,1);rph(4,'noble','nb4',0.787,0,0);sph(4,'knight','k4',0.74,0.529);sph(4,'archer','a4',0.794,0);sph(4,'inf','i4',0.74,0.518);sph(4,'cav','c4',1.386,.78,'c4');rph(5,'farmer','fa5',0.764,0.551,1);rph(5,'baker','bk5',0.794,0.568,0.5);rph(5,'smith','sm5',0.795,0.568,1);rph(5,'noble','nb5',0.791,0,0);sph(5,'knight','k5',0.752,0.542);sph(5,'archer','a5',0.74,0);sph(5,'inf','i5',0.74,0.534);sph(5,'cav','c5',1.324,.78,'c5');rph(6,'farmer','fa6',0.742,0.537,1);rph(6,'baker','bk6',0.781,0.56,0.5);rph(6,'smith','sm6',0.783,0.561,1);rph(6,'noble','nb6',0.793,0.567,0);sph(6,'knight','k6',0.776,0.556);sph(6,'archer','a6',0.775,0);sph(6,'inf','i6',0.74,0.534);sph(6,'cav','c6',1.2,.78,'c6');rph(7,'farmer','fa7',0.72,0.516,1);rph(7,'baker','bk7',0.753,0.544,0.5);rph(7,'smith','sm7',0.773,0.556,1);rph(7,'noble','nb7',0.782,0.561,0);sph(7,'knight','k7',0.801,0.57);sph(7,'archer','a7',0.781,0);sph(7,'inf','i7',0.755,0.544);sph(7,'cav','c7',1.403,.78,'c7');rph(8,'farmer','fa8',0.761,0.549,1);rph(8,'baker','bk8',0.782,0.561,0.5);rph(8,'smith','sm8',0.777,0.558,1);rph(8,'noble','nb8',0.786,0.563,0);sph(8,'knight','k8',0.808,0.574);sph(8,'archer','a8',0.766,0);sph(8,'inf','i8',0.753,0.543);sph(8,'cav','c8',1.27,.78,'c8');rph(10,'farmer','fa10',0.789,0.565,1);rph(10,'baker','bk10',0.772,0.555,0.5);rph(10,'smith','sm10',0.752,0.543,1);rph(10,'noble','nb10',0.793,0.567,0);sph(10,'knight','k10',0.802,0.571);sph(10,'archer','a10',0.76,0);sph(10,'inf','i10',0.772,0.554);sph(10,'cav','c10',.8,.56);rph(11,'farmer','fa11',0.764,0.551,1);rph(11,'baker','bk11',0.782,0.561,0.5);rph(11,'smith','sm11',0.778,0.559,1);rph(11,'noble','nb11',0.775,0,0);sph(11,'knight','k11',0.805,0.572);sph(11,'archer','a11',0.774,0);sph(11,'inf','i11',0.806,0.573);sph(11,'cav','c11',.95,0);
+GPH[2]=bset('g2',[1,2,3,4]);FPH[2]=bset('f2',[1,2,3,4]);sph(2,'brig','b2');PHOTO[2].front.push(...bset('w2',[1,2,3,4]));
+/* the Modern Age has no sheet of its own yet and borrows the Industrial one. From Classical Antiquity on, commoners are a mix of farmers and smiths, brigands are armed farmers, generals are the heavy soldiers and founders the nobles */
+RPH[9]=RPH[8];SPH[9]=SPH[8];
+for(let e=3;e<=11;e++){const R=RPH[e],fa=R.farmer;if(!R.common){const cm=[...fa,...R.smith];cm.h=fa.h;cm.hip=fa.hip;cm.work=.6;R.common=cm}if(!SPH[e].brig)SPH[e].brig={set:fa,h:fa.h+.04,hip:fa.hip};if(!GPH[e])GPH[e]=SPH[e].knight.set;if(!FPH[e])FPH[e]=R.noble}
+/*SPH-ADD*/
 function photoSoldier(x,y,u,e,kcol,dir,ph,mv,sw,fall){const P=SPH[e]&&SPH[e][u];if(!P)return false;const im=P.set[(Math.abs(ph)*7|0)%P.set.length];if(!im.complete||!im.naturalWidth)return false;
  ctx.save();ctx.translate(x,y);ctx.strokeStyle=kcol;ctx.lineWidth=.035;ctx.beginPath();ctx.ellipse(0,0,.17,.06,0,0,6.283);ctx.stroke();
  if(P.mount){if(fall)ctx.rotate(dir*fall*1.3);ctx.scale(dir,1);BPH[P.mount]=BPH[P.mount]||{im:P.set,h:P.h,hip:P.hip};const o=photoBeast(P.mount,ph,mv&&!fall,0,sw,11);ctx.restore();return o}
@@ -425,7 +443,7 @@ function chariot(x,y,kcol,dir,ph,mv,fall){const im=CH1[(Math.abs(ph)*7|0)%2];if(
 function drawSoldier(x,y,u,e,kcol,dir,ph,mv,sw,fall,lod){
  if(UNITS[u].beast){beast(x,y,u,dir,ph,mv,lod,fall,sw);return}
  if(lod>1&&u==='cav'&&e===1&&chariot(x,y,kcol,dir,ph,mv,fall))return;
- if(lod>1&&photoSoldier(x,y,u,e,kcol,dir,ph,mv,sw,fall))return;
+ if(photoSoldier(x,y,u,e,kcol,dir,ph,mv,sw,fall))return;
  const L=soldierLook(u,e,kcol);L.dir=dir;L.ph=ph;L.mv=mv;L.swing=sw;L.fall=fall;
  if(L.mounted&&!fall){horse(x,y,dir,ph,mv,['#6b4a2c','#3a2a1e','#a8804a','#d9d2c4'][(ph*4|0)%4],lod);human(x-.02*dir,y-.2,L,lod)}else human(x,y,L,lod)}
 
@@ -501,8 +519,8 @@ function drawClutter(x0,y0,x1,y1){ctx.lineCap='round';const fl=[],rk=[],rd=[];
  ctx.strokeStyle='#6b4a2c';ctx.lineWidth=.035;ctx.beginPath();for(let i=0;i<rd.length;i+=2){const sw=Math.sin(time*2+rd[i]*2)*.03;ctx.moveTo(rd[i]+sw*.8,rd[i+1]-.2);ctx.lineTo(rd[i]+sw,rd[i+1]-.27)}ctx.stroke();
  for(let i=0;i<rk.length;i+=3){const q=rk[i+2];E(rk[i]+q*.3,rk[i+1]+q*.25,q*1.1,q*.45,'rgba(0,0,0,.22)');E(rk[i],rk[i+1],q,q*.7,'#8a8780');E(rk[i]-q*.25,rk[i+1]-q*.22,q*.5,q*.32,'#b3b0a8')}}
 function drawTrees(x0,y0,x1,y1){let n=0;
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x,t=type[i];if(isWaterT(t)||townMask[i])continue;const r=rnd[i];let c=0;
-  if(t===FOREST)c=r>.45?2:1;else if(t===MOUNT)c=0;else{ /* scattered trees thicken toward a forest edge */
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x,t=type[i];if(isWaterT(t)||(townMask[i]&&t!==FOREST))continue;const r=rnd[i];let c=0;
+  if(t===FOREST)c=townMask[i]?(r>.5?1:0):r>.45?2:1; /* a settlement in a forest keeps about half its trees standing among the houses */else if(t===MOUNT)c=0;else{ /* scattered trees thicken toward a forest edge */
    let nf=0;if(x>0&&type[i-1]===FOREST)nf++;if(x<W-1&&type[i+1]===FOREST)nf++;if(y>0&&type[i-W]===FOREST)nf++;if(y<H-1&&type[i+W]===FOREST)nf++;
    const base=t===GRASS?.06:t===DESERT||t===SAND?0:.1;c=r>1-base-nf*.22?1:0}
   for(let k=0;k<c&&n<tbuf.length-5;k++){const bx=x+.15+.7*hash2(x*3+k,y),by=y+.3+.65*hash2(x,y*3+k+11),sz=.8+.5*hash2(x+k*7,y+5);
@@ -588,13 +606,18 @@ function drawTown(t,S){if(t.plague)plagueHaze(t,S);const k=t.k,e=k.era,pop=tpop(
  if(t.drawN!==n){t.drawN=n;t.drawList=t.slots.slice(10,10+n).filter(s=>isLand(t.x+s.dx,t.y+s.dy)).sort((a,b)=>a.dy-b.dy)}
  const rad=townRad(t),walled=tier>=1&&n>=10;
  /* trodden ground and streets */
- E(t.x,t.y-.1,rad*.92,rad*.72,e>=8?'rgba(120,120,125,.35)':'rgba(150,125,90,.3)');
+ let wooded=0;for(const o of [[0,0],[-2,0],[2,0],[0,-2],[0,2],[-3,-2],[3,2]])if(tAt(t.x+o[0],t.y+o[1])===FOREST)wooded++;wooded=wooded>=3&&e<9;
+ /* in woodland the cleared ground is only a faint leaf-litter patch, and trees stand in front of the houses as well as behind */
+ E(t.x,t.y-.1,rad*.92,rad*.72,wooded?'rgba(74,70,40,.16)':e>=8?'rgba(120,120,125,.35)':'rgba(150,125,90,.3)');
  if(lod>0&&n>6){ctx.strokeStyle=e>=8?'rgba(70,72,78,.6)':e>=3?'rgba(170,160,140,.7)':'rgba(120,95,60,.5)';ctx.lineWidth=.16;ctx.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/2+.5;ctx.moveTo(t.x,t.y);ctx.lineTo(t.x+Math.cos(a)*rad,t.y-.1+Math.sin(a)*rad*.78)}ctx.stroke()}
  if(walled)drawWall(t,rad,e,false,lod);
- const grow=clamp((n-4)/28,0,1),sp=t.buildings.slice(-8),items=t.drawList.map(s=>({y:t.y+s.dy,s}));
+ DKW=t.worn||0;const grow=clamp((n-4)/28,0,1),sp=t.buildings.slice(-8),items=t.drawList.map(s=>({y:t.y+s.dy,s}));
  sp.forEach((b,i)=>{const a=i/Math.max(3,sp.length)*6.283+.4,q=sp.length>4?1.25:1;items.push({y:t.y+Math.sin(a)*1.6*q,b,x:t.x+Math.cos(a)*2.3*q})});items.sort((a,b)=>a.y-b.y);
  for(const it of items){if(it.b)drawSpecial(it.b,it.x,it.y,k.color,lod);else drawHouse(t.x+it.s.dx,it.y,e,it.s.v,tier,lod,grow)}
  if(walled)drawWall(t,rad,e,true,lod);
+ if(wooded){const nT=Math.min(16,6+Math.floor(rad*2.5)),id=t.id||1;for(let i=0;i<nT;i++){const an=hsh(id*3.7+i)*6.283,rr=rad*(.45+hsh(id+i*7.3)*.6),x=t.x+Math.cos(an)*rr,y=t.y+.25+Math.abs(Math.sin(an))*rr*.78,im=TPH[(i*5+id)&15];
+   if(!im.complete||!im.naturalWidth||!isLand(x,y))continue;const sz=.9+.5*hsh(i*11+id),h=sz*TPHH[((i*5+id)&15)>>2],w=h*im.naturalWidth/im.naturalHeight,sw=Math.sin(time*2.6+i*2+id)*.04*sz;
+   E(x+.14*sz,y+.03,.3*sz,.11*sz,'rgba(10,30,20,.22)');ctx.save();ctx.transform(1,0,-sw/h,1,x,y);ctx.drawImage(im,-w/2,-h*.975,w,h);ctx.restore()}}
  /* boats and the boatyard */
  if(t.shore){const sx=t.shore[0],sy=t.shore[1];for(let i=0;i<t.boats;i++)boatHull(sx+.9+i*.75,sy+.55+Math.sin(time*2+i)*.02,1.1,e>=1);
   if(t.boat){const p=t.boat.prog;R(sx-.45,sy+.05,.9,.05,'#7a5a36');ctx.strokeStyle='#8a6238';ctx.lineWidth=.03;ctx.beginPath();const ribs=Math.ceil(p*8);for(let i=0;i<ribs;i++){const rx=sx-.32+i*.09;ctx.moveTo(rx,sy+.04);ctx.quadraticCurveTo(rx+.02,sy-.14,rx+.05,sy-.18)}ctx.stroke();if(p>.5){ctx.fillStyle='rgba(107,74,44,'+(p-.3).toFixed(2)+')';ctx.beginPath();ctx.moveTo(sx-.36,sy-.02);ctx.quadraticCurveTo(sx,sy+.1,sx+.4,sy-.06);ctx.lineTo(sx+.32,sy-.12);ctx.lineTo(sx-.3,sy-.1);ctx.fill()}
@@ -606,12 +629,20 @@ function drawTown(t,S){if(t.plague)plagueHaze(t,S);const k=t.k,e=k.era,pop=tpop(
    if(d<.08){a.w-=.016;if(a.w<=0){a.w=1+Math.random()*3;if(a.pr==='farmer'&&t.nf>0){const f=t.fields[(Math.random()*t.nf)|0];a.tx=t.x+f.dx+(Math.random()-.5)*.6;a.ty=t.y+f.dy+(Math.random()-.5)*.4}else{const an=Math.random()*6.283,r=Math.random()*rad*.8;a.tx=t.x+Math.cos(an)*r;a.ty=t.y+Math.sin(an)*r*.78}if(!isLand(a.tx,a.ty)){a.tx=a.x;a.ty=a.y}}}
    else{a.x+=(a.tx-a.x)/d*.014;a.y+=(a.ty-a.y)/d*.014;a.dir=a.tx<a.x?-1:1}
    if(S<48)mark(a.x,a.y-.95,a.pr,Math.max(4/S,.07));
-   if(S>=22&&photoMan(a.x,a.y,a.ph,a.dir||1,d>=.08,d>=.08&&a.ty<a.y-.3,e,a.pr))continue;
+   if(photoMan(a.x,a.y,a.ph,a.dir||1,d>=.08,d>=.08&&a.ty<a.y-.3,e,a.pr))continue;
    const L=profLook(a.pr,a.ph,e);L.dir=a.dir||1;L.ph=a.ph;L.mv=d>=.08;if(d<.08&&L.swingable)L.swing=(Math.sin(time*5+a.ph)+1)/2;human(a.x,a.y,L,lod)}}
 }
 
 /* ---------- battles ---------- */
 /* shells, bombs, missiles and drones in flight, and where they land */
+/* photographs of explosions, four of each: shell bursts, bomb fireballs with smoke, missile flashes with a shock ring, and the blue plasma of the Future ages */
+const EXP={};['shell','bomb','missile','plasma'].forEach(n=>{EXP[n]=bset('ex-'+n,[1,2,3,4])});
+/* one explosion at q = 0..1 of its life: a flash, a fireball that swells fast and then slows, and a fade as the smoke lifts */
+function expl(x,y,kind,q,seed,sz){const im=EXP[kind][seed&3];if(!im.complete||!im.naturalWidth)return false;if(q>=1||q<0)return true;
+ const g=1-Math.pow(1-Math.min(1,q*2.4),3),s=sz*(.22+.9*g)*(kind==='bomb'?1+q*.35:1),a=q<.5?1:Math.max(0,1-(q-.5)/.5),w=s*im.naturalWidth/im.naturalHeight;
+ ctx.save();if(q<.2){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=1-q/.2;C(x,y-.1,sz*.5,kind==='plasma'?'rgba(150,215,255,.85)':'rgba(255,236,190,.85)');ctx.globalCompositeOperation='source-over'}
+ ctx.globalAlpha=a;ctx.drawImage(im,x-w/2,y-s*(kind==='missile'||kind==='plasma'?.55:.82)-q*(kind==='bomb'?.6:.15),w,s);
+ if(kind==='plasma'&&q<.6){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(1-q/.6)*.6;ctx.drawImage(im,x-w*.62,y-s*.68,w*1.24,s*1.24)}ctx.restore();return true}
 function drawStrikes(S,vis){for(const s of strikes){if(s.rt===undefined)s.rt=time;const age=time-s.rt,dur=s.kind==='shell'?.9:s.kind==='bomb'?1.7:s.kind==='missile'?1.5:2;if(age>dur+1.3)continue;if(!vis(s.x1,s.y1,12)&&!vis(s.x0,s.y0,12))continue;
   const dx=s.x1-s.x0,dy=s.y1-s.y0,dist=Math.hypot(dx,dy)||1,p=Math.min(1,age/dur),lw=Math.max(.03,1.2/S);
   if(p<1){if(s.kind==='bomb'){/* a bomber crosses high above and lets go over the target */
@@ -623,7 +654,7 @@ function drawStrikes(S,vis){for(const s of strikes){if(s.rt===undefined)s.rt=tim
     if(s.kind==='shell')E(0,0,.09,.04,'#1c1c20');else if(s.kind==='missile'){P('#e6e8ea',[-.22,-.035,.16,-.035,.26,0,.16,.035,-.22,.035]);P('#c23a2a',[-.22,-.035,-.3,-.09,-.14,-.035]);P('#c23a2a',[-.22,.035,-.3,.09,-.14,.035]);C(-.27,0,.05,'#ffb347')}
     else if(vehPhoto(['dstealth','dsurv','dquad'][((s.x0*7+s.y0*3)|0)%3],(s.x1+s.y1)|0,.75)){}
     else{P('#2b3138',[-.14,-.03,.14,-.03,.2,0,.14,.03,-.14,.03]);R(-.03,-.2,.05,.4,'#2b3138');C(.12,0,.02,'#7fd0ff')}ctx.restore()}}
-  else{const q=(age-dur)/1.3,r=.25+q*1.1;ctx.globalAlpha=Math.max(0,1-q*1.6);C(s.x1,s.y1-.1,r*.8,'#ffd27a');C(s.x1,s.y1-.1,r*.45,'#fff6d8');ctx.globalAlpha=Math.max(0,.75-q*.75);C(s.x1-.1,s.y1-.4-q*1.2,r*.9,'#4a4038');C(s.x1+.3,s.y1-.2-q*.9,r*.7,'#5b5048');C(s.x1,s.y1-.7-q*1.6,r*.6,'#6b6058');ctx.globalAlpha=1;
+  else{const q=(age-dur)/1.3,r=.25+q*1.1;if(expl(s.x1,s.y1,s.e>=11?'plasma':s.kind==='bomb'?'bomb':s.kind==='missile'?'missile':'shell',q,(s.x1*7+s.y1*3)|0,s.kind==='shell'?2:s.kind==='bomb'?3.2:2.8))continue;ctx.globalAlpha=Math.max(0,1-q*1.6);C(s.x1,s.y1-.1,r*.8,'#ffd27a');C(s.x1,s.y1-.1,r*.45,'#fff6d8');ctx.globalAlpha=Math.max(0,.75-q*.75);C(s.x1-.1,s.y1-.4-q*1.2,r*.9,'#4a4038');C(s.x1+.3,s.y1-.2-q*.9,r*.7,'#5b5048');C(s.x1,s.y1-.7-q*1.6,r*.6,'#6b6058');ctx.globalAlpha=1;
    if(q<.25&&s.kind!=='shell'){ctx.strokeStyle='rgba(255,240,200,'+(.6-q*2.4).toFixed(2)+')';ctx.lineWidth=lw*2;ctx.beginPath();ctx.ellipse(s.x1,s.y1,r*2.2,r*.8,0,0,7);ctx.stroke()}}}}
 function battleVis(b){if(!b.vis)b.vis={A:[],D:[],dead:[]};const V=b.vis;
  const sync=(list,arms,side)=>{const want={};let tot=0;for(const a of arms)for(const u in a.units){want[u]=(want[u]||0)+a.units[u];tot+=a.units[u]}
@@ -637,6 +668,8 @@ function battleVis(b){if(!b.vis)b.vis={A:[],D:[],dead:[]};const V=b.vis;
 function drawBattle(b,S){const V=battleVis(b),lod=S<9?0:S<26?1:2,ak=b.att[0]?b.att[0].k:null,dk=b.town?b.town.k:(b.def[0]?b.def[0].k:null);if(!dk)return;
  if(S<7){C(b.x,b.y,5/S+Math.sin(time*8)*1.5/S,'rgba(255,200,80,.9)');return}
  E(b.x,b.y+.2,3.2,1.5,'rgba(120,95,60,.28)');
+ /* from the Industrial Age battles are fought with shells, bombs and missiles; Future armies fight with blue plasma */
+ {const be=Math.max(ak?ak.era:0,dk.era);if(be>=8)for(let i=0;i<(be>=10?4:3);i++){const T=1.5+i*.41,pz=(time+i*.9+((b.x*3.1+b.y*1.7)%1))/T,q=pz%1,n=Math.floor(pz);expl(b.x+(hsh(n*7+i)-.5)*5,b.y+(hsh(n*13+i+3)-.5)*2.4,be>=11?'plasma':be>=10?(i%2?'missile':'shell'):i%2?'bomb':'shell',q,n+i,be>=11?2.1:be>=10?1.8:1.5)}}
  for(const d of V.dead){const age=time-d.t;if(age>9)continue;ctx.globalAlpha=clamp(1-(age-5)/4,0,1);drawSoldier(d.x,d.y,d.u,d.k?d.k.era:0,d.k?d.k.color:'#888',d.side>0?-1:1,1,0,0,Math.min(1,age*2.5),lod);ctx.globalAlpha=1}
  const all=[];
  const place=(list,side,k)=>{list.forEach((f,i)=>{const col=Math.floor(i/6),row=i%6,sw=(Math.sin(time*6.5+f.ph*3)+1)/2,lunge=sw>.75?.13:0;
@@ -651,7 +684,7 @@ function drawBattle(b,S){const V=battleVis(b),lod=S<9?0:S<26?1:2,ak=b.att[0]?b.a
  if(ak){const g=b.att.find(a=>!a.pack);if(g)drawGeneral(b.x+3.1,b.y-.2,ak,-1,g.ph,false,lod)}
  {const g=b.def.find(a=>!a.pack);if(g)drawGeneral(b.x-3.1,b.y-.2,dk,1,g.ph,false,lod)}}
 function drawGeneral(x,y,k,dir,ph,mv,lod){const col=k?k.color:'#ddd',e=k?k.era:0;
- if(lod>1&&GPH[e]&&photoFig(GPH[e],x,y,ph,dir,mv,.88,.6)){ctx.strokeStyle='#5a3d22';ctx.lineWidth=.03;ctx.beginPath();ctx.moveTo(x-.3*dir,y);ctx.lineTo(x-.3*dir,y-1.05);ctx.stroke();const w=Math.sin(time*4+ph)*.03;P(col,[x-.3*dir,y-1.05,x-.3*dir+.3*dir,y-.99+w,x-.3*dir,y-.86]);return}
+ if(GPH[e]&&photoFig(GPH[e],x,y,ph,dir,mv,.88,.6)){ctx.strokeStyle='#5a3d22';ctx.lineWidth=.03;ctx.beginPath();ctx.moveTo(x-.3*dir,y);ctx.lineTo(x-.3*dir,y-1.05);ctx.stroke();const w=Math.sin(time*4+ph)*.03;P(col,[x-.3*dir,y-1.05,x-.3*dir+.3*dir,y-.99+w,x-.3*dir,y-.86]);return}
  if(e>=1){horse(x,y,dir,ph,mv,'#3a2a1e',lod);human(x-.02*dir,y-.2,{dir,ph,mv,top:e>=7?col:'#9aa3ad',cape:'#8f1d1d',hat:e>=7?'hat':'helm',hatc:e>=7?'#22222c':'#c9ccd1',plume:'#d94f4f',tool:'banner',flag:col,nolegs:1,s:1.05},lod)}
  else human(x,y,{dir,ph,mv,top:'#7a5a3a',cape:'#8f1d1d',tool:'banner',flag:col,beard:'#3a2a1a',s:1.05},lod)}
 function drawArmy(a,S){const lod=S<9?0:S<26?1:2,k=a.k,col=k?k.color:'#ddd';
@@ -681,7 +714,7 @@ function drawAgent(a,S){if(a.kind==='mer')return; /* mer-warriors are drawn with
  if(a.kind!=='beast')drawBeingOnWater(a.x,a.y,1);
  if(S<48&&a.kind!=='beast')mark(a.x,a.y-(a.kind==='miner'?.72:.95),rk,Math.max(4/S,.07));
  switch(a.kind){
- case 'founder':{const fe=kingdoms.length?Math.min(...kingdoms.map(k=>k.era)):0;if(S>=22&&FPH[fe]&&photoFig(FPH[fe],a.x,a.y,a.ph,dir,mv,.84,.6))break}human(a.x,a.y,{dir,ph:a.ph,mv,top:'#7a3fa0',cape:'#4a2466',hat:'crown',tool:'banner',flag:'#f4c430',long:1},lod);break;
+ case 'founder':{const fe=kingdoms.length?Math.min(...kingdoms.map(k=>k.era)):0;if(FPH[fe]&&photoFig(FPH[fe],a.x,a.y,a.ph,dir,mv,.84,.6))break}human(a.x,a.y,{dir,ph:a.ph,mv,top:'#7a3fa0',cape:'#4a2466',hat:'crown',tool:'banner',flag:'#f4c430',long:1},lod);break;
  case 'settler':human(a.x,a.y,{dir,ph:a.ph,mv,top:a.k.color,tool:'banner',flag:a.k.color},lod);for(let i=0;i<5;i++){const L=profLook(i<3?'farmer':'common',a.ph+i,0);L.dir=dir;L.ph=a.ph+i;L.mv=mv;L.tool=null;L.sack=i%2?'#8a7a5a':null;human(a.x-dir*(.3+i*.24),a.y+.14*(i%2?1:-1),L,lod)}break;
  case 'civ':{if(S>=22&&photoMan(a.x,a.y,a.ph,dir,mv,false,a.town?a.town.k.era:(kingdoms.length?99:0),a.pr))break;const L=profLook(a.pr,a.ph,0);L.dir=dir;L.ph=a.ph;L.mv=mv;human(a.x,a.y,L,lod);break}
  case 'recruit':{const L=profLook(a.pr,a.ph,0);L.dir=dir;L.ph=a.ph;L.mv=mv;human(a.x,a.y,L,lod);break}
@@ -733,7 +766,7 @@ function drawRoads(S,vis){const segs=roadNet();if(!segs.length)return;ctx.lineCa
    const big=j%7===3,L=(big?.42:.24)*(e>=11?1.1:1),Wd=big?.15:.12;
    if(S<14){ctx.fillStyle=e>=11?'#bff3ff':CARC[j%8];ctx.fillRect(x-.09,y-.09,.18,.18);continue}
    ctx.save();ctx.translate(x,y);ctx.rotate(an+(fw?0:Math.PI));
-   if(!big&&S>=20&&vehPhoto(e>=11?'pod':e>=10?(j%5?'carm':'car50'):e>=9?(j%3?'car50':'car20'):'car20',j>>1,L*1.5)){ctx.restore();continue}
+   if(vehPhoto(e>=11?'pod':e>=10?(j%5?'carm':'car50'):e>=9?(j%3?'car50':'car20'):'car20',j>>1,L*(big?1.15:1.5))){ctx.restore();continue}
    if(e>=11){ctx.fillStyle='rgba(110,225,255,.35)';ctx.fillRect(-L*1.4,-Wd*.3,L*.9,Wd*.6);ctx.fillStyle=j%3?'#eef4f8':'#9fb6c6';ctx.beginPath();ctx.ellipse(0,0,L/2,Wd/2,0,0,7);ctx.fill();ctx.fillStyle='rgba(30,60,90,.8)';ctx.beginPath();ctx.ellipse(L*.08,0,L*.22,Wd*.3,0,0,7);ctx.fill()}
    else{ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-L/2+.03,-Wd/2+.04,L,Wd);ctx.fillStyle=big?(j%2?'#d8d4c8':'#b5452f'):CARC[j%8];ctx.fillRect(-L/2,-Wd/2,L,Wd);if(S>=22){ctx.fillStyle='rgba(170,210,235,.9)';if(big)ctx.fillRect(L/2-.08,-Wd/2+.015,.06,Wd-.03);else{ctx.fillRect(L*.08,-Wd/2+.015,L*.2,Wd-.03);ctx.fillRect(-L*.32,-Wd/2+.015,L*.14,Wd-.03)}}}
    ctx.restore()}}}

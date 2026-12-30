@@ -329,7 +329,7 @@ function updateTown(t,dtY){const k=t.k,E=ERAS[k.era],G=GOV[k.gov];let p=tpop(t);
 /* ---------- kingdoms ---------- */
 function updateKingdom(k,dtY){
  let p=0;const m=[0,0,0,0,0,0];let boats=false;for(const t of k.towns){p+=tpop(t);for(let i=1;i<6;i++)m[i]+=t.metal[i];if(t.boats>0)boats=true}k.pop=p;k.metal=m;k.boats=boats;
- {let cap=0;for(const t of k.towns)cap+=t.Kmax||t.K||20;futureStep(k);diploStep(k,dtY);k.nuke=k.era>=11&&k.fut===3; /* nuclear weapons belong to Future III alone */
+ {let cap=0;for(const t of k.towns)cap+=t.Kmax||t.K||20;futureStep(k);diploStep(k,dtY);/* a Future society that has been attacked does not let it rest: it keeps its grudge, raises armies and takes the attacker's towns until none are left */if(k.era>=11&&k.grudge){const fo=kingdoms.find(q=>q.id===k.grudge.id);if(fo&&fo.towns.length&&!friends(k,fo))k.grudge.y=Math.max(k.grudge.y,year-8)}k.nuke=k.era>=11&&k.fut===3; /* nuclear weapons belong to Future III alone */
   if(k.mad&&k.mad<=year){k.mad=0;note(k,'The madness of '+k.name+' burns itself out. Its armies go home.',true)}
   k.cap=cap;k.press=cap?p/cap:0;k.decay=k.towns.some(t=>(t.worn||0)>=.2);const h=(k.press>=.85||k.decay)&&p>30;
   if(h&&!k.hungry&&year-(k.hungerY===undefined?-99:k.hungerY)>40){k.hungerY=year;note(k,k.name+' has filled its land: '+Math.round(p)+' people on ground that can feed '+Math.round(cap)+'. Its people look abroad for more.',true)}k.hungry=h}
@@ -360,7 +360,7 @@ function updateKingdom(k,dtY){
    if(k.crowded&&!was&&autoWar&&!k.crowdTold){k.crowdTold=1;note(k,k.name+' is hemmed in by '+nb.size+' neighbours with no room to grow. It arms against all of them.',true)}}
   const threatened=k.towns.find(t=>year-t.threat<8);
   const rival=nearestTown(c.x,c.y,t=>t.k!==k&&(t.x-c.x)**2+(t.y-c.y)**2<110*110);
-  if((threatened&&mine<1+k.towns.length/3)||(autoWar&&rival&&p>18&&mine<1+Math.floor(k.towns.length/3))||(autoWar&&rival&&k.hungry&&p>40&&mine<1+Math.floor(k.towns.length/2))||(autoWar&&k.grudge&&year-k.grudge.y<40&&mine<1)||(autoWar&&k.crowded&&p>40&&mine<Math.min(3,k.nbrN))||(autoWar&&canRaid(k)&&mine<1+Math.floor(k.towns.length/2))||(k.mad>year&&p>12&&mine<Math.min(4,1+k.towns.length))){if(k.mad>year)k.genCD=3;const h=threatened||c;
+  if((threatened&&mine<1+k.towns.length/3)||(autoWar&&rival&&p>18&&mine<1+Math.floor(k.towns.length/3))||(autoWar&&rival&&k.hungry&&p>40&&mine<1+Math.floor(k.towns.length/2))||(autoWar&&k.grudge&&year-k.grudge.y<40&&mine<(k.era>=11?3:1))||(autoWar&&k.crowded&&p>40&&mine<Math.min(3,k.nbrN))||(autoWar&&canRaid(k)&&mine<1+Math.floor(k.towns.length/2))||(k.mad>year&&p>12&&mine<Math.min(4,1+k.towns.length))){if(k.mad>year)k.genCD=3;const h=threatened||c;
    armies.push(newArmy(h.x+townRad(h)+1.5,h.y+1,k,h,false));note(k,'A general is appointed at '+h.name+'.',false)}}
 }
 function nearestTown(x,y,pred){let b=null,bd=1e9;for(const t of towns){if(pred&&!pred(t))continue;const d=(t.x-x)**2+(t.y-y)**2;if(d<bd){bd=d;b=t}}return b}
@@ -566,7 +566,7 @@ function madden(k,years){const was=k.mad>year;k.mad=year+(years||30);k.genCD=0;
 function calm(k){if(!(k.mad>year))return false;k.mad=0;note(k,'The madness lifts from '+k.name+'. Its armies are called home.',true);for(const a of armies)if(a.k===k&&!a.dead&&(a.state==='march'||a.state==='hunt')){a.hunt=null;goHome(a)}return true}
 /* in a two-player game the two sides are out to defeat each other */
 function mpRiv(a,b){return typeof MP!=='undefined'&&MP.on()&&!!a.owner&&!!b.owner&&a.owner!==b.owner}
-function considerAttack(a){const k=a.k;if(a.pack)return false;/* Future societies make war like anyone else; the old rule that a lone Future III society only defends is gone */const mad=!a.player&&(k.mad>year||frenzy);if(!mad&&(a.player?!genAttack:!autoWar)){a.why=a.player?'waiting: "My generals attack" is switched off':'waiting: wars are switched off';return false}if(armySize(a)<(mad?1:2)){a.why='too few soldiers to attack';return false}
+function considerAttack(a){const k=a.k;if(a.pack)return false;/* Future societies make war like anyone else and are never limited to defending; attacked, they strike back and overrun the attacker */const mad=!a.player&&(k.mad>year||frenzy);if(!mad&&(a.player?!genAttack:!autoWar)){a.why=a.player?'waiting: "My generals attack" is switched off':'waiting: wars are switched off';return false}if(armySize(a)<(mad?1:2)){a.why='too few soldiers to attack';return false}
  if(mad){let best=null,bd=1e9;const mode=((k.noBoat||0)>year?0:1)|2 /* any army may cross water if it can build boats at the shore */,busy=new Set();for(const o of armies)if(o!==a&&o.k===k&&!o.dead&&o.target)busy.add(o.target.id);
   /* nearest first, and only the closest few are checked for a route: checking every town for every army froze big worlds */
   const cand=[];for(const t of towns){if(t.k===k||(allied(k,t.k)&&!(k.mad>year)))continue;const d=(t.x-a.x)**2+(t.y-a.y)**2;if(d<140*140)cand.push([d*(busy.has(t.id)?6:1),t])}cand.sort((p,q)=>p[0]-q[0]);
