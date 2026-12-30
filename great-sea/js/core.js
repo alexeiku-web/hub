@@ -607,10 +607,12 @@ function shipStep(a,dtY){const k=a.k,t=a.target,s=a.ship;if(!s||!t||!towns.inclu
   note(k,'The army of '+k.name+' fells '+s.need+' tree'+(s.need>1?'s':'')+' and builds '+kind+' to cross the water to '+t.name+'.',first)}}
 /* ---------- mer-warriors: they live in the water, guard the coast of the nearest civilization, and grow in number by themselves ---------- */
 const MERCAP=60;
+/* mer-warriors never turn on their own side: the same kingdom, its friends, or (two players) any kingdom of the same player */
+function merSide(k,o){return k===o||friends(k,o)||(typeof MP!=='undefined'&&MP.on()&&!!k.owner&&k.owner===o.owner)}
 function updateMer(a,dtY){a.mv=0;let k=a.k&&kingdoms.includes(a.k)&&a.k.towns.length?a.k:null;
- if(!k){const t=nearestTown(a.x,a.y);if(t){a.k=t.k;a.town=t;k=t.k}else{a.n-=dtY*.5;if(a.n<1)a.dead=true;return}}
+ if(!k){const t=(a.own&&nearestTown(a.x,a.y,q=>q.k.owner===a.own))||nearestTown(a.x,a.y);if(t){a.k=t.k;a.town=t;k=t.k}else{a.n-=dtY*.5;if(a.n<1)a.dead=true;return}}
  a.n=Math.min(MERCAP,a.n+a.n*.035*(1-a.n/MERCAP)*dtY); /* their own logistic growth, about 3.5% a year toward 60 a pod */
- let foe=null,bd=20*20;for(const o of armies){if(o.dead||!o.k||o.k===k||friends(k,o.k)||!o.target||o.target.k!==k||(o.state!=='march'&&o.state!=='ship'))continue;const d=(o.x-a.x)**2+(o.y-a.y)**2;if(d>=bd)continue;
+ let foe=null,bd=20*20;if(k.owner)a.own=k.owner;for(const o of armies){if(o.dead||!o.k||merSide(k,o.k)||!o.target||o.target.k!==k||(o.state!=='march'&&o.state!=='ship'))continue;const d=(o.x-a.x)**2+(o.y-a.y)**2;if(d>=bd)continue;
   let wet=false;for(let dy=-3;dy<=3&&!wet;dy++)for(let dx=-3;dx<=3;dx++)if(wetT(o.x+dx,o.y+dy)){wet=true;break}if(wet){bd=d;foe=o}}
  const swim=(tx,ty,sp)=>{const dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy);if(d<.05)return;const st=Math.min(sp,d),nx=a.x+dx/d*st,ny=a.y+dy/d*st;a.dir=dx<0?-1:1;if(wetT(nx,ny)){a.x=nx;a.y=ny;a.mv=1}else if(wetT(nx,a.y)){a.x=nx;a.mv=1}else if(wetT(a.x,ny)){a.y=ny;a.mv=1}};
  if(foe){swim(foe.x,foe.y,3.6*dtY);a.foe=year;const d=Math.hypot(foe.x-a.x,foe.y-a.y);
@@ -620,7 +622,7 @@ function updateMer(a,dtY){a.mv=0;let k=a.k&&kingdoms.includes(a.k)&&a.k.towns.le
    if(a.n<1){a.dead=true;note(k,'The mer-warriors guarding '+k.name+' are wiped out by the army of '+foe.k.name+'.',true)}}return}
  a.told=0;
  /* rival pods that meet fight each other, and luck decides a great deal: one side may be destroyed, driven off, or both may break away */
- if(!(a.flee>year)){let riv=null,rd=14*14;for(const o of agents){if(o===a||o.kind!=='mer'||o.dead||!o.k||o.k===k||friends(k,o.k)||o.flee>year)continue;const d=(o.x-a.x)**2+(o.y-a.y)**2;if(d<rd){rd=d;riv=o}}
+ if(!(a.flee>year)){let riv=null,rd=14*14;for(const o of agents){if(o===a||o.kind!=='mer'||o.dead||!o.k||merSide(k,o.k)||o.flee>year)continue;const d=(o.x-a.x)**2+(o.y-a.y)**2;if(d<rd){rd=d;riv=o}}
   if(riv){swim(riv.x,riv.y,2.4*dtY);if(rd<3.4*3.4){if(!(year-a.duelY<2)){a.luck=.7+Math.random()*.6;a.n0=a.n}a.duelY=year;a.fight=year;if(!riv.n0||!(year-riv.duelY<2))riv.n0=riv.n;
     riv.n-=Math.min(riv.n,a.n*.45*a.luck*(.75+Math.random()*.5)*dtY);const at=a.town&&towns.includes(a.town)?' off '+a.town.name:'';
     if(riv.n<1){riv.dead=true;note(k,'The mer-warriors of '+k.name+' destroy a rival pod from '+riv.k.name+at+'.',true)}

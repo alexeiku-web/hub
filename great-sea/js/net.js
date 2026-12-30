@@ -27,9 +27,10 @@ const MP=(function(){
  N.founderK=function(wx,wy){const who=N.who();let b=null,bd=70;for(const t of towns){if(t.k.owner!==who)continue;const d=Math.hypot(t.x-wx,t.y-wy);if(d<bd){bd=d;b=t.k}}return b};
  N.founded=function(k){if(N.on()&&k&&!k.owner){k.owner=N.who();N.seen[k.owner]=true;render()}};
  /* ---- wire ---- */
- function send(o){const s=JSON.stringify(o);try{if(N.conn&&N.conn.open)N.conn.send(s);else if(N.bc&&N.how==='local')N.bc.postMessage(s)}catch(e){console.warn(e)}}
+ const VER=4;
+ function send(o){let s;try{s=JSON.stringify(o)}catch(e){console.warn(e);if(!N.sendErr){N.sendErr=1;say('A copy of the world could not be sent to the other player ('+String(e.message).slice(0,60)+').')}return}try{if(N.conn&&N.conn.open)N.conn.send(s);else if(N.bc&&N.how==='local')N.bc.postMessage(s)}catch(e){console.warn(e)}}
  N.send=send;
- function recv(s){let m;try{m=typeof s==='string'?JSON.parse(s):s}catch(e){return}if(!m||!m.t)return;try{if(N.host())hostMsg(m);else if(N.guest())guestMsg(m)}catch(e){console.warn(e)}}
+ function recv(s){N.lastMsg=performance.now();let m;try{m=typeof s==='string'?JSON.parse(s):s}catch(e){return}if(!m||!m.t)return;try{if(N.host())hostMsg(m);else if(N.guest())guestMsg(m)}catch(e){console.warn(e)}}
  function loadPeer(cb){if(window.Peer)return cb(true);const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=()=>cb(!!window.Peer);sc.onerror=()=>cb(false);document.head.appendChild(sc)}
  function say(t){N.msg=t;render()}
  /* run something on a planet that may not be the one on screen */
@@ -46,7 +47,7 @@ const MP=(function(){
  function meta(p){return{id:p.id,name:p.name,kind:p.kind,x:p.x,y:p.y,size:p.size,water:p.water,hue:p.hue,ring:p.ring,seed:p.seed,owner:p.owner||'',home:!!p.home,parent:p.parent,pop:p.kind==='hab'?p.pop:Math.round(planetPop(p)),cap:p.cap,orb:p.orb,ang:p.ang,col:p.col,kn:p.kn,kid:p.kid}}
  function saveOf(p){let o=null;onPlanet(p,()=>{o=saveOne()},false);if(o){delete o.cam;o.major=o.major.slice(-120);o.minor=o.minor.slice(-30)}return o}
  function full(){winCheck();const pl=planets.map(p=>{const m=meta(p);if(p.kind==='rocky'){const o=saveOf(p);if(o){const key=o.type+'|'+o.dep;if(N.sentT[p.id]===key){o.type=null;o.dep=null}else N.sentT[p.id]=key;m.o=o}}return m});
-  return{t:'snap',mode:N.mode,home:N.home,pl,cur:curP?curP.id:0,missions:missions.map(m=>({...m})),star:{...star},speed,win:N.win}}
+  return{t:'snap',v:VER,mode:N.mode,home:N.home,pl,cur:curP?curP.id:0,missions:missions.map(m=>({...m})),star:{...star},speed,win:N.win}}
  /* what moves: armies, people, beasts and battles, sent five times a second without touching the heavy save */
  function lite(a){const o={};for(const key in a){const v=a[key];if(v&&typeof v==='object'){if(key==='k'||key==='home'||key==='target'||key==='town'||key==='battle'||key==='f'||key==='army'||key==='hunt'||key==='prev'||key==='path')continue;try{if(JSON.stringify(v).length<400)o[key]=v}catch(e){}}else if(v!==undefined&&typeof v!=='function')o[key]=v}return o}
  function movers(){const kid=k=>k?k.id:0,tid=t=>t?t.id:0;N.aid=N.aid||0;for(const a of agents)if(!a.nid)a.nid=++N.aid;
@@ -57,11 +58,11 @@ const MP=(function(){
  /* the whole of the planet the guest is looking at: towns, kingdoms, chronicle, and the land only when it has changed */
  function world(){const p=pBy(N.gview);if(!p||p.kind!=='rocky')return null;const o=saveOf(p);if(!o)return null;let mv=null;onPlanet(p,()=>{mv=movers()},false);const key=o.type+'|'+o.dep;if(N.sentT[p.id]===key){o.type=null;o.dep=null}else N.sentT[p.id]=key;o.armies=[];o.agents=[];
   return{t:'world',pid:p.id,o,mv,pop:Math.round(planetPop(p)),speed}}
- function tick(){if(!N.host()||!N.up)return;N.n++;if(N.n%5===0){const w=N.win;winCheck();if(N.win!==w){send(full());return}}let m;if(N.n%40===0)m=full();else if(N.n%12===0||(N.dirtyW&&N.n%2===0)){N.dirtyW=false;m=world()}else m=fast();if(m)send(m)}
+ function tick(){if(!N.host()||!N.up)return;N.n++;if(N.n%5===0){const w=N.win;winCheck();if(N.win!==w){send(full());return}}const dc=N.conn&&N.conn.dataChannel,buf=dc?dc.bufferedAmount||0:0;if(buf>1500000)return;let m;if(N.n%40===0)m=full();else if(N.n%12===0||(N.dirtyW&&N.n%2===0)){N.dirtyW=false;m=world()}else if(buf<200000)m=fast(); /* on a slow link, skip the small updates rather than let them queue up */if(m)send(m)}
  function winCheck(){if(N.win)return;const s=N.score();if(s.h.t)N.seen.h=true;if(s.g.t)N.seen.g=true;if(!(N.seen.h&&N.seen.g))return;const w=!s.g.t?'h':!s.h.t?'g':'';if(!w)return;N.win=w;
   note(null,(w==='h'?'The host':'The guest')+' has won: no town anywhere is left to the other side.',true);UI.toast(w===N.me()?'You have won the game':'The other player has won the game');say(w===N.me()?'You have won: every town of the other side is gone.':'The other player has won: none of your towns is left.')}
  function hostMsg(m){
-  if(m.t==='hello'){N.up=true;N.sentT={};N.gview=N.home.g||(curP?curP.id:0);send(full());say('The other player has joined.');UI.toast('The other player has joined');return}
+  if(m.t==='hello'){if(m.v!==VER){const t='You two are on different versions of the game. Both of you should reload the page, then start a new room.';say(t);send({t:'msg',text:t})}if(N.up){N.sentT={};send(full());const w=world();if(w)send(w);return} /* the guest asking again after a gap: send everything afresh */N.up=true;N.sentT={};N.gview=N.home.g||(curP?curP.id:0);send(full());say('The other player has joined.');UI.toast('The other player has joined');return}
   if(m.t==='view'){if(pBy(m.id))N.gview=m.id;const f=world();if(f)send(f);return}
   if(m.t==='pick'){onPlanet(pBy(m.pid),()=>{const K=kingdoms.find(k=>k.id===m.id&&k.towns.length);if(K&&!K.owner){K.owner='g';N.seen.g=true}},true);send(full());render();return}
   if(m.t==='planet'){N.remote=true;try{const np=addPlanet(m.kind==='gas'?'gas':'rocky',+m.x||0,+m.y||0,+m.size||1,+m.water);np.owner='g';send({t:'msg',text:'The planet '+np.name+' appears. It is yours to shape.'})}catch(e){console.warn(e)}N.remote=false;send(full());return}
@@ -72,10 +73,12 @@ const MP=(function(){
  /* ---- joining ---- */
  N.join=function(code){if(N.on())return;code=String(code||'').trim().toUpperCase();if(code.length<4){say('Type the four-letter room code.');return}
   try{saveLocal()}catch(e){}N.role='guest';N.code=code;N.up=false;N.home={h:0,g:0};N.view=0;N.shown=0;N.gT={};N.win='';askGov=false;
-  try{N.bc=new BroadcastChannel('great-sea-room-'+code);N.bc.onmessage=e=>{if(!N.conn)N.how='local';recv(e.data)};N.how='local';N.bc.postMessage(JSON.stringify({t:'hello'}))}catch(e){}
-  loadPeer(ok=>{if(!ok||!N.guest()||N.up)return;try{N.peer=new Peer();N.peer.on('open',()=>{if(N.up)return;const c=N.peer.connect('greatsea-'+code,{reliable:true});c.on('open',()=>{if(N.up&&N.how==='local')return;N.conn=c;N.how='net';c.send(JSON.stringify({t:'hello'}))});c.on('data',recv);c.on('close',()=>{say('The host has closed the game.');N.up=false})});N.peer.on('error',e=>{if(!N.up)say('Could not find that room. Check the code, and that the host is still waiting.')})}catch(e){}});
+  try{N.bc=new BroadcastChannel('great-sea-room-'+code);N.bc.onmessage=e=>{if(!N.conn)N.how='local';recv(e.data)};N.how='local';N.bc.postMessage(JSON.stringify({t:'hello',v:VER}))}catch(e){}
+  loadPeer(ok=>{if(!ok||!N.guest()||N.up)return;try{N.peer=new Peer();N.peer.on('open',()=>{if(N.up)return;const c=N.peer.connect('greatsea-'+code,{reliable:true});c.on('open',()=>{if(N.up&&N.how==='local')return;N.conn=c;N.how='net';c.send(JSON.stringify({t:'hello',v:VER}))});c.on('data',recv);c.on('close',()=>{say('The host has closed the game.');N.up=false})});N.peer.on('error',e=>{if(!N.up)say('Could not find that room. Check the code, and that the host is still waiting.')})}catch(e){}});
   quiet(0);say('Looking for room '+code+'\u2026')};
- function quiet(v){speed=v;document.querySelectorAll('.sp').forEach(x=>x.classList.toggle('on',+x.dataset.s===v))}
+ function quiet(v){speed=v;lamp(N.guest()&&N.hostSpeed!==undefined?N.hostSpeed:v)}
+ /* the guest never runs the world itself, but its speed buttons show what the host has set */
+ function lamp(v){if(N.lampV===v)return;N.lampV=v;document.querySelectorAll('.sp').forEach(x=>x.classList.toggle('on',+x.dataset.s===v))}
  function light(){townMask.fill(0);for(const q of towns){const cx=Math.floor(q.x),cy=Math.floor(q.y);for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const xx=cx+dx,yy=cy+dy;if(xx>=0&&yy>=0&&xx<W&&yy<H&&dx*dx+dy*dy<=7)townMask[yy*W+xx]=1}scanTown(q)}}
  /* the guest puts one planet on screen from the copy the host last sent */
  function show(id,force){const q=pBy(id);if(!q||!q.raw)return false;const s=typeof sel!=='undefined'?sel:null,sw=N.shown!==id;curP=q;N.view=id;if(!loadOne(q.raw))return false;
@@ -107,22 +110,23 @@ const MP=(function(){
   if(mv){o.armies=mv.armies;o.agents=mv.agents;o.year=mv.year}q.raw=o;if(pop!==undefined)q.st.pop=pop;q.st.towns=o.towns;q.st.kingdoms=o.kingdoms;
   if(q.id!==N.view)return;if(N.shown!==q.id){show(q.id,true);if(mv)applyMovers(JSON.parse(JSON.stringify(mv)));return}
   if(land)q.pendT=true;try{applyWorld(o);if(mv)applyMovers(JSON.parse(JSON.stringify(mv)))}catch(e){console.warn(e);show(q.id,true)}}
- let lastF=0;function frame(ts){requestAnimationFrame(frame);if(!N.guest()||!N.up){lastF=ts;return}const dt=Math.min(.1,(ts-lastF)/1000||0);lastF=ts;const f=1-Math.exp(-dt*7);
+ let lastF=0;function frame(ts){requestAnimationFrame(frame);if(!N.guest()||!N.up){lastF=ts;return}
+  {const now=performance.now(),gap=now-(N.lastMsg||now);if(gap>4000&&now-(N.nag||0)>4000){N.nag=now;N.stale=true;status('Nothing has arrived from the host for '+Math.round(gap/1000)+' seconds. Their game may be in a background tab, or the connection has dropped. Trying again\u2026');send({t:'hello',v:VER})}else if(gap<1500&&N.stale){N.stale=false;status('Back in step with the host.')}}const dt=Math.min(.1,(ts-lastF)/1000||0);lastF=ts;const f=1-Math.exp(-dt*7);
   const q=pBy(N.view);if(q&&q.pendT&&q.st&&N.shown===q.id&&performance.now()-(N.paintT||0)>700){q.pendT=false;try{patchLand(q.st.type,q.st.dep)}catch(e){console.warn(e)}}
   for(const L of [armies,agents])for(const a of L){if(a.nx===undefined||a.battle)continue;const dx=a.nx-a.x,dy=a.ny-a.y;if(dx*dx+dy*dy<1e-4){a.mv=0;continue}a.x+=dx*f;a.y+=dy*f;a.mv=1;if(Math.abs(dx)>.02)a.dir=dx<0?-1:1}}
  requestAnimationFrame(frame);
  N.painted=function(){N.paintT=performance.now()};
  N.viewPlanet=function(p){if(!p||p.kind!=='rocky')return;send({t:'view',id:p.id});show(p.id,true);render()};
  function guestMsg(m){
-  if(m.t==='snap'){const first=!N.up;N.up=true;N.mode=m.mode;N.home=m.home;N.win=m.win||'';if(m.star)star={...star,...m.star};const ids=new Set;N.todo=[];
+  if(m.t==='snap'){if(m.v!==VER&&!N.verTold){N.verTold=1;say('The host is on a different version of the game. Both of you should reload the page, then start a new room.')}const first=!N.up;N.up=true;N.mode=m.mode;N.home=m.home;N.win=m.win||'';if(m.star)star={...star,...m.star};const ids=new Set;N.todo=[];
    for(const pl of m.pl){ids.add(pl.id);let q=pBy(pl.id);if(!q){q={id:pl.id,st:null};planets.push(q)}const o=pl.o;delete pl.o;Object.assign(q,pl);q.tt=q.tt===undefined?-9:q.tt;
     if(o)N.todo.push([q,o,pl.pop])}
    for(let i=planets.length-1;i>=0;i--)if(!ids.has(planets[i].id))planets.splice(i,1);missions.length=0;for(const x of m.missions||[])missions.push(x);
-   if(!N.view||!pBy(N.view)||!pBy(N.view).raw){N.view=(N.mode==='planet'&&N.home.g)||m.cur;send({t:'view',id:N.view})}for(const [q,o,pop] of N.todo)take(q,o,null,pop);N.todo=[];if(N.shown!==N.view)show(N.view,true);quiet(0);N.hostSpeed=m.speed;
+   if(!N.view||!pBy(N.view)||!pBy(N.view).raw){N.view=(N.mode==='planet'&&N.home.g)||m.cur;send({t:'view',id:N.view})}for(const [q,o,pop] of N.todo)take(q,o,null,pop);N.todo=[];if(N.shown!==N.view)show(N.view,true);quiet(0);N.hostSpeed=m.speed;lamp(m.speed);
    if(first){el('intro').hidden=true;say(N.mode==='planet'?'You are in. This blank planet is yours: draw land, then place a founder.':'You are in. Take a kingdom below, or place a founder to begin your own.')}
    else if(N.win&&!N.told){N.told=1;say(N.win==='g'?'You have won: every town of the other side is gone.':'The other player has won: none of your towns is left.')}else render();return}
-  if(m.t==='fast'){const q=pBy(m.pid);if(!q||!q.raw)return;N.hostSpeed=m.speed;if(m.pid===N.view&&N.shown===m.pid){try{applyMovers(m)}catch(e){console.warn(e)}}return}
-  if(m.t==='world'){const q=pBy(m.pid);if(!q)return;N.hostSpeed=m.speed;take(q,m.o,m.mv,m.pop);render();return}
+  if(m.t==='fast'){const q=pBy(m.pid);if(!q||!q.raw)return;N.hostSpeed=m.speed;lamp(m.speed);if(m.pid===N.view&&N.shown===m.pid){try{applyMovers(m)}catch(e){console.warn(e)}}return}
+  if(m.t==='world'){const q=pBy(m.pid);if(!q)return;N.hostSpeed=m.speed;lamp(m.speed);take(q,m.o,m.mv,m.pop);render();return}
   if(m.t==='msg'){status(m.text);return}
   if(m.t==='bye'){say('The host has closed the game.');N.up=false;return}}
  N.act=function(a,wx,wy){send({t:'act',a,pid:N.view,tool:{kind:tool.kind,v:tool.v},brush,wx,wy})};
