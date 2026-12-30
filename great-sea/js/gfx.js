@@ -201,11 +201,11 @@ function windows(x,y,w,h,cols,rows,c,ww,wh){for(let r=0;r<rows;r++)for(let q=0;q
 
 /* ---------- houses, by era and by size ---------- */
 const HUTS=[1,3,4].map(i=>{const im=new Image();im.src='img/hut-'+i+'.webp';return im}),WORKS=[1,4].map(i=>{const im=new Image();im.src='img/works-'+i+'.webp';return im});
-/* photographs of real buildings by kind: bz Bronze Age mudbrick, ir Iron Age roundhouse, md medieval half-timbered, rn Renaissance palazzo, fa brick factory, of concrete office block, tc glass technology campus, fu future garden tower */
-const BPHO={},BPW={bz:2,ir:1.9,md:1.9,rn:2.7,fa:3.3,of:2.1,tc:3.1,fu:1.7};
-[['bz',4],['ir',4],['md',4],['rn',4],['fa',8],['of',4],['tc',8],['fu',4]].forEach(([p,n])=>{BPHO[p]=Array.from({length:n},(_,i)=>{const im=new Image();im.src='img/bd-'+p+'-'+(i+1)+'.webp';return im})});
+/* photographs of real buildings by kind: bz Bronze Age mudbrick, ir Iron Age roundhouse, md medieval half-timbered, rn Renaissance palazzo, fa brick factory, of concrete office block, tc glass technology campus, cl Roman town house, vl Roman villa, tp Roman temple, fu future garden tower */
+const BPHO={},BPW={bz:2,ir:1.9,md:1.9,rn:2.7,fa:3.3,of:2.1,tc:3.1,fu:1.7,cl:2.2,vl:2.8,tp:2.7};
+[['cl',4],['vl',4],['tp',4],['bz',4],['ir',4],['md',4],['rn',4],['fa',8],['of',4],['tc',8],['fu',4]].forEach(([p,n])=>{BPHO[p]=Array.from({length:n},(_,i)=>{const im=new Image();im.src='img/bd-'+p+'-'+(i+1)+'.webp';return im})});
 /* what a town of each age is built of. c: ordinary buildings. g: the grander kinds, which appear once a town has grown and take up to the share gf of it */
-const ERAB=[null,{c:['bz','bz','hut']},{c:['ir']},null,{c:['md','ir']},{c:['md']},{c:['md'],g:['rn'],gf:.35},{c:['md','md','rn'],g:['rn'],gf:.45},{c:['md','md','rn'],g:['fa'],gf:.42},{c:['of','of','rn','md'],g:['fa','of'],gf:.3},{c:['tc','of','of'],g:['tc'],gf:.4},{c:['tc','fu','of'],g:['fu'],gf:.55}];
+const ERAB=[null,{c:['bz','bz','hut']},{c:['ir']},{c:['cl'],g:['vl','vl','tp'],gf:.4},{c:['md','ir']},{c:['md']},{c:['md'],g:['rn'],gf:.35},{c:['md','md','rn'],g:['rn'],gf:.45},{c:['md','md','rn'],g:['fa'],gf:.42},{c:['of','of','rn','md'],g:['fa','of'],gf:.3},{c:['tc','of','of'],g:['tc'],gf:.4},{c:['tc','fu','of'],g:['fu'],gf:.55}];
 function photoBld(im,x,y,w){if(!im.complete||!im.naturalWidth)return false;const h=w*im.naturalHeight/im.naturalWidth;E(x+w*.12,y+.03,w*.56,w*.14,'rgba(0,0,0,.24)');ctx.drawImage(im,x-w/2,y-h+w*.1,w,h);return true}
 const HS=[
  {k:'hut',wall:'#8f7350',roof:'#a98a55'},{k:'hut',wall:'#b79b6c',roof:'#c8aa62'},{k:'hut',wall:'#a98f66',roof:'#b89a52',big:1},
