@@ -857,8 +857,8 @@ function draw(){
  for(const a of armies){if(a.dead||!a.k)continue;
   if(a.state==='ship')continue;
   if(a.fleet&&wetT(a.x,a.y)){const n=Math.min(3,Math.max(1,Math.round(a.fleet.n/3))),big=a.fleet.kind!=='canoes';for(let i=0;i<n;i++)hull(a.x+(i-(n-1)/2)*1.7,a.y+.45+.06*Math.sin(time*2+i),big?1.2:.8,big,a.fleet.kind==='battleships'?'#5a6068':'#6b4226')}}
- for(const m of agents){if(m.kind!=='mer'||m.dead)continue;const n=Math.min(6,Math.max(1,Math.ceil(m.n/10))),fighting=m.fight&&year-m.fight<1.5;
-  for(let i=0;i<n;i++){const an=i*2.4+m.ph,x=m.x+Math.cos(an)*(i?1.1:0),y=m.y+Math.sin(an)*(i?.8:0)+.08*Math.sin(time*2.3+i);
+ for(const m of agents){if(m.kind!=='mer'||m.dead)continue;const n=Math.min(14,Math.max(1,Math.round(m.n))),fighting=m.fight&&year-m.fight<1.5;
+  for(let i=0;i<n;i++){const an=i*2.4+m.ph,x=m.x+Math.cos(an)*(i?.9+.35*Math.floor((i-1)/5):0),y=m.y+Math.sin(an)*(i?.65+.25*Math.floor((i-1)/5):0)+.08*Math.sin(time*2.3+i);
    ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=.05;ctx.beginPath();ctx.ellipse(x,y+.18,.5+.08*Math.sin(time*3+i),.16,0,0,7);ctx.stroke();
    /* photographs of mer-warriors, 16 of them: 1-4 bone tridents, 5-8 shell armour and coral swords, 9-12 bronze spearmen, 13-16 iron. Later ages add the later kinds to the mix */
    {const pool=m.k?clamp((m.k.era+1)*4,4,16):4,im=MPH[(Math.floor(m.ph*13)+i*5)%pool];

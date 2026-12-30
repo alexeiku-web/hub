@@ -625,15 +625,20 @@ const MERCAP=60;
 function merSide(k,o){return k===o||friends(k,o)||(typeof MP!=='undefined'&&MP.on()&&!!k.owner&&k.owner===o.owner)}
 function updateMer(a,dtY){a.mv=0;let k=a.k&&kingdoms.includes(a.k)&&a.k.towns.length?a.k:null;
  if(!k){const t=(a.own&&nearestTown(a.x,a.y,q=>q.k.owner===a.own))||nearestTown(a.x,a.y);if(t){a.k=t.k;a.town=t;k=t.k}else{a.n-=dtY*.5;if(a.n<1)a.dead=true;return}}
- a.n=Math.min(MERCAP,a.n+a.n*.035*(1-a.n/MERCAP)*dtY); /* their own logistic growth, about 3.5% a year toward 60 a pod */
+ if(a.n>=2)a.n=Math.min(MERCAP,a.n+a.n*.035*(1-a.n/MERCAP)*dtY); /* their own logistic growth, about 3.5% a year toward 60 a pod */
  let foe=null,bd=20*20;if(k.owner)a.own=k.owner;for(const o of armies){if(o.dead||!o.k||merSide(k,o.k)||!o.target||o.target.k!==k||(o.state!=='march'&&o.state!=='ship'))continue;const d=(o.x-a.x)**2+(o.y-a.y)**2;if(d>=bd)continue;
   let wet=false;for(let dy=-3;dy<=3&&!wet;dy++)for(let dx=-3;dx<=3;dx++)if(wetT(o.x+dx,o.y+dy)){wet=true;break}if(wet){bd=d;foe=o}}
  const swim=(tx,ty,sp)=>{const dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy);if(d<.05)return;const st=Math.min(sp,d),nx=a.x+dx/d*st,ny=a.y+dy/d*st;a.dir=dx<0?-1:1;if(wetT(nx,ny)){a.x=nx;a.y=ny;a.mv=1}else if(wetT(nx,a.y)){a.x=nx;a.mv=1}else if(wetT(a.x,ny)){a.y=ny;a.mv=1}};
  if(foe){swim(foe.x,foe.y,3.6*dtY);a.foe=year;const d=Math.hypot(foe.x-a.x,foe.y-a.y);
-  if(d<4.2){const sz=armySize(foe),hit=a.n*.5*dtY;if(sz>0){const f=Math.max(0,1-hit/sz);for(const u in foe.units)foe.units[u]*=f}a.n-=Math.min(a.n,sz*.012*dtY*tech(foe.k.era));a.fight=year;
+  /* at the water's edge the army is held while the fight lasts. Mer-warrior and soldier fight one against one: a mer-warrior is worth about one and a half
+     foot soldiers, so a few of them stop a small force, but an army with the numbers or the stronger troops cuts them down and passes */
+  if(d<4.2){foe.merHold=year+.5;a.fight=year;a.acc=(a.acc||0)+Math.max(1,Math.min(a.n,armySize(foe))*.35)*2*dtY;
+   while(a.acc>=1&&a.n>=.5&&armySize(foe)>=.5){a.acc--;const P=duelPick([foe]);if(!P)break;
+    const SM=1.5*Math.sqrt(UNITS.inf.atk*UNITS.inf.hp)*tech(foe.k.era)*clamp(Math.sqrt(a.n/armySize(foe)),.55,1.8),SS=duelStr(P),pw=Math.pow(SM,1.5)/(Math.pow(SM,1.5)+Math.pow(SS,1.5));
+    if(Math.random()<pw){const kl=Math.min(1,foe.units[P[1]]);foe.units[P[1]]-=kl;foe.lost=(foe.lost||0)+kl}else a.n-=1}
    if(!a.told){a.told=1;note(k,'Mer-warriors rise from the water to defend the coast of '+k.name+' against the army of '+foe.k.name+'.',false)}
    if(armySize(foe)<1){foe.dead=true;a.told=0;note(k,'The mer-warriors of '+k.name+' destroy the army of '+foe.k.name+' at the water’s edge'+(a.town&&towns.includes(a.town)?' near '+a.town.name:'')+'.',true)}
-   if(a.n<1){a.dead=true;note(k,'The mer-warriors guarding '+k.name+' are wiped out by the army of '+foe.k.name+'.',true)}}return}
+   if(a.n<.5){a.dead=true;foe.merHold=0;note(k,'The mer-warriors guarding '+k.name+' are cut down by the army of '+foe.k.name+', which passes on.',true)}}return}
  a.told=0;
  /* rival pods that meet fight each other, and luck decides a great deal: one side may be destroyed, driven off, or both may break away */
  if(!(a.flee>year)){let riv=null,rd=14*14;for(const o of agents){if(o===a||o.kind!=='mer'||o.dead||!o.k||merSide(k,o.k)||o.flee>year)continue;const d=(o.x-a.x)**2+(o.y-a.y)**2;if(d<rd){rd=d;riv=o}}
@@ -645,7 +650,7 @@ function updateMer(a,dtY){a.mv=0;let k=a.k&&kingdoms.includes(a.k)&&a.k.towns.le
    return}}
  a.t-=dtY;if(a.t<=0||!a.go){a.t=1.5+Math.random()*2;for(let i=0;i<8;i++){const x=(a.hx||a.x)+(Math.random()-.5)*10,y=(a.hy||a.y)+(Math.random()-.5)*10;if(wetT(x,y)){a.go=[x,y];break}}}
  if(a.go)swim(a.go[0],a.go[1],1.1*dtY)}
-function updateArmy(a,dtY){if(a.state==='garrison'&&a.fleet)a.fleet=null;if(a.state==='ship'){a.mv=0;shipStep(a,dtY);return}
+function updateArmy(a,dtY){if(a.merHold>year&&a.state!=='battle'){a.mv=0;return}if(a.state==='garrison'&&a.fleet)a.fleet=null;if(a.state==='ship'){a.mv=0;shipStep(a,dtY);return}
  const k=a.k,sp=(a.units.cav&&armySize(a)===a.units.cav?4.6:3.4)*dtY;a.mv=0;
  if(k&&!kingdoms.includes(k)){a.dead=true;return}
  if(k&&(k.rogue||k.exp)&&!k.towns.length&&a.state!=='march'&&a.state!=='battle')a.state='guard';
