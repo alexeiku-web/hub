@@ -472,9 +472,10 @@ function updateBattle(b,dtY){b.t+=dtY;
    const mA=pa/Math.max(.01,sidePower(b.att)),mD=pd/Math.max(.01,sidePower(b.def)),crowd=clamp(Math.sqrt(sa0/sd0),.55,1.8);
    if(!b.luck||b.n%4===1)b.luck=[.8+Math.random()*.4,.8+Math.random()*.4]; /* the fortune of the hour swings for each side */
    const nd=Math.max(1,Math.round((Math.min(sa0,sd0)*.09+Math.max(sa0,sd0)*.02)*(gap?.5:1)));
+   const fA=b.att.find(q=>q.fate),fD=b.def.find(q=>q.fate),fix=fA?fA.fate:fD?-fD.fate:0; /* a rebellion's fight goes the way its one-in-four chance already fell */
    for(let i=0;i<nd;i++){const A=duelPick(b.att),D=duelPick(b.def);if(!A||!D)break;
     const SA=duelStr(A)*mA*crowd*b.luck[0],SD=duelStr(D)*mD*b.luck[1],p=Math.pow(SA,1.5)/(Math.pow(SA,1.5)+Math.pow(SD,1.5));
-    const L=Math.random()<p?D:A,kl=Math.min(1,L[0].units[L[1]]);L[0].units[L[1]]-=kl;L[0].lost+=kl;if(L===D)b.fd+=kl;else b.fa+=kl}}
+    const L=(fix?fix>0:Math.random()<p)?D:A,kl=Math.min(1,L[0].units[L[1]]);L[0].units[L[1]]-=kl;L[0].lost+=kl;if(L===D)b.fd+=kl;else b.fa+=kl}}
   const sa=sideSize(b.att),sd=sideSize(b.def);
   if(sd<.5){endBattle(b,'att');return}if(sa<.5){endBattle(b,'def');return}
   /* battles are fought to the finish: nobody withdraws. The side that is wiped out is gone, and the winner holds the ground */
@@ -795,7 +796,8 @@ function sysFx(k,dtY){const S=GSYS[k.gov];if(!S||k.era<7){k.wel=1;k.sysN=null;re
 /* ================= rebellion ================= */
 /* A rebel leader raises the people of the nearest settlement. How many follow him is a matter of chance: usually few, sometimes most of the town. */
 function startRebellion(t,x,y){const k=t.k,p=tpop(t);if(p<12)return{fail:'small'};if(liveKingdoms()>=MAXK&&k.towns.length>1)return{fail:'full'};if(kingdoms.some(q=>q.rebelOf===k.id&&q.rebT===t.name&&!q.towns.length))return{fail:'busy'};
- const s=Math.pow(Math.random(),1.5),frac=.03+s*.52,n=Math.max(3,Math.round(p*frac)),cand=makeCand(k),lead=cand.name;
+ /* one rebellion in four overthrows the old order; the other three fail, some before a blow is struck and the rest in the fight for the town */
+ const fated=Math.random()<.25,s=Math.pow(Math.random(),1.5),frac=fated?.22+Math.random()*.33:.03+s*.52,n=Math.max(3,Math.round(p*frac)),cand=makeCand(k),lead=cand.name;
  let guard=0;for(const a of armies)if(a.k===k&&!a.dead&&(a.x-t.x)**2+(a.y-t.y)**2<64)guard+=armySize(a);
  const str=frac<.1?'a handful':frac<.22?'a determined band':frac<.38?'a great part of the town':'most of the town';
  /* with too few behind him the rising never starts */
@@ -803,9 +805,9 @@ function startRebellion(t,x,y){const k=t.k,p=tpop(t);if(p<12)return{fail:'small'
  losePeople(t,n);const r=newKingdom();usedNames.delete(r.name);r.cult=k.cult;r.name=freshName(k.cult.k);r.era=k.era;r.eraStart=year;r.exp=true;r.rebelOf=k.id;r.rebT=t.name;r.rebLead=lead;
  const opts=(GOVOPT[k.era]||[]).filter(g=>g!==k.gov&&GOV[g]);r.gov=opts.length?pick(opts):k.gov;r.regnal={};newRuler(r,cand);
  let px=x,py=y;if(!isLand(px,py)||Math.hypot(px-t.x,py-t.y)>townRad(t)+8){px=t.x+townRad(t)+2;py=t.y+1}
- const a=newArmy(px,py,r,null,false);a.units={brig:Math.round(n*.6),inf:Math.round(n*.3),archer:Math.round(n*.1)};a.target=t;a.state='march';armies.push(a);r.warT=6;k.warT=Math.max(k.warT,6);t.threat=year;
+ const a=newArmy(px,py,r,null,false);a.units={brig:Math.round(n*.6),inf:Math.round(n*.3),archer:Math.round(n*.1)};a.target=t;a.state='march';a.fate=fated?1:-1;armies.push(a);r.warT=6;k.warT=Math.max(k.warT,6);t.threat=year;
  /* loyal townsfolk take up arms for the old order when the garrison is thin */
- {const loyal=Math.round(Math.max(0,tpop(t)*(.1+Math.random()*.25)-guard));if(loyal>=2){losePeople(t,loyal);const m=newArmy(t.x+townRad(t)+1.5,t.y+1,k,t,false);m.units={inf:Math.round(loyal*.6),brig:Math.round(loyal*.4)};m.state='garrison';m.militia=true;armies.push(m);guard+=loyal}}
+ {const loyal=Math.max(fated||guard>=2?0:2,Math.round(Math.max(0,tpop(t)*(.1+Math.random()*.25)-guard)));if(loyal>=2){losePeople(t,loyal);const m=newArmy(t.x+townRad(t)+1.5,t.y+1,k,t,false);m.units={inf:Math.round(loyal*.6),brig:Math.round(loyal*.4)};m.state='garrison';m.militia=true;armies.push(m);guard+=loyal}}
  note(k,'A rebel leader, '+lead+', raises '+t.name+' against '+leadTitle(k)+' '+(k.ruler?k.ruler.full:'')+' of '+k.name+': '+str+', '+n+' people, take up arms'+(guard?' against '+Math.round(guard)+' soldiers and loyal townsfolk':'; no one stands against them')+'.',true);
  return{n,frac,lead,str,guard,r}}
 /* ================= a nuclear weapon ================= */
