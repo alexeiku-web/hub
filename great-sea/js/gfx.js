@@ -670,7 +670,7 @@ function drawStrikes(S,vis){for(const s of strikes){if(s.rt===undefined)s.rt=tim
    if(q<.25&&s.kind!=='shell'){ctx.strokeStyle='rgba(255,240,200,'+(.6-q*2.4).toFixed(2)+')';ctx.lineWidth=lw*2;ctx.beginPath();ctx.ellipse(s.x1,s.y1,r*2.2,r*.8,0,0,7);ctx.stroke()}}}}
 function battleVis(b){if(!b.vis)b.vis={A:[],D:[],dead:[],lt:time};const V=b.vis;
  let ta=0,td=0;for(const a of b.att)ta+=armySize(a);for(const a of b.def)td+=armySize(a);const sc=Math.min(1,46/Math.max(ta,td,1)); /* both sides shown at one scale, so the larger army looks larger */
- const sync=(list,arms,side)=>{const want={};for(const a of arms)for(const u in a.units)want[u]=(want[u]||0)+a.units[u];
+ const sync=(list,arms,side)=>{const want={};for(const a of arms)for(const u in a.units)if(u!=='dragon')want[u]=(want[u]||0)+a.units[u];
   for(const u in want)want[u]=Math.ceil(want[u]*sc-.3);
   const have={};for(const f of list)have[f.u]=(have[f.u]||0)+1;
   for(const u in want)for(let i=have[u]||0;i<want[u];i++)list.push({u,side,ph:Math.random()*9,x:side*(2.6+Math.random()*1.6),y:(Math.random()-.5)*4.2,op:null,ch:-9,na:0});
@@ -718,16 +718,40 @@ function drawBattle(b,S){const V=battleVis(b),lod=S<9?0:S<26?1:2,ak=b.att[0]?b.a
 function drawGeneral(x,y,k,dir,ph,mv,lod){const col=k?k.color:'#ddd',e=k?k.era:0;
  if(GPH[e]&&photoFig(GPH[e],x,y,ph,dir,mv,.88,.6)){ctx.strokeStyle='#5a3d22';ctx.lineWidth=.03;ctx.beginPath();ctx.moveTo(x-.3*dir,y);ctx.lineTo(x-.3*dir,y-1.05);ctx.stroke();const w=Math.sin(time*4+ph)*.03;P(col,[x-.3*dir,y-1.05,x-.3*dir+.3*dir,y-.99+w,x-.3*dir,y-.86]);return}
 }
+/* a dragon on the wing: dark scaled body, horned head, a long barbed tail, and great wings with ember-red membranes */
+function drawDragon(x,y,dir,ph,sz,fire){const fl=Math.sin(time*5+ph),up=.55+.45*fl;ctx.save();
+ ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(x,y+sz*1.5,sz*1.5,sz*.33,0,0,7);ctx.fill(); /* its shadow on the ground */
+ ctx.translate(x,y-sz*.9+Math.sin(time*2.5+ph)*sz*.12);ctx.scale(dir*sz,sz);ctx.lineJoin='round';
+ const wing=(sx,back)=>{ctx.save();ctx.scale(sx,1);const ty=-1.5*up-.25,tx=2.1;
+  const g=ctx.createLinearGradient(0,-.2,tx,ty);g.addColorStop(0,back?'#5a1c10':'#8f2c14');g.addColorStop(.6,back?'#7a2a14':'#d9562a');g.addColorStop(1,back?'#3a120c':'#6e2210');ctx.fillStyle=g;
+  ctx.beginPath();ctx.moveTo(.15,-.25);ctx.quadraticCurveTo(.9,ty-.5,tx,ty);ctx.quadraticCurveTo(tx-.25,ty+.75,tx-.55,ty+1.15);ctx.quadraticCurveTo(tx-.75,ty+.7,tx-1.0,ty+1.3);ctx.quadraticCurveTo(tx-1.3,ty+.85,tx-1.5,ty+1.35);ctx.quadraticCurveTo(.5,.25,.15,.2);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#17110f';ctx.lineWidth=.09;ctx.beginPath();ctx.moveTo(.15,-.25);ctx.quadraticCurveTo(.9,ty-.5,tx,ty);ctx.stroke();ctx.lineWidth=.05;for(const q of [[tx-.55,ty+1.15],[tx-1.0,ty+1.3],[tx-1.5,ty+1.35]]){ctx.beginPath();ctx.moveTo(.75,ty*.55-.25);ctx.lineTo(q[0],q[1]);ctx.stroke()}
+  ctx.fillStyle='#17110f';ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(tx+.2,ty-.3);ctx.lineTo(tx-.1,ty-.05);ctx.fill();ctx.restore()};
+ wing(-1,true);
+ ctx.strokeStyle='#221a18';ctx.lineWidth=.3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-.45,.1);ctx.bezierCurveTo(-1.3,.5,-1.7,-.1+.15*fl,-2.25,.35);ctx.stroke(); /* tail */
+ ctx.lineWidth=.16;ctx.beginPath();ctx.moveTo(-2.25,.35);ctx.lineTo(-2.6,.55);ctx.stroke();ctx.fillStyle='#17110f';ctx.beginPath();ctx.moveTo(-2.5,.35);ctx.lineTo(-2.9,.62);ctx.lineTo(-2.5,.75);ctx.fill();
+ const bg=ctx.createLinearGradient(0,-.45,0,.5);bg.addColorStop(0,'#3a2f2c');bg.addColorStop(1,'#15100e');ctx.fillStyle=bg;ctx.beginPath();ctx.ellipse(0,.05,.72,.4,0,0,7);ctx.fill();
+ ctx.fillStyle='#7a2a14';ctx.beginPath();ctx.ellipse(.05,.24,.5,.16,0,0,7);ctx.fill(); /* ember belly */
+ ctx.strokeStyle='#221a18';ctx.lineWidth=.14;for(const lx of [-.3,.3]){ctx.beginPath();ctx.moveTo(lx,.35);ctx.lineTo(lx+.08,.68);ctx.stroke()}
+ ctx.lineWidth=.3;ctx.beginPath();ctx.moveTo(.5,-.1);ctx.quadraticCurveTo(.95,-.75,1.2,-.72);ctx.stroke(); /* neck */
+ ctx.fillStyle='#241b19';ctx.beginPath();ctx.moveTo(1.05,-.95);ctx.lineTo(1.75,-.72);ctx.lineTo(1.72,-.6);ctx.lineTo(1.1,-.5);ctx.closePath();ctx.fill(); /* head */
+ ctx.fillStyle='#17110f';ctx.beginPath();ctx.moveTo(1.1,-.92);ctx.lineTo(.75,-1.3);ctx.lineTo(1.2,-.98);ctx.fill();ctx.beginPath();ctx.moveTo(1.22,-.95);ctx.lineTo(1.0,-1.38);ctx.lineTo(1.34,-.95);ctx.fill(); /* horns */
+ ctx.fillStyle='#ff7a2a';ctx.beginPath();ctx.moveTo(1.35,-.62);ctx.lineTo(1.72,-.63);ctx.lineTo(1.4,-.55);ctx.fill();ctx.fillStyle='#ffd34a';ctx.beginPath();ctx.arc(1.33,-.8,.05,0,7);ctx.fill();
+ for(let i=0;i<5;i++){ctx.fillStyle='#17110f';ctx.beginPath();ctx.moveTo(-.5+i*.24,-.3);ctx.lineTo(-.4+i*.24,-.55);ctx.lineTo(-.3+i*.24,-.3);ctx.fill()} /* spines */
+ wing(1,false);
+ if(fire){const f=(time*1.6+ph)%1,L=1.2+2.6*Math.min(1,f*2.2),al=f<.75?1:(1-f)*4;ctx.globalAlpha=.9*al;const fg=ctx.createLinearGradient(1.7,-.6,1.7+L,.5);fg.addColorStop(0,'#fff3c0');fg.addColorStop(.35,'#ffb030');fg.addColorStop(1,'rgba(220,60,20,0)');ctx.fillStyle=fg;
+  ctx.beginPath();ctx.moveTo(1.7,-.64);ctx.quadraticCurveTo(1.7+L*.6,-.5,1.7+L,.25+.2*Math.sin(time*20));ctx.quadraticCurveTo(1.7+L*.5,.45,1.7,-.56);ctx.closePath();ctx.fill();ctx.globalAlpha=1}
+ ctx.restore()}
 function drawArmy(a,S){const lod=S<9?0:S<26?1:2,k=a.k,col=k?k.color:'#ddd';
  /* an army that shuffles on the spot must not flip its whole formation from side to side, nor start and stop walking, many times a second */
  const want=a.dir||1;if(a.vdir===undefined)a.vdir=want;if(want!==a.vdir){if(a.fs===undefined||a.fs>time)a.fs=time;if(time-a.fs>.7){a.vdir=want;a.fs=undefined}}else a.fs=undefined;if(a.mv)a.mvT=time;
  if(a.mvT>time)a.mvT=undefined;const dir=a.vdir,mv=time-(a.mvT===undefined?-9:a.mvT)<.35;
  if(a.state==='battle')return;
- if(S<12){const r=Math.max(4.2/S,.15),us=[];let tt=0;for(const u in a.units)tt+=a.units[u];for(const u in a.units){const n=Math.min(6,Math.ceil(a.units[u]/Math.max(1,tt)*10-.3));for(let i=0;i<n;i++)us.push(u)}
+ if(S<12){const r=Math.max(4.2/S,.15),us=[];let tt=0;for(const u in a.units)if(u!=='dragon')tt+=a.units[u];for(const u in a.units){if(u==='dragon')continue;const n=Math.min(6,Math.ceil(a.units[u]/Math.max(1,tt)*10-.3));for(let i=0;i<n;i++)us.push(u)}
   us.forEach((u,i)=>{const cx=a.x-dir*(r*2.6+Math.floor(i/3)*r*2.5),cy=a.y+(i%3-1)*r*2.4;if(UNITS[u].beast)mark(cx,cy,'beast',r,BEASTC[u]);else mark(cx,cy,u,r,u==='inf'?col:null)});
   if(!a.pack){mark(a.x,a.y,'general',r*1.5,'#e02b2b');C(a.x-r*.2,a.y+r*.1,r*.45,col)}return}
- const onW=!isLand(a.x,a.y),units=[];let tot=0;for(const u in a.units)tot+=a.units[u];const sc=tot>40?40/tot:1;
- for(const u in a.units){const n=Math.ceil(a.units[u]*sc-.3);for(let i=0;i<n;i++)units.push(u);}
+ const onW=!isLand(a.x,a.y),units=[];let tot=0;for(const u in a.units)if(u!=='dragon')tot+=a.units[u];const sc=tot>40?40/tot:1;
+ for(const u in a.units){if(u==='dragon')continue;const n=Math.ceil(a.units[u]*sc-.3);for(let i=0;i<n;i++)units.push(u);}
  /* each man keeps his own face: it depends on his place within his own troop type, not on how many of the other types stand before him */
  const seen={},own=units.map(u=>{seen[u]=(seen[u]||0)+1;return seen[u]*1.7+u.length*.31});
  if(onW){const nb=Math.min(5,1+Math.floor(units.length/8));for(let i=0;i<nb;i++)boatHull(a.x-i*.7*dir,a.y+(i%2)*.4,1.5,k&&k.era>=1);if(!a.pack)drawGeneral(a.x,a.y-.05,k,dir,a.ph,false,lod);return}
@@ -737,7 +761,7 @@ function drawArmy(a,S){const lod=S<9?0:S<26?1:2,k=a.k,col=k?k.color:'#ddd';
  if(!a.pack)drawGeneral(a.x,a.y,k,dir,a.ph,mv,lod)}
 
 /* ---------- everything else that walks ---------- */
-function drawAgent(a,S){if(a.kind==='mer')return; /* mer-warriors are drawn with the water things below */
+function drawAgent(a,S){if(a.kind==='mer'||a.kind==='dragon')return; /* mer-warriors are drawn with the water things below */
  const lod=S<9?0:S<26?1:2,mv=!!a.mv;
  const want=a.dir||1;if(a.vdir===undefined)a.vdir=want;if(want!==a.vdir){if(a.fs===undefined||a.fs>time)a.fs=time;if(time-a.fs>.45){a.vdir=want;a.fs=undefined}}else a.fs=undefined;const dir=a.vdir;
  const rk=a.kind==='beast'?'beast':a.kind==='settler'?'founder':roleOf(a);
@@ -902,6 +926,12 @@ function draw(){
    for(let j=0;j<9;j++){const q=hsh(j+i*5),px=x+(q-.5)*cw*1.7,py=y-h-(hsh(j*3)-.3)*cw*.5,r=cw*(.32+hsh(j*7)*.28);const g3=ctx.createRadialGradient(px,py-r*.3,0,px,py,r);g3.addColorStop(0,a<6?'#f0b070':'#8d8078');g3.addColorStop(1,'#4a403a');ctx.fillStyle=g3;ctx.beginPath();ctx.arc(px,py,r,0,7);ctx.fill()}
    ctx.fillStyle='#6a5e56';ctx.beginPath();ctx.ellipse(x,y+.1,2+u*2.5,.7+u*.5,0,0,7);ctx.fill()}
   ctx.restore()}
+ /* dragons: over the army they fly with, over its battle, or on their way to join one */
+ {const dsz=Math.max(.8,15/S),nd=a=>a.units&&a.units.dragon>.05?Math.min(3,Math.ceil(a.units.dragon-.05)):0;
+  for(const a of armies){if(a.dead||a.state==='battle')continue;const n=nd(a);if(!n||!vis(a.x,a.y,8))continue;for(let i=0;i<n;i++)drawDragon(a.x+(i-(n-1)/2)*dsz*2.6,a.y-dsz*(1.6+(i%2)*.5),a.vdir||a.dir||1,a.id+i*2.1,dsz,false)}
+  for(const b of battles){if(!vis(b.x,b.y,10))continue;let na=0,ndf=0;for(const a of b.att)na+=nd(a);for(const a of b.def)ndf+=nd(a);na=Math.min(3,na);ndf=Math.min(3,ndf);
+   for(let i=0;i<na;i++)drawDragon(b.x-3.2-i*dsz*1.2,b.y-dsz*(1.5+i*.9),1,b.id+i*2.1,dsz,true);for(let i=0;i<ndf;i++)drawDragon(b.x+3.2+i*dsz*1.2,b.y-dsz*(1.5+i*.9),-1,b.id+7+i*2.1,dsz,true)}
+  for(const a of agents)if(a.kind==='dragon'&&!a.dead&&vis(a.x,a.y,8))drawDragon(a.x,a.y,a.dir||1,(a.nid||0)+a.hx,dsz,false)}
  /* soldiers felling trees and building their boats at the shore, drawn over the ranks */
  for(const a of armies){if(a.dead||!a.k)continue;
   if(a.state==='ship'&&a.ship){const s=a.ship,pr=clamp(s.cut/s.need,0,1),big=a.k.era>3;ctx.globalAlpha=.35+.65*pr;hull(a.x+1.4,a.y+.5,big?1.3:.9,big&&pr>.6);ctx.globalAlpha=1;

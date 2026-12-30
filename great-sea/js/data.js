@@ -70,7 +70,9 @@ const UNITS={
  wolf:{n:'Wolves',hp:3.1,atk:1.9,beast:1,spd:3},
  puma:{n:'Pumas',hp:4.2,atk:2.7,beast:1,spd:3},
  eagle:{n:'Eagles',hp:3.4,atk:2.1,beast:1,spd:4},
- croc:{n:'Crocodiles',hp:3.8,atk:2.4,beast:1,spd:1.2}};
+ croc:{n:'Crocodiles',hp:3.8,atk:2.4,beast:1,spd:1.2},
+ /* a dragon is not a wild beast: no sorcerer commands it. It is worth 300 foot soldiers of the army it flies with. In battle it fights 300 duels' worth and takes 300 defeats to bring down */
+ dragon:{n:'Dragons',hp:1.6*300,atk:300,worth:300,fly:1}};
 const BEASTS=['bear','lion','tiger','wolf','puma','eagle','croc'];
 /* what each kind of soldier was historically called, era by era */
 const UNAME={
