@@ -381,6 +381,10 @@ function airStrike(a,t){const e=a.k.era,pow=armyPower(a)*.02*(e>=10?1.6:1),defs=
 let _btY=-1,_btV=1.8;function beastTech(){if(_btY!==year){_btY=year;let e=0;for(const k of kingdoms)if(k.towns.length&&!k.rogue&&k.era>e)e=k.era;_btV=Math.max(1.8,tech(e))}return _btV}
 function armyPower(a){let p=0;for(const u in a.units){const n=a.units[u];if(n>0){const U=UNITS[u];p+=n*U.atk*(U.beast?beastTech():tech(a.k.era))}}const r=a.k.ruler;return p*(r?.85+r.war*.03:1)*GOV[a.k.gov].ar}
 function hurt(a,dmg){const tot=armySize(a);if(tot<=0)return 0;let killed=0;for(const u in a.units){const n=a.units[u];if(n<=0)continue;const U=UNITS[u],kl=Math.min(n,dmg*(n/tot)/(U.hp*(U.beast?beastTech():tech(a.k.era))));a.units[u]=n-kl;killed+=kl}a.lost+=killed;return killed}
+/* one soldier drawn at random from a side, and how strong that soldier is in single combat */
+function duelPick(list){let tot=0;for(const a of list)for(const u in a.units)if(a.units[u]>0)tot+=a.units[u];if(tot<=0)return null;let r=Math.random()*tot;
+ let last=null;for(const a of list)for(const u in a.units){const n=a.units[u];if(n<=0)continue;last=[a,u];r-=n;if(r<=0)return last}return last}
+function duelStr(p){const a=p[0],U=UNITS[p[1]],r=a.k.ruler;return Math.sqrt(U.atk*U.hp)*(U.beast?beastTech():tech(a.k.era))*(r?.85+r.war*.03:1)*GOV[a.k.gov].ar}
 function sidePower(list){let p=0;for(const a of list)p+=armyPower(a);return p}
 function sideSize(list){let p=0;for(const a of list)p+=armySize(a);return p}
 function defendersAt(t){const R=townRad(t)+6;return armies.filter(a=>!a.dead&&a.k===t.k&&a.state!=='battle'&&a.state!=='march'&&a.state!=='retreat'&&(a.x-t.x)**2+(a.y-t.y)**2<R*R&&armySize(a)>=.5)}
@@ -458,9 +462,16 @@ function updateBattle(b,dtY){b.t+=dtY;
   const pa=sidePower(b.att)*(b.n<=3||ea>=9?1+.6*archShare(b.att):1),pd=sidePower(b.def)*(!b.town?1:b.town.k.era>=2?1.2:1.08)*(b.n<=3||ed>=9?1+.6*archShare(b.def):1);
   if(ea>=9&&b.n%2===0)pushStrike(b.x-5-Math.random()*3,b.y-1+Math.random()*2,b.x+1+Math.random()*2.5,b.y-.8+Math.random()*1.8,ea);if(ed>=9&&b.def.length&&b.n%2===1)pushStrike(b.x+5+Math.random()*3,b.y-1+Math.random()*2,b.x-1-Math.random()*2.5,b.y-.8+Math.random()*1.8,ed);
   if(pa<=0){endBattle(b,'def');return}if(pd<=0){endBattle(b,'att');return}
-  const r1=.95+Math.random()*.1,r2=.95+Math.random()*.1; /* strength and numbers decide a battle; luck is only a nudge */
-  for(const d of b.def)b.fd+=hurt(d,pa*.055*r1*armyPower(d)/Math.max(.01,sidePower(b.def)));
-  for(const a of b.att)b.fa+=hurt(a,pd*.055*r2*armyPower(a)/Math.max(.01,sidePower(b.att)));
+  /* a battle is fought man against man. Each round a number of soldiers pair off, one from each side picked at random, and each pair fights its own duel.
+     The stronger fighter usually wins, and the side with more soldiers crowds each opponent, but any single duel can go either way:
+     a small or weak army sometimes wins against the odds, the more often the smaller the battle */
+  {const sa0=sideSize(b.att),sd0=sideSize(b.def);if(sd0<.5){endBattle(b,'att');return}if(sa0<.5){endBattle(b,'def');return}
+   const mA=pa/Math.max(.01,sidePower(b.att)),mD=pd/Math.max(.01,sidePower(b.def)),crowd=clamp(Math.sqrt(sa0/sd0),.55,1.8);
+   if(!b.luck||b.n%4===1)b.luck=[.8+Math.random()*.4,.8+Math.random()*.4]; /* the fortune of the hour swings for each side */
+   const nd=Math.max(1,Math.round(Math.min(sa0,sd0)*.09+Math.max(sa0,sd0)*.02));
+   for(let i=0;i<nd;i++){const A=duelPick(b.att),D=duelPick(b.def);if(!A||!D)break;
+    const SA=duelStr(A)*mA*crowd*b.luck[0],SD=duelStr(D)*mD*b.luck[1],p=Math.pow(SA,1.5)/(Math.pow(SA,1.5)+Math.pow(SD,1.5));
+    const L=Math.random()<p?D:A,kl=Math.min(1,L[0].units[L[1]]);L[0].units[L[1]]-=kl;L[0].lost+=kl;if(L===D)b.fd+=kl;else b.fa+=kl}}
   const sa=sideSize(b.att),sd=sideSize(b.def);
   if(sd<.5){endBattle(b,'att');return}if(sa<.5){endBattle(b,'def');return}
   /* battles are fought to the finish: nobody withdraws. The side that is wiped out is gone, and the winner holds the ground */
