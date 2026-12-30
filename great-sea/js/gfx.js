@@ -17,6 +17,10 @@ const _ix=[0,0,0,0],_wt=[0,0,0,0];
 /* photographs of real ground, supplied as textures; they add detail to the close-up map */
 const TEX={};
 ['forest','rock','sand','snow','grass','dune','slate','meadow'].forEach(n=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.drawImage(im,0,0,128,128);const d=g.getImageData(0,0,128,128).data;let a=0,b=0,q=0;for(let i=0;i<d.length;i+=4){a+=d[i];b+=d[i+1];q+=d[i+2]}const m=d.length/4;TEX[n]={d,mr:a/m,mg:b/m,mb:q/m};if(typeof chunks!=='undefined')chunks.clear()}catch(e){}};im.src='img/tex-'+n+'.jpg'});
+/* several photographs for each kind of ground; two slow noises pick which one a place shows, so regions differ.
+   grass: 1-4 lush, 5-8 wildflower meadow, 9-12 grazed pasture. hill: 1-4 green hills, 5-8 heather moor. */
+const TEXV={alp:[],gran:[],leaf:[],pine:[],grass:[],hill:[]},TEXN={alp:4,gran:4,leaf:4,pine:4,grass:12,hill:8};
+for(const n in TEXV)for(let i=0;i<TEXN[n];i++){const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.drawImage(im,0,0,256,256);const d=g.getImageData(0,0,256,256).data;let a=0,b=0,q=0;for(let j=0;j<d.length;j+=4){a+=d[j];b+=d[j+1];q+=d[j+2]}const m=d.length/4;TEXV[n][i]={d,mr:a/m,mg:b/m,mb:q/m};if(typeof chunks!=='undefined')chunks.clear()}catch(e){}};im.src='img/tex-'+n+'-'+(i+1)+'.jpg'}
 /* small-scale relief added on top of the tile heights: crags on rock, swells on hills, ripples on dunes */
 function micro(u,v,rw,hw,dz,hi){let m=0;
  if(rw>0){const a=1-Math.abs(2*vnoise(u*1.6+7,v*1.6)-1),b=1-Math.abs(2*vnoise(u*3.9+3,v*3.9)-1);m+=rw*(a*a*.22+b*.08)}
@@ -50,8 +54,16 @@ function shadeRegion(d,w,h,u0,v0,res){const hi=res>8;let any=false;
    const snow=sstep(1.2,1.34,e+(e2-e)*.55+(n-.5)*.1);if(snow>0){r+=(242-r)*snow;g+=(246-g)*snow;b+=(251-b)*snow}
    /* shoreline: sand by the sea, mud and reeds by fresh water */
    if(an<.64&&rock<.5){const k=Math.min(1,(.64-an)/.12)*.85;if(fw>.12){r+=(98-r)*k;g+=(106-g)*k;b+=(72-b)*k}else{r+=(232-r)*k;g+=(216-g)*k;b+=(164-b)*k;if(an<.56){r*=.9;g*=.9;b*=.88}}}
-   if(hi){const T=snow>.5?TEX.snow:rock>.5?(n>.5?TEX.rock:TEX.slate):(an<.6&&fw<=.12)||t0===SAND?TEX.sand:t0===FOREST?TEX.forest:t0===DESERT?TEX.dune:t0===GRASS?TEX.grass:t0===HILLS||t0===MARSH?TEX.meadow:null;
-    if(T){ /* the lookup wanders a little so the repeat does not show as a grid */
+   if(hi){const sandy=(an<.6&&fw<=.12)||t0===SAND,T=snow>.5?TEX.snow:rock>.5?(n>.5?TEX.rock:TEX.slate):sandy?TEX.sand:t0===FOREST?TEX.forest:t0===DESERT?TEX.dune:t0===GRASS?TEX.grass:t0===HILLS||t0===MARSH?TEX.meadow:null;
+    const mt=rock>.5||snow>.5,VS=snow>.5?TEXV.alp:rock>.5?TEXV.gran:sandy?null:t0===FOREST?(vnoise(u*.13+9,v*.13)>.6?TEXV.pine:TEXV.leaf):t0===GRASS?TEXV.grass:t0===HILLS?TEXV.hill:null;
+    let VA=null,heath=0;
+    if(VS){const kinds=VS===TEXV.grass?3:2,per=VS===TEXV.grass||VS===TEXV.hill?4:2,o=mt?3:t0*23,n1=vnoise(u*.06+o,v*.06+19),n2=vnoise(u*.11+7,v*.11+o);
+     VA=VS[(clamp(n1*1.7-.35,0,.999)*kinds|0)*per+(clamp(n2*1.7-.35,0,.999)*per|0)];if(VS===TEXV.hill)heath=sstep(.5,.6,n1)}
+    if(VA){ /* supplied photographs, 256 px each: rock, snow and hills repeat every 6 tiles, canopy every 5, grass every 10 */
+     const sc=mt||t0===HILLS?42:t0===GRASS?25.6:51.2,wn=sc*1.5,tx=(u*sc+vnoise(u*.23+5,v*.23)*wn)&255,ty=(v*sc+vnoise(u*.23,v*.23+9)*wn)&255,q=(ty*256+tx)*4,k=snow>.5?.62:mt?.72:t0===GRASS?.6:.68;
+     r*=1-k+k*VA.d[q]/VA.mr;g*=1-k+k*VA.d[q+1]/VA.mg;b*=1-k+k*VA.d[q+2]/VA.mb;
+     if(heath>0&&!mt){const h=heath*.6;r+=(VA.d[q]*1.25-r)*h;g+=(VA.d[q+1]*1.25-g)*h;b+=(VA.d[q+2]*1.25-b)*h}} /* heather moor keeps its own purple-brown */
+    else if(T){ /* the lookup wanders a little so the repeat does not show as a grid */
      const tx=(u*25.6+vnoise(u*.23+5,v*.23)*90)&127,ty=(v*25.6+vnoise(u*.23,v*.23+9)*90)&127,q=(ty*128+tx)*4,k=.5;r*=1-k+k*T.d[q]/T.mr;g*=1-k+k*T.d[q+1]/T.mg;b*=1-k+k*T.d[q+2]/T.mb}}
    /* light from the north-west: lit slopes warm, shaded slopes cool */
    const ds=.28,sl=(eAt(wu-ds,wv-ds)+micro(u-ds,v-ds,rw,hw,dz,hi))-(eAt(wu+ds,wv+ds)+micro(u+ds,v+ds,rw,hw,dz,hi)),sh=clamp(1+sl*2.1,.4,1.5),warm=sh>1?sh-1:0,cool=sh<1?1-sh:0,tex=(.94+n*.07+(fine-.5)*.1)*sh;
@@ -456,6 +468,10 @@ function pineS(a,b){return mkS(g=>{for(let i=0;i<5;i++){const y=52-i*9.5,w=19-i*
   g.strokeStyle='rgba(8,34,18,.45)';g.lineWidth=.7;g.beginPath();for(let j=-3;j<=3;j++){g.moveTo(32+j*w*.3,y-1);g.lineTo(32+j*w*.12,y-11)}g.stroke();
   g.fillStyle='rgba(190,230,170,.22)';g.beginPath();g.moveTo(32,y-19);g.lineTo(32-w*.8,y-2);g.lineTo(32-w*.45,y-3);g.closePath();g.fill()}})}
 const TS=[leafS('#24531f','#3f8a35','#63ad4b'),leafS('#2a5c1c','#4f9433','#7fbb55'),pineS('#1e4d2e','#2f6d40'),pineS('#234f3a','#3a7a55')];
+/* photographs of real trees: broadleaf = oak, birch; conifer = spruce, pine; four of each */
+const TPH=[];['oak','birch','spruce','pine'].forEach(n=>{for(let i=1;i<=4;i++)TPH.push(mkIm('tr-'+n+'-'+i))});
+const MPH=[];for(let i=1;i<=16;i++)MPH.push(mkIm('mer-'+i));
+const TPHH=[1.3,1.35,1.35,1.65]; /* height of each kind, in units of the tree's size */
 const tbuf=new Float32Array(5*30000);
 function drawClutter(x0,y0,x1,y1){ctx.lineCap='round';const fl=[],rk=[],rd=[];
  ctx.strokeStyle='rgba(52,104,40,.8)';ctx.lineWidth=.017;ctx.beginPath();
@@ -477,10 +493,17 @@ function drawTrees(x0,y0,x1,y1){let n=0;
   for(let k=0;k<c&&n<tbuf.length-5;k++){const bx=x+.15+.7*hash2(x*3+k,y),by=y+.3+.65*hash2(x,y*3+k+11),sz=.8+.5*hash2(x+k*7,y+5);
    const con=(t===TUNDRA||t===HILLS&&r>.5||vnoise(x*.13+9,y*.13)>.6)?2:0,g=.5+.5*Math.sin(x*.09+y*.06-time*1.1);
    const sw=(Math.sin(time*2.6+r*6.3+k*2)*.035+g*(.07+.035*Math.sin(time*5.3+x*.7+y)))*sz;
-   tbuf[n++]=bx;tbuf[n++]=by;tbuf[n++]=sw;tbuf[n++]=sz;tbuf[n++]=con+(r*97&1)}}
+   const grp=con?(t===TUNDRA?(r>.8?1:0):vnoise(x*.19+40,y*.19+3)>.42?1:0):(vnoise(x*.19+40,y*.19+3)>.56?1:0); /* stands of one kind: oak or birch, spruce or pine */
+   tbuf[n++]=bx;tbuf[n++]=by;tbuf[n++]=sw;tbuf[n++]=sz;tbuf[n++]=(con?8:0)+grp*4+(((r*9973|0)+k)&3)}}
  ctx.fillStyle='rgba(10,30,20,.22)';ctx.beginPath();for(let i=0;i<n;i+=5){const bx=tbuf[i]+.14*tbuf[i+3],by=tbuf[i+1]+.03,s=tbuf[i+3];ctx.moveTo(bx+.3*s,by);ctx.ellipse(bx,by,.3*s,.11*s,0,0,6.283)}ctx.fill();
- ctx.strokeStyle='#5b4127';ctx.lineWidth=.07;ctx.lineCap='butt';ctx.beginPath();for(let i=0;i<n;i+=5){ctx.moveTo(tbuf[i],tbuf[i+1]);ctx.lineTo(tbuf[i]+tbuf[i+2]*.5,tbuf[i+1]-.4*tbuf[i+3])}ctx.stroke();
- for(let i=0;i<n;i+=5){const s=tbuf[i+3];ctx.drawImage(TS[tbuf[i+4]],tbuf[i]-.5*s+tbuf[i+2],tbuf[i+1]-1.02*s,s,s)}}
+ const ok=im=>im.complete&&im.naturalWidth>0;
+ ctx.strokeStyle='#5b4127';ctx.lineWidth=.07;ctx.lineCap='butt';ctx.beginPath();for(let i=0;i<n;i+=5){if(ok(TPH[tbuf[i+4]]))continue;ctx.moveTo(tbuf[i],tbuf[i+1]);ctx.lineTo(tbuf[i]+tbuf[i+2]*.5,tbuf[i+1]-.4*tbuf[i+3])}ctx.stroke();
+ const bend=n<=5*2600; /* up close each tree leans from its roots in the wind; from far away the whole tree shifts, which is much cheaper */
+ for(let i=0;i<n;i+=5){const s=tbuf[i+3],c=tbuf[i+4],im=TPH[c];
+  if(!ok(im)){ctx.drawImage(TS[(c>>3)*2+(c&1)],tbuf[i]-.5*s+tbuf[i+2],tbuf[i+1]-1.02*s,s,s);continue}
+  const h=s*TPHH[c>>2],w=h*im.naturalWidth/im.naturalHeight,sw=tbuf[i+2]*1.25;
+  if(bend){ctx.save();ctx.transform(1,0,-sw/h,1,tbuf[i],tbuf[i+1]);ctx.drawImage(im,-w/2,-h*.975,w,h);ctx.restore()}
+  else ctx.drawImage(im,tbuf[i]-w/2+sw*.5,tbuf[i+1]-h*.975,w,h)}}
 
 /* ---------- towns ---------- */
 function drawWall(t,r,e,front,lod){if(e<2||e>7)return;const a0=front?0:Math.PI,a1=front?Math.PI:2*Math.PI,ry=r*.78,cy=t.y-.15;
@@ -724,9 +747,16 @@ function draw(){
  for(const m of agents){if(m.kind!=='mer'||m.dead)continue;const n=Math.min(6,Math.max(1,Math.ceil(m.n/10))),fighting=m.fight&&year-m.fight<1.5;
   for(let i=0;i<n;i++){const an=i*2.4+m.ph,x=m.x+Math.cos(an)*(i?1.1:0),y=m.y+Math.sin(an)*(i?.8:0)+.08*Math.sin(time*2.3+i);
    ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=.05;ctx.beginPath();ctx.ellipse(x,y+.18,.5+.08*Math.sin(time*3+i),.16,0,0,7);ctx.stroke();
+   /* photographs of mer-warriors, 16 of them: 1-4 bone tridents, 5-8 shell armour and coral swords, 9-12 bronze spearmen, 13-16 iron. Later ages add the later kinds to the mix */
+   {const pool=m.k?clamp((m.k.era+1)*4,4,16):4,im=MPH[(Math.floor(m.ph*13)+i*5)%pool];
+    if(im.complete&&im.naturalWidth>0){const iw=im.naturalWidth,ih=im.naturalHeight,Hh=1.55*(ih>=iw?1:ih/iw),Wd=Hh*iw/ih,N=cam.s>=14?12:1,t9=time*9+i*2.1,st=fighting?Math.max(0,Math.sin(t9)):0;
+     ctx.save();ctx.translate(x+(m.dir||1)*st*.16,y);ctx.scale(m.dir||1,1);ctx.rotate(.07*Math.sin(time*1.7+i*2)+(fighting?.2*Math.sin(t9):0));
+     /* the body is drawn in bands that slide sideways in a travelling wave, growing toward the tail, so the tail beats as it swims */
+     for(let j=0;j<N;j++){const wg=Math.pow(j/N,1.6),dx=.11*Math.sin(time*(m.mv?5:3.2)+i-j*.65)*wg*(m.mv?1.5:1);ctx.drawImage(im,0,j*ih/N,iw,ih/N,-Wd/2+dx,-Hh*.6+j*Hh/N,Wd,Hh/N+.012)}
+     ctx.restore();continue}}
    ctx.fillStyle='#1f9e93';ctx.beginPath();ctx.ellipse(x,y,.24,.3,0,0,7);ctx.fill();ctx.fillStyle='#bfeee6';ctx.beginPath();ctx.arc(x,y-.34,.17,0,7);ctx.fill();
    ctx.strokeStyle=fighting?'#ffd34a':'#d9c98a';ctx.lineWidth=.07;const tx=x+.34*(m.dir||1);ctx.beginPath();ctx.moveTo(tx,y+.25);ctx.lineTo(tx,y-.8);ctx.moveTo(tx-.14,y-.62);ctx.lineTo(tx-.14,y-.82);ctx.moveTo(tx+.14,y-.62);ctx.lineTo(tx+.14,y-.82);ctx.moveTo(tx-.14,y-.62);ctx.lineTo(tx+.14,y-.62);ctx.stroke()}
-  if(cam.s>=7){ctx.save();ctx.translate(m.x,m.y+1.05);ctx.scale(.034,.034);ctx.font='600 13px Georgia,serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(5,12,20,.85)';const tx=Math.round(m.n)+' mer-warriors'+(m.k?' of '+m.k.name:'');ctx.strokeText(tx,0,0);ctx.fillStyle=fighting?'#ffd34a':'#bfeee6';ctx.fillText(tx,0,0);ctx.restore()}}
+  if(cam.s>=7){ctx.save();ctx.translate(m.x,m.y+(MPH[0].complete&&MPH[0].naturalWidth?1.85:1.05));ctx.scale(.034,.034);ctx.font='600 13px Georgia,serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(5,12,20,.85)';const tx=Math.round(m.n)+' mer-warriors'+(m.k?' of '+m.k.name:'');ctx.strokeText(tx,0,0);ctx.fillStyle=fighting?'#ffd34a':'#bfeee6';ctx.fillText(tx,0,0);ctx.restore()}}
  /* wildfires where a hot star is burning the land */
  for(let i=fires.length-1;i>=0;i--){const f=fires[i];if(f.rt===undefined||f.rt>time)f.rt=time;const a=time-f.rt;if(a>2.6){fires.splice(i,1);continue}if(curP&&f.p&&f.p!==curP.id)continue;const u=a/2.6,fl=.7+.3*Math.sin(time*18+f.x*3);ctx.globalAlpha=(1-u)*.85;ctx.fillStyle='#ff5a1e';ctx.beginPath();ctx.arc(f.x,f.y-u*.25,.62*fl,0,7);ctx.fill();ctx.fillStyle='#ffd34a';ctx.beginPath();ctx.arc(f.x,f.y-.12-u*.3,.32*fl,0,7);ctx.fill();ctx.globalAlpha=(1-u)*.35;ctx.fillStyle='#3a3a3a';ctx.beginPath();ctx.arc(f.x+u*.6,f.y-.6-u*1.4,.4+u*.5,0,7);ctx.fill();ctx.globalAlpha=1}
  /* roads between a realm's towns */
