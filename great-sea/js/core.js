@@ -610,7 +610,16 @@ function updateMer(a,dtY){a.mv=0;let k=a.k&&kingdoms.includes(a.k)&&a.k.towns.le
    if(!a.told){a.told=1;note(k,'Mer-warriors rise from the water to defend the coast of '+k.name+' against the army of '+foe.k.name+'.',false)}
    if(armySize(foe)<1){foe.dead=true;a.told=0;note(k,'The mer-warriors of '+k.name+' destroy the army of '+foe.k.name+' at the water’s edge'+(a.town&&towns.includes(a.town)?' near '+a.town.name:'')+'.',true)}
    if(a.n<1){a.dead=true;note(k,'The mer-warriors guarding '+k.name+' are wiped out by the army of '+foe.k.name+'.',true)}}return}
- a.told=0;a.t-=dtY;if(a.t<=0||!a.go){a.t=1.5+Math.random()*2;for(let i=0;i<8;i++){const x=(a.hx||a.x)+(Math.random()-.5)*10,y=(a.hy||a.y)+(Math.random()-.5)*10;if(wetT(x,y)){a.go=[x,y];break}}}
+ a.told=0;
+ /* rival pods that meet fight each other, and luck decides a great deal: one side may be destroyed, driven off, or both may break away */
+ if(!(a.flee>year)){let riv=null,rd=14*14;for(const o of agents){if(o===a||o.kind!=='mer'||o.dead||!o.k||o.k===k||friends(k,o.k)||o.flee>year)continue;const d=(o.x-a.x)**2+(o.y-a.y)**2;if(d<rd){rd=d;riv=o}}
+  if(riv){swim(riv.x,riv.y,2.4*dtY);if(rd<3.4*3.4){if(!(year-a.duelY<2)){a.luck=.4+Math.random()*1.4;a.n0=a.n}a.duelY=year;a.fight=year;if(!riv.n0||!(year-riv.duelY<2))riv.n0=riv.n;
+    riv.n-=Math.min(riv.n,a.n*.45*a.luck*(.5+Math.random())*dtY);const at=a.town&&towns.includes(a.town)?' off '+a.town.name:'';
+    if(riv.n<1){riv.dead=true;note(k,'The mer-warriors of '+k.name+' destroy a rival pod from '+riv.k.name+at+'.',true)}
+    else if(riv.n<riv.n0*.45&&Math.random()<1.2*dtY){riv.flee=year+15;note(k,'The mer-warriors of '+k.name+' drive off a pod from '+riv.k.name+at+'.',false)}
+    else if(Math.random()<.05*dtY){riv.flee=year+10;a.flee=year+10;note(k,'Mer-warriors of '+k.name+' and '+riv.k.name+' clash'+at+' and break away, neither side the winner.',false)}}
+   return}}
+ a.t-=dtY;if(a.t<=0||!a.go){a.t=1.5+Math.random()*2;for(let i=0;i<8;i++){const x=(a.hx||a.x)+(Math.random()-.5)*10,y=(a.hy||a.y)+(Math.random()-.5)*10;if(wetT(x,y)){a.go=[x,y];break}}}
  if(a.go)swim(a.go[0],a.go[1],1.1*dtY)}
 function updateArmy(a,dtY){if(a.state==='garrison'&&a.fleet)a.fleet=null;if(a.state==='ship'){a.mv=0;shipStep(a,dtY);return}
  const k=a.k,sp=(a.units.cav&&armySize(a)===a.units.cav?4.6:3.4)*dtY;a.mv=0;
