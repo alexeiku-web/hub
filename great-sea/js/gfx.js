@@ -19,7 +19,12 @@ const TEX={};
 ['forest','rock','sand','snow','grass','dune','slate','meadow'].forEach(n=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.drawImage(im,0,0,128,128);const d=g.getImageData(0,0,128,128).data;let a=0,b=0,q=0;for(let i=0;i<d.length;i+=4){a+=d[i];b+=d[i+1];q+=d[i+2]}const m=d.length/4;TEX[n]={d,mr:a/m,mg:b/m,mb:q/m};if(typeof chunks!=='undefined')chunks.clear()}catch(e){}};im.src='img/tex-'+n+'.jpg'});
 /* several photographs for each kind of ground; two slow noises pick which one a place shows, so regions differ.
    grass: 1-4 lush, 5-8 wildflower meadow, 9-12 grazed pasture. hill: 1-4 green hills, 5-8 heather moor. */
-const TEXV={alp:[],gran:[],leaf:[],pine:[],grass:[],hill:[]},TEXN={alp:4,gran:4,leaf:4,pine:4,grass:12,hill:8};
+const TEXV={alp:[],gran:[],leaf:[],pine:[],grass:[],hill:[],desert:[],tundra:[]},TEXN={alp:4,gran:4,leaf:4,pine:4,grass:12,hill:8,desert:8,tundra:8};
+/* per set: k kinds of p photographs each, sc pixels of photograph per map square, m strength of the detail, ab how much of the photograph's own colour each kind keeps, o noise offset.
+   desert: 1-4 dunes, 5-8 stony red ground. tundra: 1-4 moss, lichen and snow patches, 5-8 frost-shattered rock */
+const TEXC={alp:{k:2,p:2,sc:42,m:.62,o:3},gran:{k:2,p:2,sc:42,m:.72,o:41},leaf:{k:2,p:2,sc:51.2,m:.68,o:46},pine:{k:2,p:2,sc:51.2,m:.68,o:52},grass:{k:3,p:4,sc:25.6,m:.6,o:23},hill:{k:2,p:4,sc:42,m:.68,ab:[0,.6],o:69},desert:{k:2,p:4,sc:36,m:.6,ab:[.35,.5],o:115},tundra:{k:2,p:4,sc:36,m:.55,ab:[.5,.5],o:161}};
+const _ac=new Float64Array(8);
+function vsamp(T,q,w,ab){if(!T||w<=0)return;const d=T.d;_ac[0]+=d[q]/T.mr*w;_ac[1]+=d[q+1]/T.mg*w;_ac[2]+=d[q+2]/T.mb*w;_ac[3]+=w;if(ab>0){const a=w*ab;_ac[4]+=d[q]*a;_ac[5]+=d[q+1]*a;_ac[6]+=d[q+2]*a;_ac[7]+=a}}
 for(const n in TEXV)for(let i=0;i<TEXN[n];i++){const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.drawImage(im,0,0,256,256);const d=g.getImageData(0,0,256,256).data;let a=0,b=0,q=0;for(let j=0;j<d.length;j+=4){a+=d[j];b+=d[j+1];q+=d[j+2]}const m=d.length/4;TEXV[n][i]={d,mr:a/m,mg:b/m,mb:q/m};if(typeof chunks!=='undefined')chunks.clear()}catch(e){}};im.src='img/tex-'+n+'-'+(i+1)+'.jpg'}
 /* small-scale relief added on top of the tile heights: crags on rock, swells on hills, ripples on dunes */
 function micro(u,v,rw,hw,dz,hi){let m=0;
@@ -55,14 +60,15 @@ function shadeRegion(d,w,h,u0,v0,res){const hi=res>8;let any=false;
    /* shoreline: sand by the sea, mud and reeds by fresh water */
    if(an<.64&&rock<.5){const k=Math.min(1,(.64-an)/.12)*.85;if(fw>.12){r+=(98-r)*k;g+=(106-g)*k;b+=(72-b)*k}else{r+=(232-r)*k;g+=(216-g)*k;b+=(164-b)*k;if(an<.56){r*=.9;g*=.9;b*=.88}}}
    if(hi){const sandy=(an<.6&&fw<=.12)||t0===SAND,T=snow>.5?TEX.snow:rock>.5?(n>.5?TEX.rock:TEX.slate):sandy?TEX.sand:t0===FOREST?TEX.forest:t0===DESERT?TEX.dune:t0===GRASS?TEX.grass:t0===HILLS||t0===MARSH?TEX.meadow:null;
-    const mt=rock>.5||snow>.5,VS=snow>.5?TEXV.alp:rock>.5?TEXV.gran:sandy?null:t0===FOREST?(vnoise(u*.13+9,v*.13)>.6?TEXV.pine:TEXV.leaf):t0===GRASS?TEXV.grass:t0===HILLS?TEXV.hill:null;
-    let VA=null,heath=0;
-    if(VS){const kinds=VS===TEXV.grass?3:2,per=VS===TEXV.grass||VS===TEXV.hill?4:2,o=mt?3:t0*23,n1=vnoise(u*.06+o,v*.06+19),n2=vnoise(u*.11+7,v*.11+o);
-     VA=VS[(clamp(n1*1.7-.35,0,.999)*kinds|0)*per+(clamp(n2*1.7-.35,0,.999)*per|0)];if(VS===TEXV.hill)heath=sstep(.5,.6,n1)}
-    if(VA){ /* supplied photographs, 256 px each: rock, snow and hills repeat every 6 tiles, canopy every 5, grass every 10 */
-     const sc=mt||t0===HILLS?42:t0===GRASS?25.6:51.2,wn=sc*1.5,tx=(u*sc+vnoise(u*.23+5,v*.23)*wn)&255,ty=(v*sc+vnoise(u*.23,v*.23+9)*wn)&255,q=(ty*256+tx)*4,k=snow>.5?.62:mt?.72:t0===GRASS?.6:.68;
-     r*=1-k+k*VA.d[q]/VA.mr;g*=1-k+k*VA.d[q+1]/VA.mg;b*=1-k+k*VA.d[q+2]/VA.mb;
-     if(heath>0&&!mt){const h=heath*.6;r+=(VA.d[q]*1.25-r)*h;g+=(VA.d[q+1]*1.25-g)*h;b+=(VA.d[q+2]*1.25-b)*h}} /* heather moor keeps its own purple-brown */
+    const vn=snow>.5?'alp':rock>.5?'gran':sandy?null:t0===FOREST?(vnoise(u*.13+9,v*.13)>.6?'pine':'leaf'):t0===GRASS?'grass':t0===HILLS?'hill':t0===DESERT?'desert':t0===TUNDRA?'tundra':null;
+    let vdone=false;
+    if(vn){ /* supplied photographs, 256 px each. Two slow noises choose the kind and the photograph, and near each change the neighbours are cross-faded so no edge shows */
+     const VS=TEXV[vn],C=TEXC[vn],o=C.o,kf=clamp(vnoise(u*.06+o,v*.06+19)*1.7-.35,0,.999)*C.k,ki=kf|0,kr=kf-ki,pf=clamp(vnoise(u*.11+7,v*.11+o)*1.7-.35,0,.999)*C.p,pi=pf|0,pr=pf-pi;
+     const wk=kr>.65&&ki<C.k-1?(kr-.65)/.35:0,wp=pr>.5&&pi<C.p-1?(pr-.5)/.5:0,sc=C.sc,wn=sc*1.5,tx=(u*sc+vnoise(u*.23+5,v*.23)*wn)&255,ty=(v*sc+vnoise(u*.23,v*.23+9)*wn)&255,q=(ty*256+tx)*4,b0=ki*C.p+pi,a0=C.ab?C.ab[ki]:0,a1=C.ab&&wk>0?C.ab[ki+1]:0;
+     _ac.fill(0);vsamp(VS[b0],q,(1-wk)*(1-wp),a0);if(wp>0)vsamp(VS[b0+1],q,(1-wk)*wp,a0);if(wk>0){vsamp(VS[b0+C.p],q,wk*(1-wp),a1);if(wp>0)vsamp(VS[b0+C.p+1],q,wk*wp,a1)}
+     if(_ac[3]>0){const Wt=_ac[3],m=C.m;r*=1-m+m*_ac[0]/Wt;g*=1-m+m*_ac[1]/Wt;b*=1-m+m*_ac[2]/Wt;vdone=true;
+      if(_ac[7]>0){const h=_ac[7]/Wt,ia=1.2/_ac[7];r+=(_ac[4]*ia-r)*h;g+=(_ac[5]*ia-g)*h;b+=(_ac[6]*ia-b)*h}}}
+    if(vdone){}
     else if(T){ /* the lookup wanders a little so the repeat does not show as a grid */
      const tx=(u*25.6+vnoise(u*.23+5,v*.23)*90)&127,ty=(v*25.6+vnoise(u*.23,v*.23+9)*90)&127,q=(ty*128+tx)*4,k=.5;r*=1-k+k*T.d[q]/T.mr;g*=1-k+k*T.d[q+1]/T.mg;b*=1-k+k*T.d[q+2]/T.mb}}
    /* light from the north-west: lit slopes warm, shaded slopes cool */
@@ -195,14 +201,23 @@ function windows(x,y,w,h,cols,rows,c,ww,wh){for(let r=0;r<rows;r++)for(let q=0;q
 
 /* ---------- houses, by era and by size ---------- */
 const HUTS=[1,3,4].map(i=>{const im=new Image();im.src='img/hut-'+i+'.webp';return im}),WORKS=[1,4].map(i=>{const im=new Image();im.src='img/works-'+i+'.webp';return im});
+/* photographs of real buildings by kind: bz Bronze Age mudbrick, ir Iron Age roundhouse, md medieval half-timbered, rn Renaissance palazzo, fa brick factory, of concrete office block, tc glass technology campus, fu future garden tower */
+const BPHO={},BPW={bz:2,ir:1.9,md:1.9,rn:2.7,fa:3.3,of:2.1,tc:3.1,fu:1.7};
+[['bz',4],['ir',4],['md',4],['rn',4],['fa',8],['of',4],['tc',8],['fu',4]].forEach(([p,n])=>{BPHO[p]=Array.from({length:n},(_,i)=>{const im=new Image();im.src='img/bd-'+p+'-'+(i+1)+'.webp';return im})});
+/* what a town of each age is built of. c: ordinary buildings. g: the grander kinds, which appear once a town has grown and take up to the share gf of it */
+const ERAB=[null,{c:['bz','bz','hut']},{c:['ir']},null,{c:['md','ir']},{c:['md']},{c:['md'],g:['rn'],gf:.35},{c:['md','md','rn'],g:['rn'],gf:.45},{c:['md','md','rn'],g:['fa'],gf:.42},{c:['of','of','rn','md'],g:['fa','of'],gf:.3},{c:['tc','of','of'],g:['tc'],gf:.4},{c:['tc','fu','of'],g:['fu'],gf:.55}];
 function photoBld(im,x,y,w){if(!im.complete||!im.naturalWidth)return false;const h=w*im.naturalHeight/im.naturalWidth;E(x+w*.12,y+.03,w*.56,w*.14,'rgba(0,0,0,.24)');ctx.drawImage(im,x-w/2,y-h+w*.1,w,h);return true}
 const HS=[
  {k:'hut',wall:'#8f7350',roof:'#a98a55'},{k:'hut',wall:'#b79b6c',roof:'#c8aa62'},{k:'hut',wall:'#a98f66',roof:'#b89a52',big:1},
  {k:'house',wall:'#f1e8d4',roof:'#c0593a',win:'#5a4a3a'},{k:'house',wall:'#8b6b47',roof:'#b89d5c',low:1},{k:'house',wall:'#ecdfc3',roof:'#7a4a32',tim:1,win:'#3a2f25',chim:1},
  {k:'house',wall:'#f2e1c2',roof:'#b5492f',win:'#3d3a45',chim:1,tall:1},{k:'house',wall:'#b96a4e',roof:'#4d5560',win:'#e8e2c8',chim:1,tall:1},{k:'house',wall:'#9a4f3b',roof:'#3f444c',win:'#e9d79a',chim:1,tall:1,smoke:1},
  {k:'block',wall:'#c9ccd1',win:'#4f6276'},{k:'block',wall:'#7fa9c9',win:'#d8f0ff',glass:1},{k:'dome',wall:'#eef4f7',roof:'#6fe0e6'}];
-function drawHouse(x,y,e,v,tier,lod){const st=HS[e],big=v>.82&&tier>=1?1.35:v>.6?1.12:.92,s=(.5+.14*v)*big;
- if(e<=2&&lod>0&&photoBld(HUTS[(v*97|0)%3],x,y,s*(e===2?2.1:1.8)))return;
+function drawHouse(x,y,e,v,tier,lod,grow){const st=HS[e],big=v>.82&&tier>=1?1.35:v>.6?1.12:.92,s=(.5+.14*v)*big;
+ if(lod>0){const EB=ERAB[Math.min(e,11)],h1=v*977|0;
+  if(e===0){if(photoBld(HUTS[(v*97|0)%3],x,y,s*1.8))return}
+  else if(EB){const gf=(EB.gf||0)*(grow===undefined?1:grow),list=EB.g&&v>1-gf?EB.g:EB.c,key=list[h1%list.length];
+   if(key==='hut'){if(photoBld(HUTS[(v*97|0)%3],x,y,s*1.8))return}
+   else{const arr=BPHO[key];if(photoBld(arr[(v*7919|0)%arr.length],x,y,s*BPW[key]))return}}}
  E(x+s*.25,y+.02,s*.75,s*.16,'rgba(0,0,0,.2)');
  if(st.k==='hut'){const r=s*(st.big?.46:.38),wh=s*.3;cyl(x,y,r,wh,st.wall);cone(x,y-wh+.02,r*1.25,s*.75,st.roof);
   if(lod>1){ctx.strokeStyle='rgba(60,40,10,.3)';ctx.lineWidth=.01;ctx.beginPath();for(let i=-6;i<=6;i++){ctx.moveTo(x+i*r*.03,y-wh-s*.7);ctx.lineTo(x+i*r*.2,y-wh+.02)}for(let q=1;q<4;q++){const f=q/4;ctx.moveTo(x-r*1.25*f,y-wh+.02-s*.75*(1-f));ctx.lineTo(x+r*1.25*f,y-wh+.02-s*.75*(1-f))}ctx.stroke();ctx.strokeStyle='rgba(50,35,20,.3)';ctx.beginPath();for(let q=-3;q<=3;q++){ctx.moveTo(x+q*r*.28,y);ctx.lineTo(x+q*r*.28,y-wh)}ctx.stroke();Ln(x,y-wh-s*.74,x-.03,y-wh-s*.86,'#6b4a2c',.02);Ln(x,y-wh-s*.74,x+.04,y-wh-s*.85,'#6b4a2c',.02)}
@@ -517,7 +532,16 @@ function drawWall(t,r,e,front,lod){if(e<2||e>7)return;const a0=front?0:Math.PI,a
  if(front){const gx=t.x,gy=cy+ry;box(gx-.32,gy,.64,.22,hw+.28,col,shade(col,1.12));ctx.fillStyle='#2e2a22';ctx.beginPath();ctx.arc(gx,gy-.22,.15,Math.PI,0);ctx.fill();ctx.fillRect(gx-.15,gy-.22,.3,.22)}}
 /* each crop has its own look at four stages: 0 sown, 1 growing, 2 ripe, 3 harvested. Painted once into a small tile, then stretched over the field */
 const CTILE={};
-function cropTile(crop,st){const key=crop.id+st;if(CTILE[key])return CTILE[key];const c=document.createElement('canvas');c.width=160;c.height=100;const g=c.getContext('2d'),id=crop.id,rn=(a,b)=>hash2(a*7.3+st,b*3.1+id.length);
+/* photographs of real fields: ripe grain for the cereals and vine rows for the vineyards, four of each; every field takes its own and a second one is laid faintly over it */
+const FPHO={wheat:[],vine:[]};for(const n in FPHO)for(let i=1;i<=4;i++){const im=new Image();im.src='img/fld-'+n+'-'+i+'.jpg';FPHO[n].push(im)}
+function cropTile(crop,st,v){const id=crop.id,cer=['emmer','barley','rye','oats','wheat'].includes(id),set=cer&&st===2?FPHO.wheat:id==='grapes'&&st>=1?FPHO.vine:null;
+ if(!set||!set.every(im=>im.complete&&im.naturalWidth>0))return cropTile0(crop,st);
+ v=(v|0)&3;const key=id+st+'p'+v;if(CTILE[key])return CTILE[key];const c=document.createElement('canvas');c.width=160;c.height=100;const g=c.getContext('2d'),base=cer?['wheat','emmer','oats','rye','barley'].indexOf(id):0;
+ g.drawImage(set[(base+v)%4],0,0,160,100);g.globalAlpha=.3;g.drawImage(set[(base+v+(cer?1:2))%4],0,0,160,100);g.globalAlpha=1;
+ if(id==='grapes'&&st===3){g.globalCompositeOperation='multiply';g.fillStyle='#e0a45a';g.fillRect(0,0,160,100);g.globalCompositeOperation='source-over'}
+ if(id==='grapes'&&st===2){for(let k=0;k<90;k++){g.fillStyle=k%2?'#5a2f7a':'#4a2566';g.beginPath();g.arc(hash2(k,3)*160,hash2(k,7)*100,1.1,0,7);g.fill()}}
+ return CTILE[key]=c}
+function cropTile0(crop,st){const key=crop.id+st;if(CTILE[key])return CTILE[key];const c=document.createElement('canvas');c.width=160;c.height=100;const g=c.getContext('2d'),id=crop.id,rn=(a,b)=>hash2(a*7.3+st,b*3.1+id.length);
  const L=(x1,y1,x2,y2,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()},D=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill()},El=(x,y,rx,ry,col,rot)=>{g.fillStyle=col;g.beginPath();g.ellipse(x,y,rx,ry,rot||0,0,7);g.fill()};
  g.lineCap='round';g.fillStyle=st===3?'#bfa878':'#74563a';g.fillRect(0,0,160,100);
  for(let y=4;y<100;y+=6)L(0,y,160,y,st===3?'rgba(120,95,55,.35)':'rgba(40,25,12,.28)',1.4);
@@ -545,7 +569,7 @@ function cropTile(crop,st){const key=crop.id+st;if(CTILE[key])return CTILE[key];
 function fieldDraw(t,f,crop,ph,lod){const fx=t.x+f.dx,fy=t.y+f.dy;ctx.save();ctx.translate(fx,fy);ctx.rotate(f.rot);
  const peren=crop.id==='grapes'||crop.id==='olives',st=ph<.18?0:ph<.55?1:ph<.86?2:3;
  R(-f.w/2-.03,-f.h/2-.03,f.w+.06,f.h+.06,'rgba(70,50,30,.35)');
- if(lod>0){ctx.drawImage(cropTile(crop,st),-f.w/2,-f.h/2,f.w,f.h)}
+ if(lod>0){ctx.drawImage(cropTile(crop,st,Math.abs(f.dx*7+f.dy*13)|0),-f.w/2,-f.h/2,f.w,f.h)}
  else{let col;if(peren)col='#8a9a5a';else if(st===0)col='#7a5c3c';else if(st===1)col=crop.g;else if(st===2)col=crop.c;else col='#cdbb8a';R(-f.w/2,-f.h/2,f.w,f.h,col)}
  ctx.restore()}
 /* a town in decay: brown smog, rubble and weeds over the broken paving */
@@ -567,9 +591,9 @@ function drawTown(t,S){if(t.plague)plagueHaze(t,S);const k=t.k,e=k.era,pop=tpop(
  E(t.x,t.y-.1,rad*.92,rad*.72,e>=8?'rgba(120,120,125,.35)':'rgba(150,125,90,.3)');
  if(lod>0&&n>6){ctx.strokeStyle=e>=8?'rgba(70,72,78,.6)':e>=3?'rgba(170,160,140,.7)':'rgba(120,95,60,.5)';ctx.lineWidth=.16;ctx.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/2+.5;ctx.moveTo(t.x,t.y);ctx.lineTo(t.x+Math.cos(a)*rad,t.y-.1+Math.sin(a)*rad*.78)}ctx.stroke()}
  if(walled)drawWall(t,rad,e,false,lod);
- const sp=t.buildings.slice(-8),items=t.drawList.map(s=>({y:t.y+s.dy,s}));
+ const grow=clamp((n-4)/28,0,1),sp=t.buildings.slice(-8),items=t.drawList.map(s=>({y:t.y+s.dy,s}));
  sp.forEach((b,i)=>{const a=i/Math.max(3,sp.length)*6.283+.4,q=sp.length>4?1.25:1;items.push({y:t.y+Math.sin(a)*1.6*q,b,x:t.x+Math.cos(a)*2.3*q})});items.sort((a,b)=>a.y-b.y);
- for(const it of items){if(it.b)drawSpecial(it.b,it.x,it.y,k.color,lod);else drawHouse(t.x+it.s.dx,it.y,e,it.s.v,tier,lod)}
+ for(const it of items){if(it.b)drawSpecial(it.b,it.x,it.y,k.color,lod);else drawHouse(t.x+it.s.dx,it.y,e,it.s.v,tier,lod,grow)}
  if(walled)drawWall(t,rad,e,true,lod);
  /* boats and the boatyard */
  if(t.shore){const sx=t.shore[0],sy=t.shore[1];for(let i=0;i<t.boats;i++)boatHull(sx+.9+i*.75,sy+.55+Math.sin(time*2+i)*.02,1.1,e>=1);
