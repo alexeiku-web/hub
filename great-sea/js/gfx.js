@@ -373,6 +373,10 @@ function photoMan(x,y,ph,dir,mv,away,era,pr){const P0=PHOTO[era],R=RPH[era]&&RPH
 const ROLE={rebel:{c:'#d0402b',s:'tri',n:'Rebel leader'},farmer:{c:'#e6cf3a',s:'circle',n:'Farmer'},baker:{c:'#ffffff',s:'square',n:'Baker'},smith:{c:'#2b2d33',s:'tri',n:'Blacksmith'},noble:{c:'#a63ae0',s:'diamond',n:'Nobleman'},common:{c:'#3f8fe0',s:'dot',n:'Commoner'},
  miner:{c:'#f07f1e',s:'hex',n:'Dwarf miner'},sorc:{c:'#39e07a',s:'star',n:'Sorcerer'},founder:{c:'#ffd23a',s:'crown',n:'Founder'},general:{c:'#e02b2b',s:'flag',n:'General'},wood:{c:'#8a5a2a',s:'dot',n:'Woodcutter'},
  knight:{c:'#c9d2da',s:'shield',n:'Knights'},archer:{c:'#2f9a4a',s:'chev',n:'Archers'},cav:{c:'#b9824a',s:'bar',n:'Cavalry'},inf:{c:'#6f8fd0',s:'square',n:'Foot soldiers'},brig:{c:'#7a5a3a',s:'cross',n:'Brigands'},beast:{c:'#d98a4a',s:'paw',n:'Beast'}};
+/* a photographed person of the given era and trade, whatever he is doing. bend leans the whole figure from the feet, for the swing of an axe or a pick.
+   Nobody in the game is drawn by hand any more: if no photograph is ready yet, nothing is shown */
+function pman(x,y,ph,dir,mv,era,pr,bend){const e=clamp(era|0,0,11);if(bend){ctx.save();ctx.translate(x,y);ctx.rotate(dir*bend);ctx.translate(-x,-y)}
+ const ok=photoMan(x,y,ph,dir,mv,false,e,pr)||photoMan(x,y,ph,dir,mv,false,e,'common')||photoMan(x,y,ph,dir,mv,false,e,'farmer');if(bend)ctx.restore();return ok}
 function shapePath(g,sh,x,y,r){g.beginPath();
  switch(sh){
  case 'circle':g.arc(x,y,r,0,6.2832);break;
@@ -450,10 +454,10 @@ function chariot(x,y,kcol,dir,ph,mv,fall){const im=CH1[(Math.abs(ph)*7|0)%2];if(
  ctx.translate(.52,0);if(!photoBeast('horse',ph,mv,0,0,11)){ctx.restore();return false}ctx.restore();return true}
 function drawSoldier(x,y,u,e,kcol,dir,ph,mv,sw,fall,lod){
  if(UNITS[u].beast){beast(x,y,u,dir,ph,mv,lod,fall,sw);return}
- if(lod>1&&u==='cav'&&e===1&&chariot(x,y,kcol,dir,ph,mv,fall))return;
+ if(u==='cav'&&e===1&&chariot(x,y,kcol,dir,ph,mv,fall))return;
  if(photoSoldier(x,y,u,e,kcol,dir,ph,mv,sw,fall))return;
- const L=soldierLook(u,e,kcol);L.dir=dir;L.ph=ph;L.mv=mv;L.swing=sw;L.fall=fall;
- if(L.mounted&&!fall){horse(x,y,dir,ph,mv,['#6b4a2c','#3a2a1e','#a8804a','#d9d2c4'][(ph*4|0)%4],lod);human(x-.02*dir,y-.2,L,lod)}else human(x,y,L,lod)}
+ if(u!=='knight'&&photoSoldier(x,y,'knight',e,kcol,dir,ph,mv,sw,fall))return;
+ if(u!=='inf')photoSoldier(x,y,'inf',e,kcol,dir,ph,mv,sw,fall)}
 
 /* ---------- animals ---------- */
 const BEASTC={bear:'#6b4a30',lion:'#e0a83f',tiger:'#f08a2a',wolf:'#9aa0a6',puma:'#c99a6a',eagle:'#f3efe6',croc:'#5f9a45'};
@@ -638,7 +642,7 @@ function drawTown(t,S){if(t.plague)plagueHaze(t,S);const k=t.k,e=k.era,pop=tpop(
    else{a.x+=(a.tx-a.x)/d*.014;a.y+=(a.ty-a.y)/d*.014;a.dir=a.tx<a.x?-1:1}
    if(S<48)mark(a.x,a.y-.95,a.pr,Math.max(4/S,.07));
    if(photoMan(a.x,a.y,a.ph,a.dir||1,d>=.08,d>=.08&&a.ty<a.y-.3,e,a.pr))continue;
-   const L=profLook(a.pr,a.ph,e);L.dir=a.dir||1;L.ph=a.ph;L.mv=d>=.08;if(d<.08&&L.swingable)L.swing=(Math.sin(time*5+a.ph)+1)/2;human(a.x,a.y,L,lod)}}
+   pman(a.x,a.y,a.ph,a.dir||1,d>=.08,e,a.pr)}}
 }
 
 /* ---------- battles ---------- */
@@ -648,7 +652,7 @@ const EXP={};['shell','bomb','missile','plasma'].forEach(n=>{EXP[n]=bset('ex-'+n
 /* one explosion at q = 0..1 of its life: a flash, a fireball that swells fast and then slows, and a fade as the smoke lifts */
 function expl(x,y,kind,q,seed,sz){const im=EXP[kind][seed&3];if(!im.complete||!im.naturalWidth)return false;if(q>=1||q<0)return true;
  const g=1-Math.pow(1-Math.min(1,q*2.4),3),s=sz*(.22+.9*g)*(kind==='bomb'?1+q*.35:1),a=q<.5?1:Math.max(0,1-(q-.5)/.5),w=s*im.naturalWidth/im.naturalHeight;
- ctx.save();if(q<.2){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=1-q/.2;C(x,y-.1,sz*.5,kind==='plasma'?'rgba(150,215,255,.85)':'rgba(255,236,190,.85)');ctx.globalCompositeOperation='source-over'}
+ ctx.save();if(q<.2){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=1-q/.2;{const gr=ctx.createRadialGradient(x,y-.1,0,x,y-.1,sz*.55);gr.addColorStop(0,kind==='plasma'?'rgba(150,215,255,.7)':'rgba(255,236,190,.7)');gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y-.1,sz*.55,0,7);ctx.fill()}ctx.globalCompositeOperation='source-over'}
  ctx.globalAlpha=a;ctx.drawImage(im,x-w/2,y-s*(kind==='missile'||kind==='plasma'?.55:.82)-q*(kind==='bomb'?.6:.15),w,s);
  if(kind==='plasma'&&q<.6){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(1-q/.6)*.6;ctx.drawImage(im,x-w*.62,y-s*.68,w*1.24,s*1.24)}ctx.restore();return true}
 function drawStrikes(S,vis){for(const s of strikes){if(s.rt===undefined)s.rt=time;const age=time-s.rt,dur=s.kind==='shell'?.9:s.kind==='bomb'?1.7:s.kind==='missile'?1.5:2;if(age>dur+1.3)continue;if(!vis(s.x1,s.y1,12)&&!vis(s.x0,s.y0,12))continue;
@@ -683,7 +687,7 @@ function battleVis(b){if(!b.vis)b.vis={A:[],D:[],dead:[],lt:time};const V=b.vis;
    if(!f.op&&!holds&&foes.length&&time-f.ch>.7){let bo=null,bd=1e9;for(const o of foes){const d=Math.hypot((o.x-f.x)*.6,(o.y-f.y)*1.8)+o.na*3;if(d<bd){bd=d;bo=o}}
     if(bo){f.op=bo;bo.na++;if(!bo.op)bo.op=f}}
    let tx,ty;if(f.op){const o=f.op,gang=o.op!==f;tx=o.x+f.side*.42;ty=gang?o.y+(f.ph%2<1?.3:-.3):(o.y+f.y)/2}else{tx=f.side*(holds?2.6+(i%3)*.4:1.6+(i%4)*.45);ty=f.y}
-   const dx=tx-f.x,dy=ty-f.y,d=Math.hypot(dx,dy),sp=(f.u==='cav'||UNITS[f.u].beast?2.3:1.45)*dt;
+   const dx=tx-f.x,dy=ty-f.y,d=Math.hypot(dx,dy),sp=(f.u==='cav'||UNITS[f.u].beast?2.3:1.45)*(.4+(f.ph%1)*1.2)*dt; /* some rush ahead and some hang back, so the duels are scattered over the field */
    if(d>.04){const m=Math.min(sp,d)/d;f.x+=dx*m;f.y+=dy*m;f.mv=d>.12}else f.mv=false;
    /* fighters keep clear of everyone but their own opponent, so each duel can be seen on its own */
    for(const o of all){if(o===f||o===f.op||o.op===f)continue;const qx=f.x-o.x,qy=f.y-o.y,q=qx*qx+qy*qy*2.2;if(q<.3&&q>1e-4){const m=(.55-Math.sqrt(q))*dt*2.4/Math.sqrt(q);f.x+=qx*m;f.y+=qy*m}}
@@ -713,8 +717,7 @@ function drawBattle(b,S){const V=battleVis(b),lod=S<9?0:S<26?1:2,ak=b.att[0]?b.a
  {const g=b.def.find(a=>!a.pack);if(g)drawGeneral(b.x-5,b.y-.2,dk,1,g.ph,false,lod)}}
 function drawGeneral(x,y,k,dir,ph,mv,lod){const col=k?k.color:'#ddd',e=k?k.era:0;
  if(GPH[e]&&photoFig(GPH[e],x,y,ph,dir,mv,.88,.6)){ctx.strokeStyle='#5a3d22';ctx.lineWidth=.03;ctx.beginPath();ctx.moveTo(x-.3*dir,y);ctx.lineTo(x-.3*dir,y-1.05);ctx.stroke();const w=Math.sin(time*4+ph)*.03;P(col,[x-.3*dir,y-1.05,x-.3*dir+.3*dir,y-.99+w,x-.3*dir,y-.86]);return}
- if(e>=1){horse(x,y,dir,ph,mv,'#3a2a1e',lod);human(x-.02*dir,y-.2,{dir,ph,mv,top:e>=7?col:'#9aa3ad',cape:'#8f1d1d',hat:e>=7?'hat':'helm',hatc:e>=7?'#22222c':'#c9ccd1',plume:'#d94f4f',tool:'banner',flag:col,nolegs:1,s:1.05},lod)}
- else human(x,y,{dir,ph,mv,top:'#7a5a3a',cape:'#8f1d1d',tool:'banner',flag:col,beard:'#3a2a1a',s:1.05},lod)}
+}
 function drawArmy(a,S){const lod=S<9?0:S<26?1:2,k=a.k,col=k?k.color:'#ddd';
  /* an army that shuffles on the spot must not flip its whole formation from side to side, nor start and stop walking, many times a second */
  const want=a.dir||1;if(a.vdir===undefined)a.vdir=want;if(want!==a.vdir){if(a.fs===undefined||a.fs>time)a.fs=time;if(time-a.fs>.7){a.vdir=want;a.fs=undefined}}else a.fs=undefined;if(a.mv)a.mvT=time;
@@ -742,18 +745,21 @@ function drawAgent(a,S){if(a.kind==='mer')return; /* mer-warriors are drawn with
  if(a.kind!=='beast')drawBeingOnWater(a.x,a.y,1);
  if(S<48&&a.kind!=='beast')mark(a.x,a.y-(a.kind==='miner'?.72:.95),rk,Math.max(4/S,.07));
  switch(a.kind){
- case 'founder':{const fe=kingdoms.length?Math.min(...kingdoms.map(k=>k.era)):0;if(FPH[fe]&&photoFig(FPH[fe],a.x,a.y,a.ph,dir,mv,.84,.6))break}human(a.x,a.y,{dir,ph:a.ph,mv,top:'#7a3fa0',cape:'#4a2466',hat:'crown',tool:'banner',flag:'#f4c430',long:1},lod);break;
- case 'settler':human(a.x,a.y,{dir,ph:a.ph,mv,top:a.k.color,tool:'banner',flag:a.k.color},lod);for(let i=0;i<5;i++){const L=profLook(i<3?'farmer':'common',a.ph+i,0);L.dir=dir;L.ph=a.ph+i;L.mv=mv;L.tool=null;L.sack=i%2?'#8a7a5a':null;human(a.x-dir*(.3+i*.24),a.y+.14*(i%2?1:-1),L,lod)}break;
- case 'civ':{if(S>=22&&photoMan(a.x,a.y,a.ph,dir,mv,false,a.town?a.town.k.era:(kingdoms.length?99:0),a.pr))break;const L=profLook(a.pr,a.ph,0);L.dir=dir;L.ph=a.ph;L.mv=mv;human(a.x,a.y,L,lod);break}
- case 'recruit':{const L=profLook(a.pr,a.ph,0);L.dir=dir;L.ph=a.ph;L.mv=mv;human(a.x,a.y,L,lod);break}
- case 'miner':if(S>=22&&photoFig(a.carry?DWS:DWP,a.x,a.y,a.ph,dir,mv,.56,.74))break;human(a.x,a.y,{dir,ph:a.ph,mv,s:.74,wide:1,top:'#7a4a2a',legs:'#3a2f25',belt:'#f4c430',hat:'mhelm',beard:['#c9722a','#8a8a8a','#5a3d22'][(a.ph|0)%3],tool:a.carry?null:'pick',swingable:1,swing:a.swing?(Math.sin(time*9+a.ph)+1)/2:.25,sack:a.carry?DEPC[a.carry]:null},lod);
+ case 'founder':{const fe=kingdoms.length?Math.min(...kingdoms.map(k=>k.era)):0;if(FPH[fe])photoFig(FPH[fe],a.x,a.y,a.ph,dir,mv,.84,.6);break}
+ case 'settler':{const se=a.k.era;for(let i=0;i<5;i++)pman(a.x-dir*(.34+i*.26),a.y+.14*(i%2?1:-1),a.ph+i,dir,mv,se,i<3?'farmer':'common');
+  if(FPH[se]&&photoFig(FPH[se],a.x,a.y,a.ph,dir,mv,.84,.6)){ctx.strokeStyle='#5a3d22';ctx.lineWidth=.03;ctx.beginPath();ctx.moveTo(a.x-.26*dir,a.y);ctx.lineTo(a.x-.26*dir,a.y-1);ctx.stroke();P(a.k.color,[a.x-.26*dir,a.y-1,a.x+.04*dir,a.y-.94+Math.sin(time*4+a.ph)*.03,a.x-.26*dir,a.y-.82])}break}
+ case 'civ':pman(a.x,a.y,a.ph,dir,mv,a.town?a.town.k.era:0,a.pr);break;
+ case 'recruit':pman(a.x,a.y,a.ph,dir,mv,a.town?a.town.k.era:(a.army&&a.army.k?a.army.k.era:0),a.pr);break;
+ case 'miner':{const sg=a.swing?Math.sin(time*9+a.ph)*.07:0;if(sg){ctx.save();ctx.translate(a.x,a.y);ctx.rotate(dir*sg);ctx.translate(-a.x,-a.y)}photoFig(a.carry?DWS:DWP,a.x,a.y,a.ph,dir,mv,.56,.74);if(sg)ctx.restore()}
   if(a.swing&&lod>0){const ph=(time*3+a.ph)%1;C(a.x+dir*.25,a.y-.1-ph*.2,.02,'#ddd');C(a.x+dir*.32,a.y-.05-ph*.12,.015,DEPC[a.ore.d])}break;
- case 'wood':human(a.x,a.y,{dir,ph:a.ph,mv,top:'#6b7a3a',legs:'#4a3b2a',tool:a.log?null:'axe',swingable:1,swing:a.swing?(Math.sin(time*8+a.ph)+1)/2:.2,log:a.log,beard:'#5a3d22'},lod);break;
+ case 'wood':{const sw=a.swing?(Math.sin(time*8+a.ph)+1)/2:0,we=a.town?a.town.k.era:0;pman(a.x,a.y,a.ph,dir,mv,we,'farmer',a.swing?(sw-.35)*.24:0);
+  /* the axe in his hands as he chops, chips flying; the log on his shoulder as he carries it home */
+  if(a.swing){const an=-1.9+sw*1.6,hx=a.x+dir*.12,hy=a.y-.42,tx=hx+dir*Math.cos(an)*.34,ty=hy+Math.sin(an)*.34;Ln(hx,hy,tx,ty,'#6b4a2a',.03);P('#b9c0c7',[tx,ty-.05,tx+dir*.09,ty-.02,tx+dir*.08,ty+.07,tx,ty+.04]);if(sw>.8)for(let i=0;i<3;i++)C(a.x+dir*(.3+hsh(i+a.ph)*.14),a.y-.12-hsh(i*3+a.ph)*.18,.016,'#d9b98a')}
+  if(a.log){ctx.fillStyle='#7a5230';ctx.fillRect(a.x-.24,a.y-.66,.48,.1);C(a.x+.24,a.y-.61,.05,'#d9b98a')}break}
  case 'sorc':{if(a===selSorc){ctx.strokeStyle='rgba(140,240,160,'+(.6+.3*Math.sin(time*6)).toFixed(2)+')';ctx.lineWidth=.05;ctx.beginPath();ctx.ellipse(a.x,a.y,.4,.16,0,0,6.283);ctx.stroke();ctx.strokeStyle='rgba(140,240,160,.25)';ctx.lineWidth=.04;ctx.setLineDash([.6,.5]);ctx.beginPath();ctx.arc(a.x,a.y,16,0,6.283);ctx.stroke();ctx.setLineDash([])}
   if(a.fx&&time-a.fx<3){const p=(time-a.fx)/3;for(let i=0;i<3;i++){const q=(p+i*.2)%1;ctx.strokeStyle='rgba(140,240,160,'+(.8*(1-q)).toFixed(2)+')';ctx.lineWidth=.12;ctx.beginPath();ctx.arc(a.x,a.y,q*16,0,6.283);ctx.stroke()}}
-  {const cs=a.fx&&time-a.fx<3;if(S>=22&&photoFig(cs?SCA:SOR,a.x,a.y,a.ph,dir,mv,.82,0,cs?Math.sin(time*6)*.03:0)){if(!cs)for(let i=0;i<3;i++){const q=time*1.5+i*2.1;C(a.x+Math.cos(q)*.3,a.y-.4+Math.sin(q*1.3)*.2,.018,'rgba(160,255,180,.8)')}break}}
-  human(a.x,a.y,{dir,ph:a.ph,mv,top:'#2f5a3a',robe:1,hat:'hood',hatc:'#244a2e',beard:'#d9d9d9',tool:'staff',belt:'#8a6a2a',s:1.05},lod);
-  if(lod>0)for(let i=0;i<3;i++){const q=time*1.5+i*2.1;C(a.x+Math.cos(q)*.3,a.y-.35+Math.sin(q*1.3)*.2,.018,'rgba(160,255,180,.8)')}break}
+  {const cs=a.fx&&time-a.fx<3;if(photoFig(cs?SCA:SOR,a.x,a.y,a.ph,dir,mv,.82,0,cs?Math.sin(time*6)*.03:0)){if(!cs)for(let i=0;i<3;i++){const q=time*1.5+i*2.1;C(a.x+Math.cos(q)*.3,a.y-.4+Math.sin(q*1.3)*.2,.018,'rgba(160,255,180,.8)')}break}}
+  break}
  case 'beast':if(a.b==='croc'||isLand(a.x,a.y)||a.b==='eagle')beast(a.x,a.y,a.b,dir,a.ph,mv,lod);else{boatHull(a.x,a.y,.1,0);beast(a.x,a.y,a.b,dir,a.ph,mv,lod)}break}
 }
 function drawOre(x,y,d,lod){const cx=x+.5,cy=y+.62;E(cx,cy+.04,.3,.08,'rgba(0,0,0,.2)');P('#7d7a74',[cx-.28,cy+.04,cx-.2,cy-.2,cx-.02,cy-.28,cx+.1,cy+.04]);P('#96938c',[cx-.04,cy+.04,cx+.06,cy-.18,cx+.22,cy-.14,cx+.3,cy+.04]);P('#6a6761',[cx-.14,cy+.06,cx-.08,cy-.08,cx+.08,cy-.1,cx+.14,cy+.06]);
@@ -902,9 +908,10 @@ function draw(){
    ctx.fillStyle='rgba(10,16,28,.75)';ctx.fillRect(a.x+.3,a.y+1.25,2.2,.26);ctx.fillStyle='#e2b657';ctx.fillRect(a.x+.3,a.y+1.25,2.2*pr,.26);
    if(s.cx!==undefined){const kc=a.k.color||a.k.col||'#c9b27a';
     /* soldiers out of the ranks: two felling the tree, one carrying a log down to the hull */
-    for(let i=0;i<2;i++){const px=s.cx+(i?.75:-.75),py=s.cy+.15,w=Math.sin(time*8+i*1.6);ctx.fillStyle=kc;ctx.fillRect(px-.13,py-.3,.26,.42);ctx.fillStyle='#e8c9a0';ctx.beginPath();ctx.arc(px,py-.42,.13,0,7);ctx.fill();ctx.strokeStyle='#6b4a2a';ctx.lineWidth=.07;const hx=px+(i?-1:1)*(.2+.3*Math.abs(w)),hy=py-.5+.35*Math.abs(w);ctx.beginPath();ctx.moveTo(px,py-.15);ctx.lineTo(hx,hy);ctx.stroke();ctx.fillStyle='#cfd3d8';ctx.fillRect(hx-.09,hy-.09,.18,.18)}
-    {const u=(time*.25)%1,lx=s.cx+(a.x+1.4-s.cx)*u,ly=s.cy+(a.y+.5-s.cy)*u;ctx.fillStyle='#7a5230';ctx.fillRect(lx-.4,ly-.62,.8,.16);ctx.fillStyle=kc;ctx.fillRect(lx-.12,ly-.45,.24,.4);ctx.fillStyle='#e8c9a0';ctx.beginPath();ctx.arc(lx,ly-.75,.12,0,7);ctx.fill()}
-    const sw=Math.sin(time*9);ctx.strokeStyle='#d8d8d8';ctx.lineWidth=.09;ctx.beginPath();ctx.moveTo(s.cx-.5,s.cy-.2);ctx.lineTo(s.cx-.5+.45*Math.cos(sw),s.cy-.2-.45*Math.abs(Math.sin(sw)));ctx.stroke();ctx.strokeStyle='rgba(107,74,42,.55)';ctx.lineWidth=.06;ctx.setLineDash([.3,.3]);ctx.beginPath();ctx.moveTo(s.cx,s.cy);ctx.lineTo(a.x+1.4,a.y+.5);ctx.stroke();ctx.setLineDash([])}}}
+    for(let i=0;i<2;i++){const px=s.cx+(i?.75:-.75),py=s.cy+.15,sw=(Math.sin(time*8+i*1.6)+1)/2,d=i?-1:1;ctx.save();ctx.translate(px,py);ctx.rotate(d*(sw-.35)*.22);ctx.translate(-px,-py);drawSoldier(px,py,'inf',a.k.era,kc,d,i*2.3+a.ph,false,sw,0,2);ctx.restore();
+     const an=-1.9+sw*1.6,hx=px+d*.12,hy=py-.42,tx=hx+d*Math.cos(an)*.34,ty=hy+Math.sin(an)*.34;Ln(hx,hy,tx,ty,'#6b4a2a',.03);P('#b9c0c7',[tx,ty-.05,tx+d*.09,ty-.02,tx+d*.08,ty+.07,tx,ty+.04])}
+    {const u=(time*.25)%1,lx=s.cx+(a.x+1.4-s.cx)*u,ly=s.cy+(a.y+.5-s.cy)*u;drawSoldier(lx,ly,'inf',a.k.era,kc,a.x+1.4<s.cx?-1:1,a.ph+5,true,0,0,2);ctx.fillStyle='#7a5230';ctx.fillRect(lx-.3,ly-.7,.6,.11);C(lx+.3,ly-.645,.055,'#d9b98a')}
+    ctx.strokeStyle='rgba(107,74,42,.55)';ctx.lineWidth=.06;ctx.setLineDash([.3,.3]);ctx.beginPath();ctx.moveTo(s.cx,s.cy);ctx.lineTo(a.x+1.4,a.y+.5);ctx.stroke();ctx.setLineDash([])}}}
  /* starships leaving for other worlds */
  for(let i=launches.length-1;i>=0;i--){const l=launches[i];if(!curP||l.p!==curP.id){if(l.rt===undefined)l.rt=time;if(time-l.rt>9)launches.splice(i,1);continue}if(l.rt===undefined||l.rt>time)l.rt=time;const a=time-l.rt;if(a>9){launches.splice(i,1);continue}
   const s=Math.max(1.2,22/S),h=a<1.2?0:(a-1.2)*(a-1.2)*s*.9,x=l.x+1.5,y=l.y-h;ctx.save();

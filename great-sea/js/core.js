@@ -458,7 +458,10 @@ function updateBattle(b,dtY){b.t+=dtY;
  for(const a of b.att.concat(b.def)){if(a.k)a.k.warT=6}
  /* reinforcements who have reached the town join the defence */
  if(b.town)for(const d of armies)if(!d.dead&&d.k===b.town.k&&d.state==='garrison'&&d.home===b.town&&!b.def.includes(d)&&armySize(d)>=.5){b.def.push(d);d.state='battle';d.battle=b}
- while(b.t>=.15){b.t-=.15;b.n++;const ea=b.att[0]&&b.att[0].k?b.att[0].k.era:0,ed=b.def[0]&&b.def[0].k?b.def[0].k.era:(b.town?b.town.k.era:0);
+ /* at the slower game speeds a battle is held to the pace of the eye: one round of duels at a time, with a pause between, so each fight can be followed.
+    At the fast speeds, and on worlds that are not being watched, battles run at full pace */
+ const sp=typeof speed==='number'?speed:99,gap=bgSim?0:sp<=1?.85:sp<=5?.6:sp<=10?.35:0,now=Date.now()/1000;
+ while(b.t>=.15){if(gap){if(b.rt!==undefined&&now>=b.rt&&now-b.rt<gap){b.t=.15;break}b.rt=now}b.t-=.15;b.n++;const ea=b.att[0]&&b.att[0].k?b.att[0].k.era:0,ed=b.def[0]&&b.def[0].k?b.def[0].k.era:(b.town?b.town.k.era:0);
   const pa=sidePower(b.att)*(b.n<=3||ea>=9?1+.6*archShare(b.att):1),pd=sidePower(b.def)*(!b.town?1:b.town.k.era>=2?1.2:1.08)*(b.n<=3||ed>=9?1+.6*archShare(b.def):1);
   if(ea>=9&&b.n%2===0)pushStrike(b.x-5-Math.random()*3,b.y-1+Math.random()*2,b.x+1+Math.random()*2.5,b.y-.8+Math.random()*1.8,ea);if(ed>=9&&b.def.length&&b.n%2===1)pushStrike(b.x+5+Math.random()*3,b.y-1+Math.random()*2,b.x-1-Math.random()*2.5,b.y-.8+Math.random()*1.8,ed);
   if(pa<=0){endBattle(b,'def');return}if(pd<=0){endBattle(b,'att');return}
@@ -468,7 +471,7 @@ function updateBattle(b,dtY){b.t+=dtY;
   {const sa0=sideSize(b.att),sd0=sideSize(b.def);if(sd0<.5){endBattle(b,'att');return}if(sa0<.5){endBattle(b,'def');return}
    const mA=pa/Math.max(.01,sidePower(b.att)),mD=pd/Math.max(.01,sidePower(b.def)),crowd=clamp(Math.sqrt(sa0/sd0),.55,1.8);
    if(!b.luck||b.n%4===1)b.luck=[.8+Math.random()*.4,.8+Math.random()*.4]; /* the fortune of the hour swings for each side */
-   const nd=Math.max(1,Math.round(Math.min(sa0,sd0)*.09+Math.max(sa0,sd0)*.02));
+   const nd=Math.max(1,Math.round((Math.min(sa0,sd0)*.09+Math.max(sa0,sd0)*.02)*(gap?.5:1)));
    for(let i=0;i<nd;i++){const A=duelPick(b.att),D=duelPick(b.def);if(!A||!D)break;
     const SA=duelStr(A)*mA*crowd*b.luck[0],SD=duelStr(D)*mD*b.luck[1],p=Math.pow(SA,1.5)/(Math.pow(SA,1.5)+Math.pow(SD,1.5));
     const L=Math.random()<p?D:A,kl=Math.min(1,L[0].units[L[1]]);L[0].units[L[1]]-=kl;L[0].lost+=kl;if(L===D)b.fd+=kl;else b.fa+=kl}}
