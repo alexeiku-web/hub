@@ -243,13 +243,15 @@ function hasB(k,n){return k.towns.some(t=>t.buildings.some(b=>b.done&&b.name===n
 function eraReqs(k){const e=k.era,P=k.pop,T=k.towns.length,q=[],B=n=>q.push([n+' built',hasB(k,n)]),pop=n=>q.push(['Population of '+fmt(n),P>=n]),
   mine=(d,n)=>q.push([n+' loads of '+DEP[d].toLowerCase()+' mined and carried home ('+Math.min(n,k.metal[d])+' so far)',k.metal[d]>=n]),miners=n=>q.push([n+' dwarf miners at work ('+k.minerN+' now)',k.minerN>=n]);
  if(e<11){const need=Math.round(MINY[e]*(k.ruler?1.15-k.ruler.learn*.03:1));q.push([need+' years spent in the '+ERAS[e].n,year-k.eraStart>=need])}
+ /* the Middle Ages, the Renaissance and the Industrial Age each ask for a hundred years of peace, counted within that age */
+ if(e===4||e===5||e===6||e===8){const py=Math.max(0,Math.floor(year-k.eraStart-(k.eraWarY||0)));q.push(['100 years at peace during the '+ERAS[e].n+' ('+Math.min(100,py)+' so far)',py>=100])}
  switch(e){
  case 0:pop(40);miners(2);mine(1,8);mine(2,8);B('Standing stones');break;
  case 1:pop(120);miners(3);mine(3,20);q.push(['Woodland for smelting charcoal',k.towns.some(t=>t.wood>=5)]);B('Bronze smithy');break;
  case 2:pop(350);q.push(['At least 2 settlements',T>=2],['Stone to quarry (hills or mountains)',k.towns.some(t=>t.stone>0)],['Treasury of 150 to strike coinage',k.treasury>=150]);B('Hillfort');break;
  case 3:pop(600);B('Basilica church');break;
- case 4:pop(1200);q.push(['At least 3 settlements',T>=3],['20 years of peace (the age of raids ends)',k.peace>=20]);B('Monastery');break;
- case 5:pop(2500);q.push(['50 unbroken years of peace',k.peace>=50],['Treasury of 1,500',k.treasury>=1500]);B('Cathedral');break;
+ case 4:pop(1200);q.push(['At least 3 settlements',T>=3]);B('Monastery');break;
+ case 5:pop(2500);q.push(['Treasury of 1,500',k.treasury>=1500]);B('Cathedral');break;
  case 6:pop(4000);q.push(['Treasury of 4,000',k.treasury>=4000]);B('University');B('Printing house');break;
  case 7:pop(7000);miners(6);mine(4,60);mine(3,80);B('Academy of Sciences');B('Stock exchange');break;
  case 8:pop(15000);B('Factory');B('Railway station');break;
@@ -375,8 +377,10 @@ function airStrike(a,t){const e=a.k.era,pow=armyPower(a)*.02*(e>=10?1.6:1),defs=
  /* a defender of the same ages answers with his own guns */
  if(t.k.era>=9&&defs.length){let dp=0;for(const d of defs)dp+=armyPower(d);hurt(a,dp*.014*(t.k.era>=10?1.6:1));pushStrike(t.x,t.y,a.x+(Math.random()-.5)*1.6,a.y+(Math.random()-.5)*1.2,t.k.era)}
  if(!a.airTold){a.airTold=1;note(a.k,(e===9?'The guns and bombers':e===10?'The missiles':'The drone swarms')+' of '+a.k.name+' strike '+t.name+' from afar before the army closes.',true)}}
-function armyPower(a){let p=0;for(const u in a.units){const n=a.units[u];if(n>0){const U=UNITS[u];p+=n*U.atk*(U.beast?1.8:tech(a.k.era))}}const r=a.k.ruler;return p*(r?.85+r.war*.03:1)*GOV[a.k.gov].ar}
-function hurt(a,dmg){const tot=armySize(a);if(tot<=0)return 0;let killed=0;for(const u in a.units){const n=a.units[u];if(n<=0)continue;const U=UNITS[u],kl=Math.min(n,dmg*(n/tot)/(U.hp*(U.beast?1.8:tech(a.k.era))));a.units[u]=n-kl;killed+=kl}a.lost+=killed;return killed}
+/* animals are stronger than every soldier: head for head they match the weapons of the most advanced people in the world, and their own strength is higher than any soldier's (bear > tiger > lion > puma > crocodile > eagle > wolf) */
+let _btY=-1,_btV=1.8;function beastTech(){if(_btY!==year){_btY=year;let e=0;for(const k of kingdoms)if(k.towns.length&&!k.rogue&&k.era>e)e=k.era;_btV=Math.max(1.8,tech(e))}return _btV}
+function armyPower(a){let p=0;for(const u in a.units){const n=a.units[u];if(n>0){const U=UNITS[u];p+=n*U.atk*(U.beast?beastTech():tech(a.k.era))}}const r=a.k.ruler;return p*(r?.85+r.war*.03:1)*GOV[a.k.gov].ar}
+function hurt(a,dmg){const tot=armySize(a);if(tot<=0)return 0;let killed=0;for(const u in a.units){const n=a.units[u];if(n<=0)continue;const U=UNITS[u],kl=Math.min(n,dmg*(n/tot)/(U.hp*(U.beast?beastTech():tech(a.k.era))));a.units[u]=n-kl;killed+=kl}a.lost+=killed;return killed}
 function sidePower(list){let p=0;for(const a of list)p+=armyPower(a);return p}
 function sideSize(list){let p=0;for(const a of list)p+=armySize(a);return p}
 function defendersAt(t){const R=townRad(t)+6;return armies.filter(a=>!a.dead&&a.k===t.k&&a.state!=='battle'&&a.state!=='march'&&a.state!=='retreat'&&(a.x-t.x)**2+(a.y-t.y)**2<R*R&&armySize(a)>=.5)}
@@ -454,7 +458,7 @@ function updateBattle(b,dtY){b.t+=dtY;
   const pa=sidePower(b.att)*(b.n<=3||ea>=9?1+.6*archShare(b.att):1),pd=sidePower(b.def)*(!b.town?1:b.town.k.era>=2?1.2:1.08)*(b.n<=3||ed>=9?1+.6*archShare(b.def):1);
   if(ea>=9&&b.n%2===0)pushStrike(b.x-5-Math.random()*3,b.y-1+Math.random()*2,b.x+1+Math.random()*2.5,b.y-.8+Math.random()*1.8,ea);if(ed>=9&&b.def.length&&b.n%2===1)pushStrike(b.x+5+Math.random()*3,b.y-1+Math.random()*2,b.x-1-Math.random()*2.5,b.y-.8+Math.random()*1.8,ed);
   if(pa<=0){endBattle(b,'def');return}if(pd<=0){endBattle(b,'att');return}
-  const r1=.7+Math.random()*.6,r2=.7+Math.random()*.6;
+  const r1=.95+Math.random()*.1,r2=.95+Math.random()*.1; /* strength and numbers decide a battle; luck is only a nudge */
   for(const d of b.def)b.fd+=hurt(d,pa*.055*r1*armyPower(d)/Math.max(.01,sidePower(b.def)));
   for(const a of b.att)b.fa+=hurt(a,pd*.055*r2*armyPower(a)/Math.max(.01,sidePower(b.att)));
   const sa=sideSize(b.att),sd=sideSize(b.def);
@@ -560,6 +564,8 @@ function madden(k,years){const was=k.mad>year;k.mad=year+(years||30);k.genCD=0;
    let a=armies.find(q=>q.k===k&&!q.dead&&!q.pack&&q.home===t&&q.state!=='battle');if(!a){a=newArmy(t.x+townRad(t)+1.5,t.y+1,k,t,false);a.state='garrison';armies.push(a)}
    a.units.inf=(a.units.inf||0)+Math.round(n*.45);a.units.brig=(a.units.brig||0)+Math.round(n*.3);a.units.archer=(a.units.archer||0)+Math.round(n*.25);a.t=9;made++}}if(!was){note(k,'A madness falls on '+k.name+'. Its rulers see enemies everywhere and send their armies against every neighbour.',true);UI.toast(k.name+' goes mad')}return!was}
 function calm(k){if(!(k.mad>year))return false;k.mad=0;note(k,'The madness lifts from '+k.name+'. Its armies are called home.',true);for(const a of armies)if(a.k===k&&!a.dead&&(a.state==='march'||a.state==='hunt')){a.hunt=null;goHome(a)}return true}
+/* in a two-player game the two sides are out to defeat each other */
+function mpRiv(a,b){return typeof MP!=='undefined'&&MP.on()&&!!a.owner&&!!b.owner&&a.owner!==b.owner}
 function considerAttack(a){const k=a.k;if(a.pack)return false;/* Future societies make war like anyone else; the old rule that a lone Future III society only defends is gone */const mad=!a.player&&(k.mad>year||frenzy);if(!mad&&(a.player?!genAttack:!autoWar)){a.why=a.player?'waiting: "My generals attack" is switched off':'waiting: wars are switched off';return false}if(armySize(a)<(mad?1:2)){a.why='too few soldiers to attack';return false}
  if(mad){let best=null,bd=1e9;const mode=((k.noBoat||0)>year?0:1)|2 /* any army may cross water if it can build boats at the shore */,busy=new Set();for(const o of armies)if(o!==a&&o.k===k&&!o.dead&&o.target)busy.add(o.target.id);
   /* nearest first, and only the closest few are checked for a route: checking every town for every army froze big worlds */
@@ -575,13 +581,15 @@ function considerAttack(a){const k=a.k;if(a.pack)return false;/* Future societie
    const nt=nearestTown(foe.x,foe.y);note(k,'The army of '+k.name+', '+Math.round(armySize(a))+' strong, marches out to destroy the army of '+foe.k.name+(nt?' near '+nt.name:'')+'.',true);return true}}
  const busy=new Set();if(k.crowded)for(const o of armies)if(o!==a&&o.k===k&&!o.dead&&o.target&&o.target.k)busy.add(o.target.k.id);
  const raid=!a.player&&!gr&&canRaid(k);a.raid=raid;
- const mode=((k.noBoat||0)>year?0:1)|2 /* any army may cross water if it can build boats at the shore */,mpw=armyPower(a);let best=null,bd=1e9;for(const t of towns){if(t.k===k||friends(k,t.k))continue;if(gr&&t.k.id!==gr)continue;if(raid&&dev(t.k)>=dev(k))continue;const d=(t.x-a.x)**2+(t.y-a.y)**2;if(d<120*120&&canReach(a,t,mode)){const sc=a.player||gr?d:k.hungry||raid?-((t.Kmax||t.K||20)+(t.ores?t.ores.length*40:0))/(Math.sqrt(d)+25):-((t.out||.1)+tpop(t)*.002)*(t===cl?3:1)*weakF(t,mpw)*(busy.has(t.k.id)?.35:1)/(Math.sqrt(d)+25); /* the unprovoked go for the richest prize within reach, and above all a weak one; a crowded realm spreads its armies over every neighbour */if(sc<bd){bd=sc;best=t}}}
+ const mode=((k.noBoat||0)>year?0:1)|2 /* any army may cross water if it can build boats at the shore */,mpw=armyPower(a);let best=null,bd=1e9,bestR=null,bdR=1e9;for(const t of towns){if(t.k===k||friends(k,t.k))continue;if(gr&&t.k.id!==gr)continue;if(raid&&dev(t.k)>=dev(k))continue;const d=(t.x-a.x)**2+(t.y-a.y)**2;if(d<120*120&&canReach(a,t,mode)){let sc=a.player||gr?d:k.hungry||raid?-((t.Kmax||t.K||20)+(t.ores?t.ores.length*40:0))/(Math.sqrt(d)+25):-((t.out||.1)+tpop(t)*.002)*(t===cl?3:1)*weakF(t,mpw)*(busy.has(t.k.id)?.35:1)/(Math.sqrt(d)+25); /* the unprovoked go for the richest prize within reach, and above all a weak one; a crowded realm spreads its armies over every neighbour */if(!a.player&&!gr&&mpRiv(k,t.k)){if(sc<bdR){bdR=sc;bestR=t}}if(sc<bd){bd=sc;best=t}}}
+ if(bestR)best=bestR; /* two-player: the other side's towns come first */
  if(!best){a.why='no enemy town it can reach';return false}
  let dp=0;for(const d of armies)if(d.k===best.k&&!d.dead)dp+=armyPower(d)*((d.x-best.x)**2+(d.y-best.y)**2<36?1.2:.5);
  const mp=armyPower(a);dp*=.6+Math.random()*.8; /* scouts' reports are never exact */
- if(mp<dp*(gr?.95:raid?.8:!a.player&&armySize(a)>=40?1:(k.hungry||k.crowded)&&!a.player?1.05:1.15)){a.why='thinks '+best.k.name+' is too strong';if(a.player&&!a.warned){a.warned=1;UI.status('The general at '+a.home.name+' judges '+best.k.name+' too strong and holds his ground.')}return false}
+ const rv=!a.player&&!gr&&mpRiv(k,best.k);
+ if(mp<dp*(gr?.95:raid?.8:rv?1:!a.player&&armySize(a)>=40?1:(k.hungry||k.crowded)&&!a.player?1.05:1.15)){a.why='thinks '+best.k.name+' is too strong';if(a.player&&!a.warned){a.warned=1;UI.status('The general at '+a.home.name+' judges '+best.k.name+' too strong and holds his ground.')}return false}
  const big=(!a.player&&armySize(a)>=40)||raid; /* a really big army does not sit at home: it always marches on another town */
- if(!a.player&&!gr&&!big){const r=k.ruler,ag=GOV[k.gov].ag*(r?1.25-r.dip*.08:1)*(k.hungry?2.4:1)*(best===cl?2.2:1)*((best.k.wealth||0)>(k.wealth||0)?1.3:1)*(k.crowded?2.4:1)*(mp>dp*2.2?2.2:1)*(year-best.founded<40||tpop(best)<80?1.5:1);if(Math.random()>ag*1.1){a.why='getting ready to attack '+best.name;return false}if(best===cl&&!k.claim.told){k.claim.told=1;note(k,k.name+' presses its claim to '+best.name+' by force.',true)}}
+ if(!a.player&&!gr&&!big&&!rv){const r=k.ruler,ag=GOV[k.gov].ag*(r?1.25-r.dip*.08:1)*(k.hungry?2.4:1)*(best===cl?2.2:1)*((best.k.wealth||0)>(k.wealth||0)?1.3:1)*(k.crowded?2.4:1)*(mp>dp*2.2?2.2:1)*(year-best.founded<40||tpop(best)<80?1.5:1);if(Math.random()>ag*1.1){a.why='getting ready to attack '+best.name;return false}if(best===cl&&!k.claim.told){k.claim.told=1;note(k,k.name+' presses its claim to '+best.name+' by force.',true)}}
  a.revenge=!!gr;a.target=best;a.state='march';a.f=null;a.why='';declare(a,best);return true}
 /* ---------- boats: an army that must cross water stops at the shore, fells trees from forest close by and builds its own boats ---------- */
 const chops=[];
@@ -613,8 +621,8 @@ function updateMer(a,dtY){a.mv=0;let k=a.k&&kingdoms.includes(a.k)&&a.k.towns.le
  a.told=0;
  /* rival pods that meet fight each other, and luck decides a great deal: one side may be destroyed, driven off, or both may break away */
  if(!(a.flee>year)){let riv=null,rd=14*14;for(const o of agents){if(o===a||o.kind!=='mer'||o.dead||!o.k||o.k===k||friends(k,o.k)||o.flee>year)continue;const d=(o.x-a.x)**2+(o.y-a.y)**2;if(d<rd){rd=d;riv=o}}
-  if(riv){swim(riv.x,riv.y,2.4*dtY);if(rd<3.4*3.4){if(!(year-a.duelY<2)){a.luck=.4+Math.random()*1.4;a.n0=a.n}a.duelY=year;a.fight=year;if(!riv.n0||!(year-riv.duelY<2))riv.n0=riv.n;
-    riv.n-=Math.min(riv.n,a.n*.45*a.luck*(.5+Math.random())*dtY);const at=a.town&&towns.includes(a.town)?' off '+a.town.name:'';
+  if(riv){swim(riv.x,riv.y,2.4*dtY);if(rd<3.4*3.4){if(!(year-a.duelY<2)){a.luck=.7+Math.random()*.6;a.n0=a.n}a.duelY=year;a.fight=year;if(!riv.n0||!(year-riv.duelY<2))riv.n0=riv.n;
+    riv.n-=Math.min(riv.n,a.n*.45*a.luck*(.75+Math.random()*.5)*dtY);const at=a.town&&towns.includes(a.town)?' off '+a.town.name:'';
     if(riv.n<1){riv.dead=true;note(k,'The mer-warriors of '+k.name+' destroy a rival pod from '+riv.k.name+at+'.',true)}
     else if(riv.n<riv.n0*.45&&Math.random()<1.2*dtY){riv.flee=year+15;note(k,'The mer-warriors of '+k.name+' drive off a pod from '+riv.k.name+at+'.',false)}
     else if(Math.random()<.05*dtY){riv.flee=year+10;a.flee=year+10;note(k,'Mer-warriors of '+k.name+' and '+riv.k.name+' clash'+at+' and break away, neither side the winner.',false)}}

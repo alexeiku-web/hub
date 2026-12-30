@@ -64,13 +64,13 @@ const UNITS={
  cav:{n:'Cavalry',hp:2.4,atk:1.8,from:'noblemen'},
  inf:{n:'Foot soldiers',hp:1.6,atk:1,from:'commoners'},
  brig:{n:'Brigands',hp:1,atk:.7,from:'farmers'},
- bear:{n:'Bears',hp:5,atk:2.4,beast:1,spd:1.6},
- lion:{n:'Lions',hp:3.5,atk:2.6,beast:1,spd:2.6},
- tiger:{n:'Tigers',hp:3.8,atk:2.8,beast:1,spd:2.6},
- wolf:{n:'Wolves',hp:1.6,atk:1.3,beast:1,spd:3},
- puma:{n:'Pumas',hp:2.2,atk:1.9,beast:1,spd:3},
- eagle:{n:'Eagles',hp:1,atk:1.1,beast:1,spd:4},
- croc:{n:'Crocodiles',hp:4.5,atk:2.3,beast:1,spd:1.2}};
+ bear:{n:'Bears',hp:6,atk:3.6,beast:1,spd:1.6},
+ lion:{n:'Lions',hp:4.8,atk:3,beast:1,spd:2.6},
+ tiger:{n:'Tigers',hp:5.4,atk:3.3,beast:1,spd:2.6},
+ wolf:{n:'Wolves',hp:3.1,atk:1.9,beast:1,spd:3},
+ puma:{n:'Pumas',hp:4.2,atk:2.7,beast:1,spd:3},
+ eagle:{n:'Eagles',hp:3.4,atk:2.1,beast:1,spd:4},
+ croc:{n:'Crocodiles',hp:3.8,atk:2.4,beast:1,spd:1.2}};
 const BEASTS=['bear','lion','tiger','wolf','puma','eagle','croc'];
 /* what each kind of soldier was historically called, era by era */
 const UNAME={
