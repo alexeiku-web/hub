@@ -70,8 +70,23 @@ const UNITS={
  wolf:{n:'Wolves',hp:3.1,atk:1.9,beast:1,spd:3},
  puma:{n:'Pumas',hp:4.2,atk:2.7,beast:1,spd:3},
  eagle:{n:'Eagles',hp:3.4,atk:2.1,beast:1,spd:4},
- croc:{n:'Crocodiles',hp:3.8,atk:2.4,beast:1,spd:1.2}};
-const BEASTS=['bear','lion','tiger','wolf','puma','eagle','croc'];
+ croc:{n:'Crocodiles',hp:3.8,atk:2.4,beast:1,spd:1.2},
+ /* added Jan 2027: more wild animals. Every animal stays stronger than every soldier */
+ elephant:{n:'Elephants',hp:7,atk:4,beast:1,spd:1.8},
+ boar:{n:'Boars',hp:3.6,atk:2.2,beast:1,spd:2.4},
+ snake:{n:'Snakes',hp:3,atk:1.85,beast:1,spd:1.4},
+ /* fighters that are placed by hand and join the nearest army. A giant is worth ten men: it fights ten duels' worth and takes ten defeats to bring down */
+ giant:{n:'Giants',hp:16,atk:10,worth:10,keep:1},
+ elf:{n:'Elf archers',hp:1.4,atk:2.2,keep:1},
+ spear:{n:'Spearmen',hp:2.2,atk:1.2},
+ siege:{n:'Siege engineers',hp:1.2,atk:2.6}};
+const BEASTS=['bear','lion','tiger','wolf','puma','eagle','croc','elephant','boar','snake'];
+/* how many arrive with one click */
+const JOIN={giant:{n:1,one:'A giant',col:'#a8825a'},elf:{n:5,one:'Five elf archers',col:'#3f9a5a'},spear:{n:10,one:'Ten spearmen',col:'#b9c2ca'},siege:{n:3,one:'Three siege engineers',col:'#8a5a2a'}};
+/* townspeople with jobs: each one placed in a town changes how that town fares */
+const JOBS={healer:{n:'Healer',pl:'healers',col:'#f3f3ee',tip:'Each healer cuts the deaths from any plague in the town by a tenth, up to six tenths.'},
+ merchant:{n:'Merchant',pl:'merchants',col:'#b0449a',tip:'Each merchant adds trade worth a twentieth of the kingdom\'s income, up to half.'},
+ scholar:{n:'Scholar',pl:'scholars',col:'#3a66c9',tip:'Each scholar takes ten years off the hundred years of peace an age asks for, down to fifty.'}};
 /* what each kind of soldier was historically called, era by era */
 const UNAME={
  knight:['Champions','Bronze-clad champions','Mailed warriors','Legionaries','Huscarls','Knights','Men-at-arms','Grenadiers','Guards','Armoured troops','Armoured troops','Exo-infantry'],

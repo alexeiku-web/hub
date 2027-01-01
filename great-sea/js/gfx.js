@@ -372,7 +372,9 @@ function photoMan(x,y,ph,dir,mv,away,era,pr){const P0=PHOTO[era],R=RPH[era]&&RPH
 /* every role has its own colour and shape, readable from far away */
 const ROLE={rebel:{c:'#d0402b',s:'tri',n:'Rebel leader'},farmer:{c:'#e6cf3a',s:'circle',n:'Farmer'},baker:{c:'#ffffff',s:'square',n:'Baker'},smith:{c:'#2b2d33',s:'tri',n:'Blacksmith'},noble:{c:'#a63ae0',s:'diamond',n:'Nobleman'},common:{c:'#3f8fe0',s:'dot',n:'Commoner'},
  miner:{c:'#f07f1e',s:'hex',n:'Dwarf miner'},sorc:{c:'#39e07a',s:'star',n:'Sorcerer'},founder:{c:'#ffd23a',s:'crown',n:'Founder'},general:{c:'#e02b2b',s:'flag',n:'General'},wood:{c:'#8a5a2a',s:'dot',n:'Woodcutter'},
- knight:{c:'#c9d2da',s:'shield',n:'Knights'},archer:{c:'#2f9a4a',s:'chev',n:'Archers'},cav:{c:'#b9824a',s:'bar',n:'Cavalry'},inf:{c:'#6f8fd0',s:'square',n:'Foot soldiers'},brig:{c:'#7a5a3a',s:'cross',n:'Brigands'},beast:{c:'#d98a4a',s:'paw',n:'Beast'}};
+ knight:{c:'#c9d2da',s:'shield',n:'Knights'},archer:{c:'#2f9a4a',s:'chev',n:'Archers'},cav:{c:'#b9824a',s:'bar',n:'Cavalry'},inf:{c:'#6f8fd0',s:'square',n:'Foot soldiers'},brig:{c:'#7a5a3a',s:'cross',n:'Brigands'},beast:{c:'#d98a4a',s:'paw',n:'Beast'},
+ giant:{c:'#a8825a',s:'hex',n:'Giants'},elf:{c:'#3f9a5a',s:'chev',n:'Elf archers'},spear:{c:'#b9c2ca',s:'tri',n:'Spearmen'},siege:{c:'#8a5a2a',s:'square',n:'Siege engineers'},
+ healer:{c:'#f3f3ee',s:'cross',n:'Healer'},merchant:{c:'#b0449a',s:'diamond',n:'Merchant'},scholar:{c:'#3a66c9',s:'square',n:'Scholar'}};
 /* a photographed person of the given era and trade, whatever he is doing. bend leans the whole figure from the feet, for the swing of an axe or a pick.
    Nobody in the game is drawn by hand any more: if no photograph is ready yet, nothing is shown */
 function pman(x,y,ph,dir,mv,era,pr,bend){const e=clamp(era|0,0,11);if(bend){ctx.save();ctx.translate(x,y);ctx.rotate(dir*bend);ctx.translate(-x,-y)}
@@ -452,7 +454,28 @@ function chariot(x,y,kcol,dir,ph,mv,fall){const im=CH1[(Math.abs(ph)*7|0)%2];if(
  E(-.3,0,w*.45,.05,'rgba(0,0,0,.28)');ctx.drawImage(im,-.3-w/2,-h+.015+(mv?Math.abs(Math.sin(time*13+ph))*.012:0),w,h);
  ctx.strokeStyle='#5a4028';ctx.lineWidth=.025;ctx.beginPath();ctx.moveTo(-.05,-.2);ctx.lineTo(.4,-.36);ctx.stroke();
  ctx.translate(.52,0);if(!photoBeast('horse',ph,mv,0,0,11)){ctx.restore();return false}ctx.restore();return true}
+/* drawn stand-ins for characters that have no photographs yet */
+function drawnFig(x,y,dir,ph,mv,fall,sc,o){ctx.save();ctx.translate(x,y);if(fall)ctx.rotate(dir*fall*1.4);ctx.scale(dir*sc,sc);ctx.lineCap='round';const g=mv?Math.sin(time*9+ph):0,sw=o.sw||0;
+ E(0,.01,.16,.04,'rgba(0,0,0,.25)');
+ Ln(-.05,-.3,-.05-g*.08,0,o.leg||'#3a2c20',.07);Ln(.05,-.3,.05+g*.08,0,o.leg||'#3a2c20',.07); /* legs */
+ if(o.robe)P(o.body,[-.13,-.02,.13,-.02,.09,-.58,-.09,-.58]);else{ctx.fillStyle=o.body;ctx.fillRect(-.1,-.6,.2,.34)}
+ if(o.trim){ctx.fillStyle=o.trim;ctx.fillRect(-.1,-.36,.2,.05)}
+ Ln(-.1,-.55,-.17,-.34+g*.04,o.body,.06); /* back arm */
+ C(0,-.69,.085,o.skin||'#e2b98f');
+ if(o.hood)P(o.hood,[-.1,-.68,0,-.86,.1,-.68,.06,-.76,-.06,-.76]);if(o.hat){ctx.fillStyle=o.hat;ctx.fillRect(-.11,-.78,.22,.05);ctx.fillRect(-.07,-.86,.14,.09)}if(o.helm){ctx.fillStyle=o.helm;ctx.beginPath();ctx.arc(0,-.7,.095,3.14,6.283);ctx.fill()}
+ if(o.ear)P(o.skin||'#e2b98f',[-.07,-.7,-.16,-.8,-.06,-.66]);if(o.beard)P(o.beard,[-.07,-.65,.07,-.65,0,-.5]);
+ const ax=.1,ay=-.55,hx=.2+sw*.06,hy=-.4-sw*.12;Ln(ax,ay,hx,hy,o.body,.06); /* front arm */
+ if(o.item)o.item(hx,hy,sw);ctx.restore()}
+const DRAWNU={
+ giant:(x,y,k,dir,ph,mv,sw,fall)=>drawnFig(x,y,dir,ph,mv,fall,2.3,{body:'#7a5a3a',trim:k,leg:'#5a4330',skin:'#c9a27a',beard:'#4a3424',sw,item:(hx,hy,s)=>{ctx.save();ctx.translate(hx,hy);ctx.rotate(-.5+s*.9);Ln(0,0,0,-.42,'#5a3d22',.06);E(0,-.48,.09,.13,'#4a3020');ctx.restore()}}),
+ elf:(x,y,k,dir,ph,mv,sw,fall)=>drawnFig(x,y,dir,ph,mv,fall,.95,{body:'#2f7a46',trim:k,leg:'#3a4a2a',hood:'#256338',ear:1,sw:sw*.3,item:(hx,hy)=>{ctx.strokeStyle='#6b4a2a';ctx.lineWidth=.03;ctx.beginPath();ctx.arc(hx-.1,hy,.26,-1.1,1.1);ctx.stroke();ctx.strokeStyle='#e8e2d0';ctx.lineWidth=.012;ctx.beginPath();ctx.moveTo(hx+.02,hy-.23);ctx.lineTo(hx+.02,hy+.23);ctx.stroke()}}),
+ spear:(x,y,k,dir,ph,mv,sw,fall)=>drawnFig(x,y,dir,ph,mv,fall,1,{body:k||'#6f8fd0',trim:'#d9d2bf',helm:'#b9c2ca',sw:sw*.4,item:(hx,hy,s)=>{Ln(hx-.12-s*.1,hy+.25,hx+.3+s*.25,hy-.5,'#6b4a2a',.03);P('#d8dde2',[hx+.3+s*.25,hy-.5,hx+.38+s*.25,hy-.64,hx+.24+s*.25,hy-.55]);E(-.12,-.42,.1,.15,'#8a2f2a');C(-.12,-.42,.03,'#e2c66a')}}),
+ siege:(x,y,k,dir,ph,mv,sw,fall)=>drawnFig(x,y,dir,ph,mv,fall,1,{body:'#6b4a2a',trim:k,hat:'#3a2c20',sw,item:(hx,hy,s)=>{ctx.save();ctx.translate(hx,hy);ctx.rotate(-.3+s*1.1);Ln(0,.05,0,-.36,'#5a3d22',.04);ctx.fillStyle='#55595f';ctx.fillRect(-.1,-.46,.2,.12);ctx.restore()}}),
+ healer:(x,y,k,dir,ph,mv)=>drawnFig(x,y,dir,ph,mv,0,.95,{body:'#f3f3ee',robe:1,trim:'#3f9a5a',hood:'#e2e2da',item:(hx,hy)=>{ctx.fillStyle='#8a5a2a';ctx.fillRect(hx-.06,hy,.13,.11);ctx.fillStyle='#c93a3a';ctx.fillRect(hx-.012,hy+.02,.03,.07);ctx.fillRect(hx-.03,hy+.04,.066,.03)}}),
+ merchant:(x,y,k,dir,ph,mv)=>drawnFig(x,y,dir,ph,mv,0,.95,{body:'#8f3a80',trim:'#e2c66a',hat:'#5a2450',beard:'#3a2c20',item:(hx,hy)=>{E(hx,hy+.07,.07,.09,'#b98a3a');C(hx,hy-.02,.025,'#8a6420');C(hx+.03,hy+.08,.02,'#ffe07a')}}),
+ scholar:(x,y,k,dir,ph,mv)=>drawnFig(x,y,dir,ph,mv,0,.95,{body:'#2f55a8',robe:1,trim:'#e2c66a',beard:'#d9d9d9',hat:'#1f3a78',item:(hx,hy)=>{ctx.fillStyle='#f0e6c8';ctx.fillRect(hx-.09,hy-.03,.18,.1);ctx.fillStyle='#b98a3a';ctx.fillRect(hx-.1,hy-.04,.02,.12);ctx.fillRect(hx+.08,hy-.04,.02,.12)}})};
 function drawSoldier(x,y,u,e,kcol,dir,ph,mv,sw,fall,lod){
+ if(DRAWNU[u]){DRAWNU[u](x,y,kcol,dir,ph,mv,sw||0,fall);return}
  if(UNITS[u].beast){beast(x,y,u,dir,ph,mv,lod,fall,sw);return}
  if(u==='cav'&&e===1&&chariot(x,y,kcol,dir,ph,mv,fall))return;
  if(photoSoldier(x,y,u,e,kcol,dir,ph,mv,sw,fall))return;
@@ -460,7 +483,7 @@ function drawSoldier(x,y,u,e,kcol,dir,ph,mv,sw,fall,lod){
  if(u!=='inf')photoSoldier(x,y,'inf',e,kcol,dir,ph,mv,sw,fall)}
 
 /* ---------- animals ---------- */
-const BEASTC={bear:'#6b4a30',lion:'#e0a83f',tiger:'#f08a2a',wolf:'#9aa0a6',puma:'#c99a6a',eagle:'#f3efe6',croc:'#5f9a45'};
+const BEASTC={bear:'#6b4a30',lion:'#e0a83f',tiger:'#f08a2a',wolf:'#9aa0a6',puma:'#c99a6a',eagle:'#f3efe6',croc:'#5f9a45',elephant:'#8b8f96',boar:'#4a3628',snake:'#6f9a2a'};
 const BL={bear:{len:.3,ht:.2,col:'#5a3d28',head:.085,ear:'round',tail:0,leg:.14},lion:{len:.28,ht:.15,col:'#c9973f',head:.075,ear:'round',tail:1,mane:'#8a5a22',leg:.14,tuft:1},tiger:{len:.3,ht:.15,col:'#e08a2a',head:.072,ear:'round',tail:1,stripes:1,leg:.14},
  wolf:{len:.22,ht:.11,col:'#7d8186',head:.055,ear:'point',tail:2,leg:.13,snout:1},puma:{len:.25,ht:.12,col:'#b98a5a',head:.06,ear:'round',tail:1,leg:.13}};
 /* photographed beasts: a still side view made to walk — hind and fore quarters swing in turn, the body bobs */
@@ -483,6 +506,20 @@ function beast(x,y,b,dir,ph,mv,lod,fall,sw){ctx.save();ctx.translate(x,y);if(fal
  if(b==='croc'){const wag=Math.sin(time*4+ph)*.05;E(0,.01,.34,.05,'rgba(0,0,0,.2)');P('#4f6b3a',[-.2,-.06,-.52,-.03+wag,-.2,-.01]);E(0,-.05,.24,.06,'#5a7a40');E(0,-.035,.22,.035,'#7d9a5a');
   const jaw=sw?sw*.06:0;P('#5a7a40',[.2,-.08,.46,-.06-jaw,.46,-.045-jaw,.2,-.04]);P('#4f6b3a',[.2,-.04,.45,-.035,.45,-.02,.2,-.01]);C(.22,-.095,.02,'#e0d24a');
   for(const lx of[-.12,.12]){Ln(lx,-.03,lx+(mv?Math.sin(g+lx*20)*.04:0),.01,'#4f6b3a',.04)}if(lod>1){ctx.fillStyle='#3f5a30';for(let i=0;i<6;i++)ctx.fillRect(-.18+i*.06,-.105,.03,.02);ctx.fillStyle='#fff';for(let i=0;i<4;i++)ctx.fillRect(.26+i*.05,-.045-jaw,.012,.018)}ctx.restore();return}
+ if(b==='elephant'){const c='#8b8f96',d='#6f737a',wk=a=>mv?Math.sin(g*.6+a)*.06:0;E(0,.01,.5,.07,'rgba(0,0,0,.25)');
+  for(const [lx,o] of [[-.26,0],[.22,3.1]])Ln(lx,-.45,lx+wk(o),-.01,d,.13);ctx.strokeStyle=d;ctx.lineWidth=.025;ctx.beginPath();ctx.moveTo(-.44,-.6);ctx.quadraticCurveTo(-.56,-.45,-.52,-.28);ctx.stroke();
+  E(0,-.58,.44,.27,c);for(const [lx,o] of [[-.14,1.6],[.32,4.7]])Ln(lx,-.45,lx+wk(o),-.01,c,.13);
+  C(.46,-.7,.19,c);E(.34,-.68,.13,.2,d);const tr=sw?sw*.12:Math.sin(time*2+ph)*.03;ctx.strokeStyle=c;ctx.lineWidth=.09;ctx.beginPath();ctx.moveTo(.6,-.64);ctx.quadraticCurveTo(.74,-.4,.68+tr,-.16-tr);ctx.stroke();
+  ctx.strokeStyle='#f3efe0';ctx.lineWidth=.035;ctx.beginPath();ctx.moveTo(.54,-.56);ctx.quadraticCurveTo(.68,-.44,.8,-.52);ctx.stroke();C(.5,-.76,.018,'#1a1410');ctx.restore();return}
+ if(b==='boar'){const c='#4a3628',d='#33251b',wk=a=>mv?Math.sin(g+a)*.05:0;E(0,.01,.27,.045,'rgba(0,0,0,.22)');
+  for(const [lx,o] of [[-.14,0],[.12,3.1],[-.06,1.6],[.18,4.7]])Ln(lx,-.14,lx+wk(o),-.01,d,.045);E(0,-.2,.24,.13,c);
+  ctx.fillStyle=d;for(let i=0;i<7;i++)P(d,[-.2+i*.055,-.3,-.17+i*.055,-.39,-.14+i*.055,-.3]);
+  P(c,[.16,-.3,.4,-.2-(sw?sw*.03:0),.38,-.13,.16,-.1]);ctx.fillStyle='#d98a8a';ctx.fillRect(.37,-.2,.035,.07);P('#f3efe0',[.3,-.14,.34,-.24,.33,-.13]);C(.24,-.25,.014,'#1a1410');P(d,[.14,-.31,.17,-.4,.21,-.3]);
+  Ln(-.23,-.24,-.29,-.3+Math.sin(time*6+ph)*.02,d,.02);ctx.restore();return}
+ if(b==='snake'){const c='#6f9a2a',d='#4a6b1a';E(0,.01,.26,.03,'rgba(0,0,0,.2)');ctx.strokeStyle=c;ctx.lineWidth=.055;ctx.lineJoin='round';ctx.beginPath();const t0=mv?time*7+ph:ph;
+  for(let i=0;i<=14;i++){const u=i/14,px=-.3+u*.48,py=-.04+Math.sin(u*9+t0)*.045*(1-u*.5);i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.quadraticCurveTo(.26,-.1,.24,-.24-(sw?sw*.05:0));ctx.stroke();
+  ctx.strokeStyle=d;ctx.lineWidth=.014;ctx.setLineDash([.03,.05]);ctx.stroke();ctx.setLineDash([]);const hy=-.26-(sw?sw*.05:0);E(.27,hy,.055,.035,c);C(.29,hy-.01,.01,'#1a1410');
+  ctx.strokeStyle='#c93a3a';ctx.lineWidth=.01;ctx.beginPath();ctx.moveTo(.32,hy);ctx.lineTo(.38,hy-.02);ctx.moveTo(.32,hy);ctx.lineTo(.38,hy+.02);ctx.stroke();ctx.restore();return}
  const B=BL[b],c2=shade(B.col,.72),by=-B.leg-B.ht*.6;E(0,.01,B.len*.95,.05,'rgba(0,0,0,.22)');
  const leg=(lx,o,c)=>{const a=mv?Math.sin(g+o)*.55:0;Ln(lx,by+B.ht*.3,lx+Math.sin(a)*.07,-.01,c,b==='bear'?.07:.045)};
  leg(-B.len*.7,0,c2);leg(B.len*.6,3.1,c2);
@@ -739,6 +776,7 @@ function drawArmy(a,S){const lod=S<9?0:S<26?1:2,k=a.k,col=k?k.color:'#ddd';
 /* ---------- everything else that walks ---------- */
 function drawAgent(a,S){if(a.kind==='mer')return; /* mer-warriors are drawn with the water things below */
  const lod=S<9?0:S<26?1:2,mv=!!a.mv;
+ if(a.kind==='job'){if(S<12){mark(a.x,a.y-(S>=7?.2:0),a.j,Math.max(4.6/S,.16));return}if(S<48)mark(a.x,a.y-.95,a.j,Math.max(4/S,.07));DRAWNU[a.j](a.x,a.y,null,a.dir||1,a.ph,mv);return}
  const want=a.dir||1;if(a.vdir===undefined)a.vdir=want;if(want!==a.vdir){if(a.fs===undefined||a.fs>time)a.fs=time;if(time-a.fs>.45){a.vdir=want;a.fs=undefined}}else a.fs=undefined;const dir=a.vdir;
  const rk=a.kind==='beast'?'beast':a.kind==='settler'?'founder':roleOf(a);
  if(S<12){mark(a.x,a.y-(S>=7?.2:0),rk,Math.max(4.6/S,.16),a.kind==='beast'?BEASTC[a.b]:a.kind==='settler'?a.k.color:null);return}

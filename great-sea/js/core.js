@@ -135,6 +135,7 @@ function plagueToll(t,D){const k=t.k,e=k.era;if(D.gone!==undefined&&e>=D.gone)re
  if(D.vac!==undefined&&e>=D.vac)m*=.12;if(D.cure!==undefined&&e>=D.cure)m*=.1;
  if(D.crowd)m*=.75+.35*Math.min(1.2,t.press||0);if(D.war&&k.warT>0)m*=1.8;if(D.water&&t.fresh>0)m*=1.15;
  const last=t.imm&&t.imm[D.id];if(last!==undefined&&year-last<40)m*=.25;else if(!(k.met&&k.met[D.id]))m*=1.3; /* a people that has never met the disease has no resistance at all */
+ {const hl=t.jobs&&t.jobs.healer||0;if(hl)m*=Math.max(.4,1-.1*hl)} /* healers tend the sick */
  return Math.min(.92,m)}
 function infect(t,id,from){const D=PLAGUES.find(q=>q.id===id);if(!D||t.plague)return 'busy';if(D.marsh&&!wetNear(t))return 'dry';const m=plagueToll(t,D);if(m<=.0005)return 'immune';
  t.plague={id,t0:year,dur:D.dur*(.8+Math.random()*.4),m,p0:tpop(t),dead:0};if(!t.k.met)t.k.met={};const first=!t.k.met[id];t.k.met[id]=1;
@@ -244,7 +245,7 @@ function eraReqs(k){const e=k.era,P=k.pop,T=k.towns.length,q=[],B=n=>q.push([n+'
   mine=(d,n)=>q.push([n+' loads of '+DEP[d].toLowerCase()+' mined and carried home ('+Math.min(n,k.metal[d])+' so far)',k.metal[d]>=n]),miners=n=>q.push([n+' dwarf miners at work ('+k.minerN+' now)',k.minerN>=n]);
  if(e<11){const need=Math.round(MINY[e]*(k.ruler?1.15-k.ruler.learn*.03:1));q.push([need+' years spent in the '+ERAS[e].n,year-k.eraStart>=need])}
  /* the Middle Ages, the Renaissance and the Industrial Age each ask for a hundred years of peace, counted within that age */
- if(e===4||e===5||e===6||e===8){const py=Math.max(0,Math.floor(year-k.eraStart-(k.eraWarY||0)));q.push(['100 years at peace during the '+ERAS[e].n+' ('+Math.min(100,py)+' so far)',py>=100])}
+ if(e===4||e===5||e===6||e===8){const py=Math.max(0,Math.floor(year-k.eraStart-(k.eraWarY||0)));const sc=jobs(k,'scholar'),need=Math.max(50,100-10*sc);q.push([need+' years at peace during the '+ERAS[e].n+' ('+Math.min(need,py)+' so far'+(sc?', shortened by '+sc+' scholar'+(sc>1?'s':''):'')+')',py>=need])}
  switch(e){
  case 0:pop(40);miners(2);mine(1,8);mine(2,8);B('Standing stones');break;
  case 1:pop(120);miners(3);mine(3,20);q.push(['Woodland for smelting charcoal',k.towns.some(t=>t.wood>=5)]);B('Bronze smithy');break;
@@ -336,12 +337,12 @@ function updateKingdom(k,dtY){
  const E=ERAS[k.era],G=GOV[k.gov],r=k.ruler;
  /* yearly output = people's work + what the land and mines yield + trade between towns and across the sea */
  {const rm=r?.8+r.stew*.04:1;let rent=0;for(const t of k.towns){const tp=tpop(t),rr=((t.arable||0)*.004+(t.wood||0)*.02+(t.stone||0)*.02+(t.fresh||0)*.01+t.dep.reduce((s,v,i)=>s+v*i*.12,0))*(1+k.era*.6)*Math.min(1,tp/40);t.rent=rr;t.out=(tp*E.tax*G.tx+rr)*rm;rent+=rr}
-  const base=p*E.tax*G.tx*rm,tr=Math.min(.6,(k.towns.length-1)*.05+(boats?.1:0));const sy=sysFx(k,dtY);k.work=base*sy.eco;k.rent=rent*rm*sy.eco;k.trade=(base*sy.eco+k.rent)*tr;k.gross=k.work+k.rent+k.trade;
+  const base=p*E.tax*G.tx*rm,tr=Math.min(.6,(k.towns.length-1)*.05+(boats?.1:0));const sy=sysFx(k,dtY);k.work=base*sy.eco;k.rent=rent*rm*sy.eco;k.trade=(base*sy.eco+k.rent)*(tr+Math.min(.5,.05*jobs(k,'merchant')));k.gross=k.work+k.rent+k.trade;
   k.wealth=Math.max(0,(k.wealth||0)+(k.gross*1.5-(k.wealth||0)*.015)*dtY)}
  /* the crown taxes only part of what the land and trade bring in; the rest stays in private hands as the realm's wealth */
  k.income=k.work+(k.rent+k.trade)*.25-k.army*.1*(1+k.era*.3);k.treasury=Math.max(0,k.treasury+k.income*dtY);
  /* unpaid soldiers drift home */
- if(k.treasury<=0&&k.income<0&&k.warT<=0)for(const a of armies)if(a.k===k&&!a.pack&&!a.dead&&a.state!=='battle'&&a.home&&towns.includes(a.home))for(const u in a.units){const n=a.units[u]*.08*dtY;a.units[u]-=n;a.home.prof.common+=n}
+ if(k.treasury<=0&&k.income<0&&k.warT<=0)for(const a of armies)if(a.k===k&&!a.pack&&!a.dead&&a.state!=='battle'&&a.home&&towns.includes(a.home))for(const u in a.units){if(UNITS[u].keep)continue;const n=a.units[u]*.08*dtY;a.units[u]-=n;a.home.prof.common+=n}
  if(k.warT>0){k.warT-=dtY;k.peace=0;k.eraWarY+=dtY;if(k.warT<=0)note(k,'Peace returns to '+k.name+'.',false)}else k.peace+=dtY;
  if(!k.st)k.st={y0:year,pop0:p,wars:0,towns:0,won:0,lost:0,blds:[]};
  if(k.era>=8&&GOV[k.gov].mon&&!k.choosing){k.revCD=(k.revCD===undefined?25:k.revCD)-dtY;if(k.revCD<=0){k.revCD=25;const abs=k.gov!=='constitutional',ch=(abs?.55:k.era>=10?.8:k.era===9?.35:.1)+(k.warT>0?.2:0);
@@ -382,11 +383,14 @@ let _btY=-1,_btV=1.8;function beastTech(){if(_btY!==year){_btY=year;let e=0;for(
 function armyPower(a){let p=0;for(const u in a.units){const n=a.units[u];if(n>0){const U=UNITS[u];p+=n*U.atk*(U.beast?beastTech():tech(a.k.era))}}const r=a.k.ruler;return p*(r?.85+r.war*.03:1)*GOV[a.k.gov].ar}
 function hurt(a,dmg){const tot=armySize(a);if(tot<=0)return 0;let killed=0;for(const u in a.units){const n=a.units[u];if(n<=0)continue;const U=UNITS[u],kl=Math.min(n,dmg*(n/tot)/(U.hp*(U.beast?beastTech():tech(a.k.era))));a.units[u]=n-kl;killed+=kl}a.lost+=killed;return killed}
 /* one soldier drawn at random from a side, and how strong that soldier is in single combat */
-function duelPick(list){let tot=0;for(const a of list)for(const u in a.units)if(a.units[u]>0)tot+=a.units[u];if(tot<=0)return null;let r=Math.random()*tot;
- let last=null;for(const a of list)for(const u in a.units){const n=a.units[u];if(n<=0)continue;last=[a,u];r-=n;if(r<=0)return last}return last}
-function duelStr(p){const a=p[0],U=UNITS[p[1]],r=a.k.ruler;return Math.sqrt(U.atk*U.hp)*(U.beast?beastTech():tech(a.k.era))*(r?.85+r.war*.03:1)*GOV[a.k.gov].ar}
+function jobs(k,j){let n=0;for(const t of k.towns)n+=t.jobs&&t.jobs[j]||0;return n}
+/* how many fighters an army amounts to in a battle: a giant counts for ten */
+function armyHeads(a){let s=0;for(const u in a.units)s+=a.units[u]*(UNITS[u].worth||1);return s}
+function duelPick(list){let tot=0;for(const a of list)for(const u in a.units)if(a.units[u]>0)tot+=a.units[u]*(UNITS[u].worth||1);if(tot<=0)return null;let r=Math.random()*tot;
+ let last=null;for(const a of list)for(const u in a.units){const n=a.units[u]*(UNITS[u].worth||1);if(n<=0)continue;last=[a,u];r-=n;if(r<=0)return last}return last}
+function duelStr(p){const a=p[0],U=UNITS[p[1]],r=a.k.ruler;return Math.sqrt(U.atk*U.hp)/(U.worth||1)*(U.beast?beastTech():tech(a.k.era))*(r?.85+r.war*.03:1)*GOV[a.k.gov].ar}
 function sidePower(list){let p=0;for(const a of list)p+=armyPower(a);return p}
-function sideSize(list){let p=0;for(const a of list)p+=armySize(a);return p}
+function sideSize(list){let p=0;for(const a of list)p+=armyHeads(a);return p}
 function defendersAt(t){const R=townRad(t)+6;return armies.filter(a=>!a.dead&&a.k===t.k&&a.state!=='battle'&&a.state!=='march'&&a.state!=='retreat'&&(a.x-t.x)**2+(a.y-t.y)**2<R*R&&armySize(a)>=.5)}
 function declare(a,t){const k=a.k,o=t.k;addRel(o,k,-30);if(pactOn(k,o)){delete k.pact[o.id];if(o.pact)delete o.pact[k.id];note(k,k.name+' tears up its trade agreement with '+o.name+'.',true)}if(k.warT<=0&&a.revenge){if(k.st)k.st.wars++;if(o.st)o.st.wars++}else if(k.warT<=0){note(k,k.name+' goes to war against '+o.name+': '+(a.pack?'a host of enchanted beasts':'an army')+' marches on '+t.name+'.'+(a.raid&&!a.pack?' It needs more land and minerals, and takes them from a less developed people.':k.hungry&&!a.pack?' Its own land can feed no more, and it wants theirs.':''),true);UI.toast(k.name+' marches to war against '+o.name);if(k.st)k.st.wars++;if(o.st)o.st.wars++}
  if(a.revenge&&k.grudge&&!k.grudge.told){k.grudge.told=1;note(k,k.grudge.town?k.name+' strikes back at '+o.name+' for the attack on '+k.grudge.town+': an army marches on '+t.name+'.':k.name+' goes to war against '+o.name+' alongside its ally: an army marches on '+t.name+'.',true);UI.toast(k.name+' retaliates against '+o.name)}
@@ -475,7 +479,7 @@ function updateBattle(b,dtY){b.t+=dtY;
    const fA=b.att.find(q=>q.fate),fD=b.def.find(q=>q.fate),fix=fA?fA.fate:fD?-fD.fate:0; /* a rebellion's fight goes the way its one-in-four chance already fell */
    for(let i=0;i<nd;i++){const A=duelPick(b.att),D=duelPick(b.def);if(!A||!D)break;
     const SA=duelStr(A)*mA*crowd*b.luck[0],SD=duelStr(D)*mD*b.luck[1],p=Math.pow(SA,1.5)/(Math.pow(SA,1.5)+Math.pow(SD,1.5));
-    const L=(fix?fix>0:Math.random()<p)?D:A,kl=Math.min(1,L[0].units[L[1]]);L[0].units[L[1]]-=kl;L[0].lost+=kl;if(L===D)b.fd+=kl;else b.fa+=kl}}
+    const L=(fix?fix>0:Math.random()<p)?D:A,kl=Math.min(1/(UNITS[L[1]].worth||1),L[0].units[L[1]]);L[0].units[L[1]]-=kl;L[0].lost+=kl;if(L===D)b.fd+=kl;else b.fa+=kl}}
   const sa=sideSize(b.att),sd=sideSize(b.def);
   if(sd<.5){endBattle(b,'att');return}if(sa<.5){endBattle(b,'def');return}
   /* battles are fought to the finish: nobody withdraws. The side that is wiped out is gone, and the winner holds the ground */
@@ -636,7 +640,7 @@ function updateMer(a,dtY){a.mv=0;let k=a.k&&kingdoms.includes(a.k)&&a.k.towns.le
   if(d<4.2){foe.merHold=year+.5;a.fight=year;a.acc=(a.acc||0)+Math.max(1,Math.min(a.n,armySize(foe))*.35)*2*dtY;
    while(a.acc>=1&&a.n>=.5&&armySize(foe)>=.5){a.acc--;const P=duelPick([foe]);if(!P)break;
     const SM=1.5*Math.sqrt(UNITS.inf.atk*UNITS.inf.hp)*tech(foe.k.era)*clamp(Math.sqrt(a.n/armySize(foe)),.55,1.8),SS=duelStr(P),pw=Math.pow(SM,1.5)/(Math.pow(SM,1.5)+Math.pow(SS,1.5));
-    if(Math.random()<pw){const kl=Math.min(1,foe.units[P[1]]);foe.units[P[1]]-=kl;foe.lost=(foe.lost||0)+kl}else a.n-=1}
+    if(Math.random()<pw){const kl=Math.min(1/(UNITS[P[1]].worth||1),foe.units[P[1]]);foe.units[P[1]]-=kl;foe.lost=(foe.lost||0)+kl}else a.n-=1}
    if(!a.told){a.told=1;note(k,'Mer-warriors rise from the water to defend the coast of '+k.name+' against the army of '+foe.k.name+'.',false)}
    if(armySize(foe)<1){foe.dead=true;a.told=0;note(k,'The mer-warriors of '+k.name+' destroy the army of '+foe.k.name+' at the water’s edge'+(a.town&&towns.includes(a.town)?' near '+a.town.name:'')+'.',true)}
    if(a.n<.5){a.dead=true;foe.merHold=0;note(k,'The mer-warriors guarding '+k.name+' are cut down by the army of '+foe.k.name+', which passes on.',true)}}return}
@@ -699,7 +703,13 @@ function enchant(s){const t=s.town,k=t?t.k:s.k,who=t?'The sorcerer of '+t.name:'
  return true}
 
 /* ---------- people and animals ---------- */
-function updateAgent(a,dtY){if(a.kind==='mer'){updateMer(a,dtY);return}const sp=2.6*dtY;a.mv=0;
+/* a healer, merchant or scholar goes about the town they serve */
+function updateJob(a,dtY){a.mv=0;const t=a.town;if(!t||!towns.includes(t)){a.dead=true;return}a.t-=dtY;if(a.t<=0||a.gx===undefined){a.t=1+Math.random()*2.5;const an=Math.random()*6.283,r=Math.random()*Math.max(1.2,t.rad*.6);a.gx=t.x+Math.cos(an)*r;a.gy=t.y+Math.sin(an)*r*.8}
+ if((a.gx-a.x)**2+(a.gy-a.y)**2>.02)stepTo(a,a.gx,a.gy,1.1*dtY)}
+/* placed by hand: the nearest army takes in a giant, elf archers, spearmen or siege engineers */
+function joinArmy(u,wx,wy,own){const J=JOIN[u];let best=null,bd=1e9;for(const o of armies){if(o.dead||o.pack||!o.k||!o.k.towns.length)continue;if(own&&o.k.owner!==own)continue;const d=(o.x-wx)**2+(o.y-wy)**2;if(d<bd){bd=d;best=o}}
+ if(!best)return null;best.units[u]=(best.units[u]||0)+J.n;note(best.k,J.one+' join'+(J.n===1?'s':'')+' the army of '+best.k.name+'.',u==='giant');return best}
+function updateAgent(a,dtY){if(a.kind==='mer'){updateMer(a,dtY);return}if(a.kind==='job'){updateJob(a,dtY);return}const sp=2.6*dtY;a.mv=0;
  switch(a.kind){
  case 'founder':{if(!a.site){a.t-=dtY;if(a.t<=0){a.t=2;a.site=findSite(a.x,a.y,14)}return}
   if(stepTo(a,a.site[0]+.5,a.site[1]+.5,sp)){if(siteOK(a.site[0],a.site[1])){const k=a.k&&kingdoms.includes(a.k)?a.k:null;if(k||liveKingdoms()<MAXK)foundTown(a.site[0],a.site[1],k,{farmer:2});a.dead=true}else a.site=null}break}
