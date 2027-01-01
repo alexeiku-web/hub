@@ -19,7 +19,6 @@ const MP=(function(){
   const enemyHere=near&&near.k.owner===oth&&Math.hypot(near.x-wx,near.y-wy)<(near.rad||6)+8,ownNear=r=>towns.some(t=>t.k.owner===who&&Math.hypot(t.x-wx,t.y-wy)<(t.rad||6)+r);
   if(kind==='gift'||kind==='pact'){if(typeof dipFrom!=='undefined'&&dipFrom&&dipKind===kind)return'';return mine(near)?'':'The '+(kind==='gift'?'gift':'offer')+' must come from one of your own kingdoms. Click one of its settlements first.'}
   if(kind==='mer')return towns.some(t=>t.k.owner===who)?'':'Mer-warriors need one of your own civilizations here to defend.';
-  if(kind==='dragon')return towns.some(t=>t.k.owner===who)?'':'A dragon needs one of your own civilizations here to fight for.';
   if(free)return enemyHere?'That ground is held by the other player. You can only take it by war.':'';
   if(kind==='founder'){if(ownNear(64))return'';if(N.mode==='world'&&!kingdoms.some(k=>k.owner===who&&k.towns.length))return enemyHere?'Too close to the other player.':'';return'A founder must land within reach of one of your own towns here.'}
   if(kind==='land'||kind==='ore'||kind==='crop')return ownNear(22)?'':'You can only shape the land around your own towns on this planet.';
